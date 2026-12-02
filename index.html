@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auswertung Sportprüfungen – FTA · KKT · HiBa · MSL</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--mut:#6b7686;--line:#d9dee6;--pri:#1f5fbf;--priH:#174a95;--out:#eef1f6;--ok:#1b7a3e;--ko:#b3261e;--warn:#b35c00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#1c2430;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+#langs{display:flex;border:1px solid #5b6778;border-radius:8px;overflow:hidden}#langs button{border:0;background:transparent;color:#fff;padding:5px 10px;font:600 12px system-ui;cursor:pointer}#langs button.on{background:#fff;color:#1c2430}#langs button:not(.on):hover{background:#3a4658}
+#status{margin-left:auto;font-size:12px;opacity:.8}#status.warn{color:#ffb74d;opacity:1}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:0;z-index:20;overflow-x:auto}
+nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--pri);color:#fff}
+nav button:not(.on):hover{background:var(--out)}
+main{padding:12px 16px 40px}
+h2{font-size:17px;margin:4px 12px 4px 0}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.hint{color:var(--mut);margin:2px 0 8px;font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer;display:inline-block}
+.btn:hover{background:var(--out)}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--priH)}
+.btn.dan{color:var(--ko);border-color:#e3b3af}.btn.dan:hover{background:#fdecea}
+.search{margin-left:auto;padding:7px 10px;border:1px solid var(--line);border-radius:8px;min-width:200px;font:inherit}
+.wrap{overflow:auto;max-height:calc(100vh - 190px);background:var(--card);border:1px solid var(--line);border-radius:10px}
+table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.grid th{position:sticky;top:0;background:#e7ebf2;z-index:3;padding:6px 6px;text-align:center;font-weight:600;white-space:pre-line;line-height:1.2;border-bottom:1px solid var(--line);border-right:1px solid #fff;font-size:12px}
+.grid th.outh{background:#dfe5ee}
+.grid td{padding:2px 3px;border-bottom:1px solid #eceff4;white-space:nowrap}
+.grid tr:hover td{background:#f8fafd}
+.grid td.out{background:var(--out);text-align:center;min-width:44px;padding:5px 8px}
+.grid td.out:empty:after{content:"";}
+.grid td.b{font-weight:700}
+.grid td.pt{color:var(--pri)}
+.grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
+.grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
+.stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
+.stick2{position:sticky;left:34px;z-index:2;background:#fff;min-width:150px;font-weight:600;padding:5px 8px!important}.grid th.stick2{z-index:5;background:#e7ebf2;min-width:150px}
+.grid tr:hover td.stick1,.grid tr:hover td.stick2{background:#f8fafd}
+.in{font:inherit;padding:5px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit}
+.in.num{text-align:right}
+.in:hover{border-color:var(--line);background:#fff}
+.in:focus{outline:2px solid var(--pri);outline-offset:-1px;background:#fff;border-color:transparent}
+select.in{width:100%;min-width:96px}
+button.x{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;padding:2px 8px;border-radius:6px}button.x:hover{background:#fdecea;color:var(--ko)}
+.card{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0;max-width:780px}
+.card p{margin:2px 0 0}.yr{width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit}
+dialog{border:0;border-radius:12px;padding:18px;width:min(720px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(20,28,40,.5)}
+dialog textarea{width:100%;font:12px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+.rang th,.rang td{padding:6px 10px}.rang td{background:#fff}
+.print-title{display:none}
+@media print{header,nav,.bar,.hint:not(.print-title){display:none!important}.print-title{display:block;font-size:14px;color:#000}
+ body{background:#fff}main{padding:0}.wrap{max-height:none;overflow:visible;border:0}.grid th{position:static}}
+@media (max-width:700px){main{padding:8px}.search{margin-left:0;width:100%}}
+.lockbadge{background:#fff4e0;color:var(--warn);border:1px solid #f0d3a3;border-radius:8px;padding:6px 10px}
+dialog.wide{width:min(1000px,96vw);max-height:92vh;overflow:auto}
+.wrap.sm{max-height:300px}.warnp{color:var(--ko)}.okc{color:var(--ok);font-weight:600}
+.rad{margin-right:10px;white-space:nowrap}h4{margin:14px 0 4px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1 id="title">Auswertung Sportprüfungen · FTA · KKT · HiBa Halle · MSL Ausb</h1><span id="status"></span><div id="langs" role="group" aria-label="Lingua / Sprache / Langue"><button data-l="it">IT</button><button data-l="de">DE</button><button data-l="fr">FR</button></div></header>
+<nav></nav>
+<main id="main"></main>
+<div id="lists" hidden></div>
+<script>
+const T = {"fta":{"ball":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[4.1,4.2,4.3,4.4,4.5,4.7,4.9,5.1,5.3,5.5,5.7,5.9,6.1,6.3,6.5,6.7,6.9,7.1,7.3,7.5,7.7,7.9,8.1,8.3,8.5],[3.96,4.06,4.16,4.26,4.45,4.65,4.85,5.05,5.25,5.44,5.64,5.84,6.04,6.24,6.43,6.63,6.83,7.03,7.23,7.42,7.62,7.82,8.02,8.22,8.41],[3.87,3.97,4.07,4.17,4.36,4.55,4.75,4.94,5.14,5.33,5.52,5.72,5.91,6.11,6.3,6.49,6.69,6.88,7.08,7.27,7.46,7.66,7.85,8.05,8.24],[3.79,3.89,3.98,4.08,4.27,4.46,4.65,4.84,5.03,5.22,5.41,5.6,5.79,5.98,6.17,6.36,6.55,6.74,6.93,7.12,7.31,7.5,7.69,7.88,8.07],[3.71,3.8,3.9,3.99,4.18,4.36,4.55,4.74,4.92,5.11,5.3,5.48,5.67,5.85,6.04,6.23,6.41,6.6,6.79,6.97,7.16,7.34,7.53,7.72,7.9],[3.56,3.64,3.73,3.82,4.0,4.18,4.36,4.54,4.72,4.9,5.08,5.25,5.43,5.61,5.79,5.97,6.15,6.33,6.51,6.68,6.86,7.04,7.22,7.4,7.58],[3.29,3.38,3.46,3.54,3.71,3.87,4.04,4.21,4.37,4.54,4.71,4.87,5.04,5.21,5.37,5.54,5.7,5.87,6.04,6.2,6.37,6.54,6.7,6.87,7.03]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[3.155,3.21,3.265,3.32,3.375,3.485,3.595,3.705,3.815,3.925,4.035,4.145,4.255,4.365,4.475,4.585,4.695,4.805,4.915,5.025,5.135,5.245,5.355,5.465,5.575],[3.09725,3.1494999999999997,3.2017500000000005,3.254,3.30625,3.41075,3.51525,3.6197500000000002,3.7242499999999996,3.82875,3.93325,4.03775,4.142250000000001,4.2467500000000005,4.35125,4.45575,4.56025,4.66475,4.7692499999999995,4.87375,4.97825,5.082750000000001,5.187250000000001,5.29175,5.39625],[3.0395000000000003,3.089,3.1385000000000005,3.188,3.2375,3.3365,3.4355,3.5345000000000004,3.6334999999999997,3.7325,3.8315,3.9305000000000003,4.0295000000000005,4.128500000000001,4.2275,4.3265,4.4255,4.5245,4.6235,4.7225,4.8215,4.9205000000000005,5.019500000000001,5.1185,5.2175],[2.9432500000000004,2.988166666666667,3.033083333333334,3.078,3.1229166666666663,3.2127499999999998,3.302583333333333,3.392416666666667,3.48225,3.5720833333333335,3.6619166666666665,3.75175,3.841583333333334,3.9314166666666672,4.02125,4.111083333333333,4.200916666666667,4.29075,4.380583333333333,4.470416666666667,4.560250000000001,4.650083333333334,4.739916666666667,4.82975,4.919583333333334],[2.8470000000000004,2.8873333333333333,2.927666666666667,2.968,3.008333333333333,3.089,3.1696666666666666,3.2503333333333337,3.331,3.411666666666667,3.4923333333333333,3.5730000000000004,3.653666666666667,3.7343333333333337,3.8150000000000004,3.8956666666666666,3.9763333333333337,4.057,4.137666666666666,4.218333333333334,4.299000000000001,4.379666666666667,4.460333333333333,4.541,4.621666666666667],[2.75075,2.7865,2.8222500000000004,2.858,2.89375,2.96525,3.03675,3.10825,3.17975,3.25125,3.32275,3.3942500000000004,3.46575,3.5372500000000002,3.60875,3.68025,3.75175,3.8232500000000003,3.89475,3.96625,4.037750000000001,4.10925,4.18075,4.25225,4.32375],[2.6544999999999996,2.685666666666667,2.7168333333333337,2.748,2.779166666666667,2.8415000000000004,2.9038333333333335,2.966166666666666,3.0284999999999997,3.0908333333333333,3.153166666666667,3.2155000000000005,3.2778333333333327,3.3401666666666667,3.4025,3.4648333333333334,3.527166666666666,3.5895,3.651833333333334,3.7141666666666664,3.7765000000000004,3.8388333333333335,3.9011666666666667,3.9635,4.025833333333334]]}},"rumpf":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[5.0,10.0,15.0,20.0,25.0,30.0,40.0,50.0,60.0,70.0,80.0,90.0,100.0,110.0,120.0,130.0,145.0,160.0,175.0,190.0,210.0,230.0,250.0,270.0,290.0],[5.0,10.0,15.0,19.0,24.0,29.0,38.0,48.0,57.0,67.0,76.0,86.0,95.0,105.0,114.0,124.0,138.0,152.0,166.0,181.0,200.0,219.0,238.0,257.0,276.0],[5.0,9.0,14.0,18.0,23.0,27.0,36.0,45.0,54.0,63.0,72.0,81.0,90.0,99.0,108.0,117.0,131.0,144.0,157.0,171.0,189.0,207.0,225.0,243.0,261.0],[5.0,8.0,13.0,17.0,21.0,25.0,33.0,42.0,50.0,58.0,67.0,75.0,83.0,92.0,100.0,108.0,121.0,133.0,146.0,158.0,175.0,192.0,208.0,225.0,242.0],[4.0,8.0,12.0,15.0,19.0,23.0,31.0,38.0,46.0,54.0,61.0,69.0,77.0,84.0,92.0,100.0,111.0,123.0,134.0,146.0,161.0,176.0,192.0,207.0,222.0],[4.0,7.0,11.0,14.0,18.0,21.0,28.0,35.0,42.0,49.0,56.0,63.0,70.0,77.0,84.0,91.0,102.0,112.0,123.0,133.0,147.0,161.0,175.0,189.0,203.0],[3.0,6.0,9.0,13.0,16.0,19.0,25.0,32.0,38.0,44.0,51.0,57.0,63.0,70.0,76.0,82.0,92.0,101.0,111.0,120.0,133.0,146.0,158.0,171.0,184.0]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[5.0,9.0,14.0,18.0,23.0,27.0,36.0,45.0,54.0,63.0,72.0,81.0,90.0,99.0,108.0,117.0,131.0,144.0,157.0,171.0,189.0,207.0,225.0,243.0,261.0],[5.0,9.0,13.0,17.0,22.0,26.0,34.0,43.0,51.0,60.0,68.0,77.0,86.0,94.0,103.0,111.0,124.0,137.0,149.0,162.0,180.0,197.0,214.0,231.0,248.0],[5.0,8.0,13.0,16.0,21.0,24.0,32.0,41.0,49.0,57.0,65.0,73.0,81.0,89.0,97.0,105.0,118.0,130.0,141.0,154.0,171.0,186.0,203.0,219.0,235.0],[4.0,8.0,12.0,15.0,19.0,23.0,30.0,38.0,45.0,53.0,60.0,68.0,75.0,83.0,90.0,98.0,109.0,120.0,131.0,143.0,158.0,173.0,188.0,203.0,218.0],[4.0,7.0,11.0,14.0,17.0,21.0,28.0,35.0,41.0,48.0,55.0,62.0,69.0,76.0,83.0,90.0,100.0,110.0,121.0,131.0,145.0,159.0,173.0,186.0,200.0],[3.0,6.0,9.0,13.0,16.0,19.0,25.0,32.0,38.0,44.0,50.0,57.0,63.0,69.0,76.0,82.0,91.0,101.0,110.0,120.0,132.0,145.0,158.0,170.0,183.0],[3.0,6.0,8.0,11.0,14.0,17.0,23.0,29.0,34.0,40.0,46.0,51.0,57.0,63.0,68.0,74.0,83.0,91.0,100.0,108.0,120.0,131.0,143.0,154.0,165.0]]}},"stand":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65,2.7,2.75,2.8,2.85],[1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65,2.7,2.75,2.8],[1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65,2.7,2.75],[1.5,1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65,2.7],[1.45,1.5,1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6,2.65],[1.4,1.45,1.5,1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55,2.6],[1.35,1.4,1.45,1.5,1.55,1.6,1.65,1.7,1.75,1.8,1.85,1.9,1.95,2.0,2.05,2.1,2.15,2.2,2.25,2.3,2.35,2.4,2.45,2.5,2.55]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[1.16,1.19,1.23,1.26,1.3,1.33,1.37,1.4,1.44,1.47,1.51,1.54,1.58,1.61,1.65,1.68,1.72,1.75,1.79,1.82,1.86,1.89,1.93,1.96,2.0],[1.14,1.17,1.21,1.24,1.28,1.31,1.35,1.38,1.42,1.45,1.49,1.52,1.56,1.59,1.63,1.66,1.7,1.73,1.77,1.8,1.84,1.87,1.91,1.94,1.98],[1.12,1.15,1.19,1.22,1.26,1.29,1.33,1.36,1.4,1.43,1.47,1.5,1.54,1.57,1.61,1.64,1.68,1.71,1.75,1.78,1.82,1.85,1.89,1.92,1.96],[1.1,1.13,1.17,1.2,1.24,1.27,1.31,1.34,1.38,1.41,1.45,1.48,1.52,1.55,1.59,1.62,1.66,1.69,1.73,1.76,1.8,1.83,1.87,1.9,1.94],[1.05,1.08,1.12,1.15,1.19,1.22,1.26,1.29,1.33,1.36,1.4,1.43,1.47,1.5,1.54,1.57,1.61,1.64,1.68,1.71,1.75,1.78,1.82,1.85,1.89],[1.0,1.03,1.07,1.1,1.14,1.17,1.21,1.24,1.28,1.31,1.35,1.38,1.42,1.45,1.49,1.52,1.56,1.59,1.63,1.66,1.7,1.73,1.77,1.8,1.84],[0.95,0.98,1.02,1.05,1.09,1.12,1.16,1.19,1.23,1.26,1.3,1.33,1.37,1.4,1.44,1.47,1.51,1.54,1.58,1.61,1.65,1.68,1.72,1.75,1.79]]}},"einbein":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[11.0,14.0,17.0,20.0,23.0,26.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,49.0,51.0,54.0,58.0,64.0,71.0,79.0,88.0,100.0],[10.0,13.0,16.0,19.0,22.0,25.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,48.0,50.0,53.0,57.0,63.0,70.0,78.0,87.0,99.0],[9.0,12.0,15.0,18.0,21.0,24.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,49.0,52.0,56.0,62.0,69.0,77.0,86.0,98.0],[8.0,11.0,14.0,17.0,20.0,23.0,26.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,48.0,51.0,55.0,61.0,68.0,76.0,85.0,97.0],[7.0,10.0,13.0,16.0,19.0,22.0,25.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,50.0,54.0,60.0,67.0,75.0,84.0,96.0],[6.0,9.0,12.0,15.0,18.0,21.0,24.0,26.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,49.0,53.0,59.0,66.0,74.0,83.0,95.0],[5.0,8.0,11.0,14.0,17.0,20.0,23.0,25.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,48.0,52.0,58.0,65.0,73.0,82.0,94.0]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[11.0,14.0,17.0,20.0,23.0,26.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,49.0,51.0,54.0,58.0,64.0,71.0,79.0,68.0,100.0],[10.0,13.0,16.0,19.0,22.0,25.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,48.0,50.0,53.0,57.0,63.0,70.0,78.0,87.0,99.0],[9.0,12.0,15.0,18.0,21.0,24.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,49.0,52.0,56.0,62.0,69.0,77.0,86.0,98.0],[8.0,11.0,14.0,17.0,20.0,23.0,26.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,48.0,51.0,55.0,61.0,68.0,76.0,85.0,97.0],[7.0,10.0,13.0,16.0,19.0,22.0,25.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,47.0,50.0,54.0,60.0,67.0,75.0,84.0,96.0],[6.0,9.0,12.0,15.0,18.0,21.0,24.0,26.0,28.0,30.0,32.0,34.0,36.0,38.0,40.0,42.0,44.0,46.0,49.0,53.0,59.0,66.0,74.0,83.0,95.0],[5.0,8.0,11.0,14.0,17.0,20.0,23.0,25.0,27.0,29.0,31.0,33.0,35.0,37.0,39.0,41.0,43.0,45.0,48.0,52.0,58.0,65.0,73.0,82.0,94.0]]}},"ausd":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[60,85,165,240,276,312,381,447,478,509,569,627,682,735,787,836,884,931,976,998,1020,1062,1103,1143,1182],[60,78,130,192,234,276,346,396,429,478,539,583,625,681,734,785,835,883,918,941,975,1019,1061,1102,1142],[60,72,96,144,192,240,312,346,381,447,509,539,569,627,682,735,787,836,860,884,931,976,1019,1062,1103],[55,69,92,142,190,238,303,342,373,425,481,516,549,601,651,699,745,790,817,838,875,916,955,993,1030],[50,66,88,140,188,236,294,339,366,403,454,493,530,576,620,663,704,744,774,793,820,856,891,925,958],[45,63,85,138,186,234,285,335,358,381,426,470,511,551,590,627,663,698,732,748,765,796,827,857,886],[40,60,82,136,184,232,277,331,351,360,399,447,492,526,559,591,621,652,689,703,709,736,763,789,814]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[60,72,85,125,165,240,312,346,381,447,509,539,569,627,682,735,787,836,860,884,931,976,1019,1062,1103],[57,68,80,120,158,228,296,329,361,424,483,512,540,595,647,698,747,794,817,839,884,927,968,1008,1047],[54,65,76,114,148,216,280,311,342,402,458,485,512,564,613,661,708,752,774,795,837,878,917,955,992],[49,62,74,112,146,214,272,308,336,382,433,464,494,541,586,629,671,711,735,754,788,824,859,894,927],[45,60,72,110,144,212,265,305,329,363,408,443,477,518,558,596,633,669,697,714,738,770,802,832,862],[40,57,70,108,142,210,257,301,322,343,384,423,460,496,531,564,596,628,658,673,688,716,744,771,797],[36,54,68,106,140,208,249,298,315,324,359,402,443,473,503,531,559,587,620,633,638,663,687,710,732]]}},"pendel":{"m":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[60,85,125,165,202,240,312,346,381,447,478,509,539,569,598,627,654,682,708,735,787,811,836,884,930],[60,78,111,145,183,221,276,311,346,414,446,478,508,539,568,598,626,654,681,708,747,773,811,847,883],[60,72,98,125,165,202,240,276,312,381,414,447,478,509,539,569,598,627,654,682,708,735,787,811,836],[55,69,97,124,160,195,238,270,303,365,395,425,453,481,508,536,562,588,613,638,669,692,733,762,789],[50,66,95,124,156,187,236,265,294,350,377,403,428,454,478,503,526,550,572,594,629,650,680,712,743],[45,63,93,123,151,180,234,259,285,335,358,381,404,426,448,470,490,511,531,551,590,608,627,663,697],[40,60,92,123,147,172,232,254,277,320,340,360,379,399,418,437,455,473,490,507,550,566,573,613,651]]},"f":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"cols":[[60,72,85,125,165,202,240,276,312,381,414,447,478,509,539,569,598,627,654,682,708,735,787,811,836],[57,68,82,118,156,192,228,262,296,361,393,424,454,483,512,540,568,595,621,647,673,698,747,770,794],[54,65,80,112,148,182,216,248,280,342,372,402,430,458,485,512,538,564,589,613,637,661,708,730,752],[49,62,78,112,144,175,214,243,272,329,355,382,408,433,457,482,506,529,552,574,602,623,660,685,710],[45,60,76,111,140,168,212,238,265,315,339,363,385,408,430,452,473,495,515,535,566,585,612,641,669],[40,57,74,111,136,162,210,233,257,301,322,343,363,384,403,423,441,460,478,496,531,547,564,596,627],[36,54,72,111,132,155,208,229,249,288,306,324,341,359,376,393,409,425,441,456,495,509,516,552,586]]}},"waist":{"m":{"pts":[1.0,4.0,7.0,10.0,13.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0,25.0,25.0,25.0,25.0,25.0,24.0,22.0,21.0,20.0,15.0,10.0],"cols":[[0.7,0.65,0.6,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.45,0.44,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.6,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.44,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.61,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.61,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.62,0.59,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.75,0.7,0.65,0.6,0.59,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.8,0.75,0.7,0.65,0.62,0.6,0.58,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.4,0.39,0.38,0.37,0.36,0.35,0.34]]},"f":{"pts":[1.0,4.0,7.0,10.0,13.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0,25.0,25.0,25.0,25.0,25.0,24.0,22.0,21.0,20.0,15.0,10.0],"cols":[[0.7,0.65,0.6,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.45,0.44,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.6,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.44,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.61,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.43,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.61,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.42,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.7,0.65,0.62,0.59,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.41,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.75,0.7,0.65,0.6,0.59,0.58,0.57,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.4,0.39,0.38,0.37,0.36,0.35,0.34],[0.8,0.75,0.7,0.65,0.62,0.6,0.58,0.56,0.55,0.54,0.53,0.52,0.51,0.5,0.49,0.48,0.47,0.46,0.4,0.39,0.38,0.37,0.36,0.35,0.34]]}},"walk":{"pts":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"vals":[35.0,44.0,52.0,59.0,65.0,70.0,74.0,78.0,82.0,86.0,90.0,94.0,98.0,102.0,106.0,110.0,114.0,118.0,122.0,126.0,130.0,134.0,138.0,142.0,146.0]},"note":[[1.0,1.0,1.0,1.0],[2.0,1.0,1.0,1.0],[3.0,1.0,1.0,1.0],[4.0,1.0,1.0,1.0],[5.0,1.0,1.0,1.0],[6.0,1.0,1.0,1.0],[7.0,1.0,1.0,1.0],[8.0,1.0,1.0,1.0],[9.0,1.0,1.0,1.0],[10.0,1.5,1.0,1.1],[11.0,1.5,1.0,1.1],[12.0,1.5,1.0,1.1],[13.0,1.5,1.0,1.1],[14.0,1.5,1.0,1.1],[15.0,2.0,1.0,1.2],[16.0,2.0,1.0,1.2],[17.0,2.0,1.0,1.2],[18.0,2.0,1.0,1.2],[19.0,2.0,1.0,1.2],[20.0,2.5,1.0,1.4],[21.0,2.5,1.0,1.4],[22.0,2.5,1.0,1.4],[23.0,2.5,1.0,1.4],[24.0,2.5,1.0,1.4],[25.0,3.0,1.0,1.6],[26.0,3.0,1.0,1.6],[27.0,3.0,1.0,1.6],[28.0,3.0,1.0,1.6],[29.0,3.0,1.0,1.6],[30.0,4.0,1.0,1.8],[31.0,4.0,1.0,1.8],[32.0,4.0,1.0,1.8],[33.0,4.0,1.0,1.8],[34.0,4.0,1.0,1.8],[35.0,5.0,2.0,2.0],[36.0,5.0,2.0,2.0],[37.0,5.0,2.0,2.0],[38.0,5.0,2.0,2.0],[39.0,5.0,2.0,2.0],[40.0,5.3,2.0,2.2],[41.0,5.3,2.0,2.2],[42.0,5.3,2.0,2.2],[43.0,5.3,2.0,2.2],[44.0,5.3,2.0,2.2],[45.0,5.6,2.0,2.4],[46.0,5.6,2.0,2.4],[47.0,5.6,2.0,2.4],[48.0,5.6,2.0,2.4],[49.0,5.6,2.0,2.4],[50.0,5.9,2.0,2.6],[51.0,5.9,2.0,2.6],[52.0,5.9,2.0,2.6],[53.0,5.9,2.0,2.6],[54.0,5.9,2.0,2.6],[55.0,6.2,2.0,2.8],[56.0,6.2,2.0,2.8],[57.0,6.2,2.0,2.8],[58.0,6.2,2.0,2.8],[59.0,6.2,2.0,2.8],[60.0,6.5,2.0,2.9],[61.0,6.5,2.0,2.9],[62.0,6.5,2.0,2.9],[63.0,6.5,2.0,2.9],[64.0,6.5,2.0,2.9],[65.0,6.8,3.0,3.0],[66.0,6.8,3.0,3.0],[67.0,6.8,3.0,3.0],[68.0,6.8,3.0,3.0],[69.0,6.8,3.0,3.0],[70.0,7.1,3.0,3.3],[71.0,7.1,3.0,3.3],[72.0,7.1,3.0,3.3],[73.0,7.1,3.0,3.3],[74.0,7.1,3.0,3.3],[75.0,7.4,3.0,3.6],[76.0,7.4,3.0,3.6],[77.0,7.4,3.0,3.6],[78.0,7.4,3.0,3.6],[79.0,7.4,3.0,3.6],[80.0,7.7,4.0,4.0],[81.0,7.7,4.0,4.0],[82.0,7.7,4.0,4.0],[83.0,7.7,4.0,4.0],[84.0,7.7,4.0,4.0],[85.0,8.0,4.0,4.2],[86.0,8.0,4.0,4.2],[87.0,8.0,4.0,4.2],[88.0,8.0,4.0,4.2],[89.0,8.0,4.0,4.2],[90.0,8.3,4.0,4.3],[91.0,8.3,4.0,4.3],[92.0,8.3,4.0,4.3],[93.0,8.3,4.0,4.3],[94.0,8.3,4.0,4.3],[95.0,8.6,4.0,4.4],[96.0,8.6,4.0,4.4],[97.0,8.6,4.0,4.4],[98.0,8.6,4.0,4.4],[99.0,8.6,4.0,4.4],[100.0,9.0,5.0,4.5],[101.0,9.0,5.0,4.5],[102.0,9.0,5.0,4.5],[103.0,9.0,5.0,4.5],[104.0,9.0,5.0,4.5],[105.0,9.2,5.0,4.6],[106.0,9.2,5.0,4.6],[107.0,9.2,5.0,4.6],[108.0,9.2,5.0,4.6],[109.0,9.2,5.0,4.6],[110.0,9.4,5.0,4.7],[111.0,9.4,5.0,4.7],[112.0,9.4,5.0,4.7],[113.0,9.4,5.0,4.7],[114.0,9.4,5.0,4.7],[115.0,9.6,5.0,4.8],[116.0,9.6,5.0,4.8],[117.0,9.6,5.0,4.8],[118.0,9.6,5.0,4.8],[119.0,9.6,5.0,4.8],[120.0,9.8,5.0,4.9],[121.0,9.8,5.0,4.9],[122.0,9.8,5.0,4.9],[123.0,9.8,5.0,4.9],[124.0,9.8,5.0,4.9],[125.0,10.0,5.0,5.0]]},"anstellung":["BM","FBM","ZM","Miliz","ziv MA"],"grad":["Rekr","Sdt","Gfr","Obgfr","Kpl","Wm","Obwm","Fw","Four","Hptfw","Adj Uof","Stabsadj","Hptadj","Chefadj","Fachof","Lt","Oblt","Hptm","Maj","Maj i Gst","Oberstlt","Oberstlt i Gst","Oberst","Oberst i Gst","Br","Div","KKdt"],"ao":[["A Stab","Betr Det Kt AG","Betr Det Kt AR/AI","Betr Det Kt BE","Betr Det Kt BL","Betr Det Kt BS","Betr Det Kt FR","Betr Det Kt GE","Betr Det Kt GL","Betr Det Kt GR","Betr Det Kt JU","Betr Det Kt LU","Betr Det Kt NE","Betr Det Kt NW","Betr Det Kt SG","Betr Det Kt SH","Betr Det Kt SO","Betr Det Kt SZ","Betr Det Kt TG","Betr Det Kt TI","Betr Det Kt UR","Betr Det Kt VD","Betr Det Kt VS","Betr Det Kt ZG","Betr Det Kt ZH","DVS RS WPE","FUB","Kdo Ausb","Kdo Op","LBA"],["Ei Ustü Det A Stab","Ei Ustü Det Kdo Op","FU Br 41","Fachstab SAT","Fachstab Tc","HE","HKA","HQ A Ber Det 104","HQ A Ber Det 204","KSK","Kdo AZA","Kdo MP","Komp Zen SWISSINT","LVb FU","LVb G/Rttg/ABC","LVb Inf","LVb Log","LVb Pz/Art","LW","Log Br 1","MND","Pers A","Stab A Stab","Stab FUB","Stab Kdo Ausb","Stab Kdo Op","Stab LBA","Stab San","Ter Div 1","Ter Div 2","Ter Div 3","Ter Div 4"],["A Aufkl Det 10","AAZ 30","AZ Rttg Epeisses 76","Art S 31","Betr Det Kdo AZA","Betr Det Komp Zen SWISSINT","Betr Det LVb FU","Betr Det LVb G/Rttg/ABC","Betr Det LVb Inf","Betr Det LVb Log","Betr Det LVb Pz/Art","D bei Wpl Bern","DPSA","EKF Abt 51","EKF Abt 52","EKF S 64","Ei Kdo MP","Ei Kdo MP FS","Ei Kdo MP Sich D","Ei Ustü Det Kdo MP","Elo Abt 46","FK 1 Schuma","FK 1-1 LUSIA PPD","FK 1-2 LUSIA PPD","FK 1-3 LUSIA PPD","FK 2 Schuma","FK 2-1 LUSIA PPD","FK 2-2 LUSIA PPD","FK 2-3 LUSIA PPD","FK 3 Schuma","FU Bat 41","FU Ber Kp 104","FU Ber Kp 204","FU OS 30","FU S 63","FULW RS 95-1","FULW RS 95-2","FULW RS 95-3","Fachstab AS","Fachstab Flusi","Fachstab Ih","Fachstab LW","Fachstab PPD A","Fachstab SDA","Fachstab Wetter","Flpl Kdo 11","Flpl Kdo 13","Flpl Kdo 2","Flpl Kdo 4","Flpl Kdo 7","Fsch Aufkl Kp 17","G Bat 2","G Bat 23","G Bat 6","G Bat 9","G S 73","Geb Inf Bat 29","Geb Inf Bat 30","Geb Inf Bat 48","Geb Inf Bat 7","Geb Inf Bat 85","Geb Inf Bat 91","Geb S Bat 6","Gren Bat 20","Gren Bat 30","HE Stab","HE Stabsbat 20","HQ Bat 11","HQ Bat 22","HQ Bat 25","Höh Uof LG 49","IT ERB","Ih S 43","Ik S 61","Inf Bat 11","Inf Bat 13","Inf Bat 19","Inf Bat 20","Inf Bat 56","Inf Bat 61","Inf Bat 65","Inf Bat 97","Inf Ber Bat 104","Inf Ber Bat 204","Inf DD S 14","Inf OS 10","Inf S 11","Inf S 12","Inf S 2","Inf S alt","Infra Bat 1","Infra/HQ S alt","Ing Stab 1","Ing Stab 2","Ing Stab 3","Ing Stab 4","Ing Stab LW","KSK Stabsbat","Kata Hi Ber Bat 104","Kata Hi Ber Bat 204","Kdo AZ Spez Kräfte","Kdo BUSA","Kdo G/Rttg L+K 74","Kdo Gst S","Kdo MILAK","Kdo PDG","Kdo Rekr","Kdo SKS","Kdo VBA Inf 18","Kdo Vsu/VBA 2","Kdo ZS","Komp Zen ABC/KAMIR","Komp Zen FFS","Komp Zen Geb D A","Komp Zen MP","Komp Zen Mil Musik","Komp Zen Sport A","Komp Zen Vet D u A Tiere","Koord Stelle 1","Koord Stelle 2","Koord Stelle 3","Koord Stelle 4","Kü C LG 48","LVb Flab 33","LW AT Br","LW Stab","LW Stabskp","Log Bat 101","Log Bat 21","Log Bat 51","Log Bat 52","Log Bat 92","Log Ber Kp 104","Log Ber Kp 204","Log Br Stabskp 1","Log OS 40","Log Sup Bat 61","MP Bat 1","MP Bat 2","MP Bat 3","MP Bat 4","MP Ber Kp 104","MP Ber Kp 204","MP S 19","MP Spez Det","Mech Br 1","Mech Br 11","Mech Br 4","Mot Bootkp 10","Ns S 45","Op Zen LW","Prakt D Bat Kdt SK","Pz S 21","Pz/Art OS 22","Ristl Bat 16","Ristl Bat 17","Ristl Bat 21","Ristl Bat 32","Ristl Bat 4","Ristl S 62","Rttg Bat 1","Rttg Bat 2","Rttg Bat 3","Rttg Bat 4","Rttg S 75","S Bat 1","S Bat 14","San Kp 1","San Kp 2","San Kp 3","San Kp 4","San Kp 5","San Kp 6","San Kp 7","San Kp 8","San Log Bat 81","San S 42","San Sup Bat 9","Spit Bat 2","Spit Bat 5","Spit Bat 66","Spit Bat 75","Spit S 41","Spitzensport RS 79-1","Spitzensport RS 79-2","Stab FU Br 41","Stab HKA","Stab KSK","Stab Kdo AZA","Stab Kdo MP","Stab Komp Zen SWISSINT","Stab LVb FU","Stab LVb G/Rttg/ABC","Stab LVb Inf","Stab LVb Log","Stab LVb Pz/Art","Stab Log Br 1","Stab MND","Stab Pers A","Stab Ter Div 1","Stab Ter Div 2","Stab Ter Div 3","Stab Ter Div 4","TLG A Asg/PPD A","TLG B DC Asg","Ter Div Stabsbat 1","Ter Div Stabsbat 2","Ter Div Stabsbat 3","Ter Div Stabsbat 4","VT Bat 1","VT S 47","Wpl Thun/MAZ","Zen Fhr Ausb: Ausb K","Zen Fhr Ausb: Info Anlässe"],["ABC Abw Bat 10","ABC Abw Ei Kp","ABC Abw Lab 1","ABC Abw RS 58-1","ABC Abw RS 58-2","ABC Abw RS 58-3","ABC Abw S 77","Art Abt 1","Art Abt 10","Art Abt 16","Art Abt 49","Art RS 31-1","Art RS 31-2","Art RS 31-3","Art UOS 31-1","Art UOS 31-2","Aufkl Bat 1","Aufkl Bat 11","Aufkl Bat 4","Aufkl Bat 5","Betr Det Kdo AZ Spez Kräfte","Betr Det Kdo BUSA","Betr Det Kdo Gst S","Betr Det Kdo MILAK","Betr Det Kdo PDG","Betr Det Kdo Rekr","Betr Det Kdo SKS","Betr Det Kdo ZS","Betr Det Komp Zen ABC/KAMIR","Betr Det Komp Zen Geb D A","Betr Det Komp Zen MP","Betr Det Komp Zen Mil Musik","Betr Det Komp Zen Vet D u A T","Betr Det Koord Stelle 1","Betr Det Koord Stelle 2","Betr Det Koord Stelle 3","Betr Det Koord Stelle 4","Betr Det LVb Flab 33","Betr Det LW AT Br","Betr Kp FIS","CNO Kp 46/5","Dro Kdo 84","EKF Ber Det 104","EKF Ber Det 204","EKF Kp 46/1","EKF Kp 46/2","EKF Kp 46/3","EKF Kp 46/4","EKF Kp 51/1","EKF Kp 51/2","EKF Kp 52/1","EKF Kp 52/2","EKF RS 64-1","EKF RS 64-2","EKF RS 64-3","EKF Stabskp 51","EKF Stabskp 52","EKF UOS 64-1","EKF UOS 64-2","EinfK Mob Kader LW","Elo Stabskp 46","FFZ Bttr 20/4","FIS IKT Kp 41/4","FIS KP Kp 41/3","FK 1 ABC Spürer","FK 1 ABC Uof Anw","FK 1 Umschlag Gt Fahr 45","FK 1 WA Einh Fw","FK 1 WA Four","FK 10 Umschlag Gt Fahr 45","FK 11 Umschlag Gt Fahr 45","FK 12 Umschlag Gt Fahr 45","FK 13 Umschlag Gt Fahr 45","FK 14 Umschlag Gt Fahr 45","FK 15 Umschlag Gt Fahr 45","FK 16 Umschlag Gt Fahr 45","FK 2 ABC Spürer","FK 2 ABC Uof Anw","FK 2 Umschlag Gt Fahr 45","FK 2 WA Einh Fw","FK 2 WA Four","FK 3 ABC Spürer","FK 3 Umschlag Gt Fahr 45","FK 4 ABC Spürer","FK 4 Umschlag Gt Fahr 45","FK 5 ABC Spürer","FK 5 Umschlag Gt Fahr 45","FK 6 ABC Spürer","FK 6 Umschlag Gt Fahr 45","FK 7 ABC Spürer","FK 7 Umschlag Gt Fahr 45","FK 8 ABC Spürer","FK 8 Umschlag Gt Fahr 45","FK 9 ABC Spürer","FK 9 Umschlag Gt Fahr 45","FK Einh San 42-1","FK Einh San 42-2","FK Einh San 42-3","FK Swiss Basic","FK Swiss Exercise","FK Swiss Lab","FK Swiss advanced","FU OS 30-1","FU OS 30-2","FU RS 63-1","FU RS 63-2","FU Stabskp 41","FU UOS 63-1","FU UOS 63-2","Fachstab MIKA","Fachstab Sport","Fl Ber Kp 104","Fl Ber Kp 204","Fl Geschw 11","Fl Geschw 13","Fl Geschw 14","Fl S 81","Flab Ber Bttr 104","Flab Ber Bttr 204","Flab S 33","Flpl Abt 11","Flpl Abt 13","Flpl Abt 14","Flpl Si Kp 11","Flpl Si Kp 13","Flpl Si Kp 14","Flpl Si Kp 7","G RS 73-1","G RS 73-2","G RS 73-3","G Stabskp 2","G Stabskp 23","G Stabskp 6","G Stabskp 9","G UOS 73-1","G UOS 73-2","G/Rttg/ABC OS 74-1","G/Rttg/ABC OS 74-2","Geb Inf Kp 29/1","Geb Inf Kp 29/2","Geb Inf Kp 29/3","Geb Inf Kp 30/1","Geb Inf Kp 30/2","Geb Inf Kp 30/3","Geb Inf Kp 48/1","Geb Inf Kp 48/2","Geb Inf Kp 48/3","Geb Inf Kp 7/1","Geb Inf Kp 7/2","Geb Inf Kp 7/3","Geb Inf Kp 85/1","Geb Inf Kp 85/2","Geb Inf Kp 85/3","Geb Inf Kp 91/1","Geb Inf Kp 91/2","Geb Inf Kp 91/3","Geb Inf Stabskp 29","Geb Inf Stabskp 30","Geb Inf Stabskp 48","Geb Inf Stabskp 7","Geb Inf Stabskp 85","Geb Inf Stabskp 91","Geb Inf Ustü Kp 29/4","Geb Inf Ustü Kp 30/4","Geb Inf Ustü Kp 48/4","Geb Inf Ustü Kp 7/4","Geb Inf Ustü Kp 85/4","Geb Inf Ustü Kp 91/4","Geb S Kp 6/1","Geb S Kp 6/2","Geb S Kp 6/3","Geb S Stabskp 6","Geb S Ustü Kp 6/4","Geb Spez Abt 1","Geb Spez RS 15-1","Geb Spez RS 15-2","Geb Spez S 15","Gren Aufkl Kp 20/4","Gren Aufkl Kp 30/4","Gren Kp 20/1","Gren Kp 20/2","Gren Kp 20/3","Gren Kp 30/1","Gren Kp 30/2","Gren Kp 30/3","Gren Stabskp 20","Gren Stabskp 30","Gren Ustü Kp 20/5","Gren ad hoc Kp","HE Betr Kp 20/1","HE Si Kp 20/3","HE Stabskp 20","HE Uem Kp 20/2","HQ Betr Kp 11/1","HQ Betr Kp 22/1","HQ Betr Kp 25/1","HQ Betr Kp 25/2","HQ Betr Kp 25/3","HQ IKT Kp 11/4","HQ IKT Kp 22/4","HQ IKT Kp 25/5","HQ Sich Kp 11/2","HQ Sich Kp 22/2","HQ Trsp Kp 11/3","HQ Trsp Kp 22/3","HQ Trsp Kp 25/4","Höh Uof LG 49-1","Höh Uof LG 49-2","Höh Uof LG 49-3","Höh Uof LG 49-4","Ifl St 14","Ih RS 43-1","Ih RS 43-2","Ih RS 50-1","Ih RS 50-2","Ih RS 50-3","Ih UOS 43-1","Ih UOS 43-2","Ik Kp 41/1","Ik RS 61-1","Ik RS 61-2","Ik UOS 61-1","Ik UOS 61-2","Inf Ber Kp 104/1","Inf Ber Kp 104/2","Inf Ber Kp 204/1","Inf Ber Kp 204/2","Inf DD RS 14-1","Inf DD RS 14-2","Inf DD RS 14-3","Inf DD UOS 14-1","Inf DD UOS 14-2","Inf Kp 11/1","Inf Kp 11/2","Inf Kp 11/3","Inf Kp 13/1","Inf Kp 13/2","Inf Kp 13/3","Inf Kp 19/1","Inf Kp 19/2","Inf Kp 19/3","Inf Kp 20/1","Inf Kp 20/2","Inf Kp 20/3","Inf Kp 56/1","Inf Kp 56/2","Inf Kp 56/3","Inf Kp 61/1","Inf Kp 61/2","Inf Kp 61/3","Inf Kp 65/1","Inf Kp 65/2","Inf Kp 65/3","Inf Kp 97/1","Inf Kp 97/2","Inf Kp 97/3","Inf OS 10-1","Inf OS 10-2","Inf RS 11-1","Inf RS 11-2","Inf RS 11-3","Inf RS 12-1","Inf RS 12-2","Inf RS 12-3","Inf RS 13-1","Inf RS 13-2","Inf RS 13-3","Inf RS 2-1","Inf RS 2-2","Inf RS 2-3","Inf RS 3-1","Inf RS 3-2","Inf RS 3-3","Inf RS 5-1","Inf RS 5-2","Inf RS 5-3","Inf Stabskp 11","Inf Stabskp 13","Inf Stabskp 19","Inf Stabskp 20","Inf Stabskp 56","Inf Stabskp 61","Inf Stabskp 65","Inf Stabskp 97","Inf UOS 11-1","Inf UOS 11-2","Inf UOS 12-1","Inf UOS 12-2","Inf UOS 2-1","Inf UOS 2-2","Inf Ustü Kp 11/4","Inf Ustü Kp 13/4","Inf Ustü Kp 19/4","Inf Ustü Kp 20/4","Inf Ustü Kp 56/4","Inf Ustü Kp 61/4","Inf Ustü Kp 65/4","Inf Ustü Kp 97/4","Infra Kp 1/1","Infra Kp 1/2","Infra Kp 1/3","Infra/HQ RS 35-1","Infra/HQ RS 35-2","Infra/HQ RS 35-3","KAMIR Ei Det","KSK Betr Kp","KSK Si Kp","KSK Stabskp","Kata Hi Ber Kp 104/1","Kata Hi Ber Kp 104/2","Kata Hi Ber Kp 204/1","Kata Hi Ber Kp 204/2","Kdo BODLUV 2020","Kdo Tng BODLUV 33","Kü C UOS 48-1","Kü C UOS 48-2","L Flab Lwf Abt 1","L Flab Lwf Abt 5","L Flab Lwf Abt 7","LT Abt 1","LT Abt 2","LT Abt 3","LT Geschw 1","LT Geschw 2","LT Geschw 3","LT Geschw 4","LT Si Kp 1","LT Si Kp 2","LT Si Kp 3","LT St 7","LW AT Br Stabskp","LW AT Br VDT","LW Na Abt 1","LW Na Abt 2","LW Tng Kdo 82","Log Betr Kp 61/6","Log Kp 101/1","Log Kp 101/2","Log Kp 101/3","Log Kp 101/4","Log Kp 21/1","Log Kp 21/2","Log Kp 21/3","Log Kp 21/4","Log Kp 51/1","Log Kp 51/2","Log Kp 51/3","Log Kp 51/4","Log Kp 52/1","Log Kp 52/2","Log Kp 52/3","Log Kp 52/4","Log Kp 92/1","Log Kp 92/2","Log Kp 92/3","Log Kp 92/4","Log OS 40-1","Log OS 40-2","Log Stabskp 101","Log Stabskp 21","Log Stabskp 51","Log Stabskp 52","Log Stabskp 92","Log Sup Kp 61/1","Log Sup Kp 61/2","Log Sup Kp 61/3","Log Sup Kp 61/4","Log Sup Kp 61/5","M Flab Abt 32","M Flab Abt 34","M Flab Abt 45","MAZ ELSA ELTAM","MAZ Infra","MAZ Leiter Dienste","MP Det OST","MP Det WEST","MP Gren Kp 1/1","MP Gren Kp 2/1","MP Gren Kp 3/1","MP Gren Kp 4/1","MP Kp 1/2","MP Kp 1/3","MP Kp 2/2","MP Kp 2/3","MP Kp 3/2","MP Kp 3/3","MP Kp 4/2","MP Kp 4/3","MP Kripo Det","MP RS 19-1","MP RS 19-2","MP Schutzdet","MP Sich D Det OST","MP Sich D Det WEST","MP Stabskp 1","MP Stabskp 2","MP Stabskp 3","MP Stabskp 4","MP UOS 19-1","MP UOS 19-2","MRS Kp 4/5","MRS Kp 4/6","Mech Bat 14","Mech Bat 17","Mech Bat 18","Mech Bat 29","Mech Br Stabsbat 1","Mech Br Stabsbat 11","Mech Br Stabsbat 4","Mil Az OS 41-1","Mil Az OS 41-2","Mil Az UOS 41","Mil Musik RS 16-1","Mil Musik RS 16-2","Mil Musik RS 16-3","Mil Musik S 16","Mil Spiel FU Br 41","Mil Spiel HE","Mil Spiel LW","Mil Spiel Log Br 1","Mil Spiel Mech Br 1","Mil Spiel Mech Br 11","Mil Spiel Mech Br 4","Mil Spiel Ter Div 1","Mil Spiel Ter Div 2","Mil Spiel Ter Div 3","Mil Spiel Ter Div 4","Mob Flab Lwf Abt 11","Mob Flab Lwf Abt 4","Mob LW Radarabt 2","Ns RS 45-1","Ns RS 45-2","Ns Rs RS 45-1","Ns Rs RS 45-2","Ns Rs RS 45-3","Ns UOS 45-1","Ns UOS 45-2","Pil S LW 85","Pont Bat 26","Pont Kp 2/3","Pont Kp 6/3","Pz Bat 12","Pz Bat 13","Pz RS 21-1","Pz RS 21-2","Pz RS 21-3","Pz RS 22-1","Pz RS 22-2","Pz RS 22-3","Pz Sap Bat 1","Pz Sap Bat 11","Pz UOS 21-1","Pz UOS 21-2","Pz/Art OS 22-1","Pz/Art OS 22-2","RKD Mil Az OS 41","RKD Mil Az UOS 41","RKD OS 41","RKD RS 41-1","RKD RS 41-2","RKD UOS 41-1","RKD UOS 41-2","Rekr Eignungsprü Geb Spez 15-1","Rekr Eignungsprü Geb Spez 15-2","Rekr Eignungsprü Geb Spez 15-3","Rekr Eignungsprü Geb Spez 15-4","Rekr Fachprüfung Mil Musik","Rekr Hundefhr 46-1","Rekr Hundefhr 46-2","Ristl Kp 16/1","Ristl Kp 16/2","Ristl Kp 16/3","Ristl Kp 16/4","Ristl Kp 17/1","Ristl Kp 17/2","Ristl Kp 17/3","Ristl Kp 17/4","Ristl Kp 21/1","Ristl Kp 21/2","Ristl Kp 21/3","Ristl Kp 21/4","Ristl Kp 32/1","Ristl Kp 32/2","Ristl Kp 32/3","Ristl Kp 32/4","Ristl Kp 4/1","Ristl Kp 4/2","Ristl Kp 4/3","Ristl Kp 4/4","Ristl RS 62-1","Ristl RS 62-2","Ristl RS 62-3","Ristl Stabskp 16","Ristl Stabskp 17","Ristl Stabskp 21","Ristl Stabskp 32","Ristl Stabskp 4","Ristl UOS 62-1","Ristl UOS 62-2","Rttg Kp 1/1","Rttg Kp 1/2","Rttg Kp 1/3","Rttg Kp 2/1","Rttg Kp 2/2","Rttg Kp 2/3","Rttg Kp 3/1","Rttg Kp 3/2","Rttg Kp 3/3","Rttg Kp 4/1","Rttg Kp 4/2","Rttg Kp 4/3","Rttg RS 75-1","Rttg RS 75-2","Rttg RS 75-3","Rttg Stabskp 1","Rttg Stabskp 2","Rttg Stabskp 3","Rttg Stabskp 4","Rttg UOS 75-1","Rttg UOS 75-2","S Kp 1/1","S Kp 1/2","S Kp 1/3","S Kp 14/1","S Kp 14/2","S Kp 14/3","S Stabskp 1","S Stabskp 14","S Ustü Kp 1/4","S Ustü Kp 14/4","San Log Kp 81/1","San Log Kp 81/2","San Log Kp 81/3","San RS 42-1","San RS 42-2","San RS 42-3","San Sup Kp 9/1","San Sup Kp 9/2","San Sup Kp 9/3","San Sup Kp 9/4","San UOS 42-1","San UOS 42-2","Sap Kp 2/1","Sap Kp 2/2","Sap Kp 23/1","Sap Kp 23/2","Sap Kp 23/3","Sap Kp 6/1","Sap Kp 6/2","Sap Kp 9/1","Sap Kp 9/2","Sap Kp 9/3","Schweizer A Spiel","Spez Kräfte Ber Det 104","Spez Kräfte Ber Det 204","Spez Kräfte S 1","Spit Kp 2/1","Spit Kp 2/2","Spit Kp 5/1","Spit Kp 5/2","Spit Kp 66/1","Spit Kp 66/2","Spit Kp 75/1","Spit Kp 75/2","Spit RS 41-1","Spit RS 41-2","Spit RS 41-3","Spit Stabskp 2","Spit Stabskp 5","Spit Stabskp 66","Spit Stabskp 75","Spit UOS 41-1","Spit UOS 41-2","Spitzensport-RS 3","Ssp Kp 41/2","Stab EKF Abt 51","Stab EKF Abt 52","Stab Ei Kdo MP","Stab Ei Kdo MP FS","Stab Ei Kdo MP Sich D","Stab Elo Abt 46","Stab FU Bat 41","Stab Flpl Kdo 11","Stab Flpl Kdo 13","Stab Flpl Kdo 2","Stab Flpl Kdo 4","Stab Flpl Kdo 7","Stab G Bat 2","Stab G Bat 23","Stab G Bat 6","Stab G Bat 9","Stab Geb Inf Bat 29","Stab Geb Inf Bat 30","Stab Geb Inf Bat 48","Stab Geb Inf Bat 7","Stab Geb Inf Bat 85","Stab Geb Inf Bat 91","Stab Geb S Bat 6","Stab Gren Bat 20","Stab Gren Bat 30","Stab HE Stabsbat 20","Stab HQ Bat 11","Stab HQ Bat 22","Stab HQ Bat 25","Stab Inf Bat 11","Stab Inf Bat 13","Stab Inf Bat 19","Stab Inf Bat 20","Stab Inf Bat 56","Stab Inf Bat 61","Stab Inf Bat 65","Stab Inf Bat 97","Stab Inf Ber Bat 104","Stab Inf Ber Bat 204","Stab Infra Bat 1","Stab KSK Stabsbat","Stab Kata Hi Ber Bat 104","Stab Kata Hi Ber Bat 204","Stab Kdo AZ Spez Kräfte","Stab Kdo BUSA","Stab Kdo Gst S","Stab Kdo MILAK","Stab Kdo PDG","Stab Kdo Rekr","Stab Kdo SKS","Stab Kdo ZS","Stab Komp Zen ABC/KAMIR","Stab Komp Zen FFS","Stab Komp Zen Geb D A","Stab Komp Zen MP","Stab Komp Zen Mil Musik","Stab Komp Zen Sport A","Stab Komp Zen Vet D u A Tiere","Stab Koord Stelle 1","Stab Koord Stelle 2","Stab Koord Stelle 3","Stab Koord Stelle 4","Stab LVb Flab 33","Stab LW AT Br","Stab Log Bat 101","Stab Log Bat 21","Stab Log Bat 51","Stab Log Bat 52","Stab Log Bat 92","Stab Log Sup Bat 61","Stab MP Bat 1","Stab MP Bat 2","Stab MP Bat 3","Stab MP Bat 4","Stab Mech Br 1","Stab Mech Br 11","Stab Mech Br 4","Stab Op Zen LW","Stab Ristl Bat 16","Stab Ristl Bat 17","Stab Ristl Bat 21","Stab Ristl Bat 32","Stab Ristl Bat 4","Stab Rttg Bat 1","Stab Rttg Bat 2","Stab Rttg Bat 3","Stab Rttg Bat 4","Stab S Bat 1","Stab S Bat 14","Stab San Log Bat 81","Stab San Sup Bat 9","Stab Spit Bat 2","Stab Spit Bat 5","Stab Spit Bat 66","Stab Spit Bat 75","Stab Ter Div Stabsbat 1","Stab Ter Div Stabsbat 2","Stab Ter Div Stabsbat 3","Stab Ter Div Stabsbat 4","Stab VT Bat 1","TLG 1 Zfhr Stv Inf","TLG 2 Zfhr Stv Inf","TLG A ABC Of","TLG A MP","TLG B ABC Of","TLG Fw Flst 31-1","TLG Fw Flst 31-2","Tech Mat Kurse San S 42","Ter Div Aufkl Kp 1/4","Ter Div Aufkl Kp 2/4","Ter Div Aufkl Kp 3/4","Ter Div Aufkl Kp 4/4","Ter Div Betr Kp 1/1","Ter Div Betr Kp 2/1","Ter Div Betr Kp 3/1","Ter Div Betr Kp 4/1","Ter Div Si Kp 1/3","Ter Div Si Kp 2/3","Ter Div Si Kp 3/3","Ter Div Si Kp 4/3","Ter Div Stabskp 1","Ter Div Stabskp 2","Ter Div Stabskp 3","Ter Div Stabskp 4","Ter Div Uem Kp 1/2","Ter Div Uem Kp 2/2","Ter Div Uem Kp 3/2","Ter Div Uem Kp 4/2","Trsp Kp 1/4","Trsp Kp 1/5","Trsp Kp 1/6","Uem/FU RS 61-1","Uem/FU RS 61-2","Uem/FU RS 61-3","VT RS 47-1","VT RS 47-2","VT RS 47-3","VT RS 47-4","VT Stabskp 1","VT UOS 47-1","VT UOS 47-2","VT UOS 47-3","VT UOS 47-4","Vet D u A Tiere RS 57-1","Vet D u A Tiere RS 57-2","Vet D u A Tiere S 46","Vet u A Tiere Abt 13","Vrk Kp 1/1","Vrk Kp 1/2","Vrk Kp 1/3","Wpl Thun/MAZ Fw Mag","Zfl St 12"],["ABC Abw Kp 10/1","ABC Abw Kp 10/2","ABC Abw Kp 10/3","ABC Abw Kp 10/4","ABC Abw Lab Kp 1/1","ABC Abw Lab Kp 1/2","ABC Abw Lab Kp 1/3","ABC Abw RS 77-1","ABC Abw RS 77-2","ABC Abw UOS 77-1","ABC Abw UOS 77-2","Art Bttr 1/1","Art Bttr 1/2","Art Bttr 1/3","Art Bttr 1/4","Art Bttr 10/1","Art Bttr 10/2","Art Bttr 10/3","Art Bttr 10/4","Art Bttr 16/1","Art Bttr 16/2","Art Bttr 16/3","Art Bttr 16/4","Art Bttr 49/1","Art Bttr 49/2","Art Bttr 49/3","Art Bttr 49/4","Art Flt Bttr 1","Art Flt Bttr 10","Art Flt Bttr 16","Art Flt Bttr 49","Art Log Bttr 1","Art Log Bttr 10","Art Log Bttr 16","Art Log Bttr 49","Art RS Bttr 31-1/1","Art RS Bttr 31-1/2","Art RS Bttr 31-1/3","Art RS Bttr 31-1/4","Art RS Bttr 31-1/5","Art RS Bttr 31-2/1","Art RS Bttr 31-2/2","Art RS Bttr 31-2/3","Art RS Bttr 31-2/4","Art RS Bttr 31-2/5","Art UOS Kl 31-1/1","Art UOS Kl 31-1/2","Art UOS Kl 31-1/3","Art UOS Kl 31-1/4","Art UOS Kl 31-1/5","Art UOS Kl 31-1/Kdo-Kp","Art UOS Kl 31-2/ Kdo-Kp","Art UOS Kl 31-2/1","Art UOS Kl 31-2/2","Art UOS Kl 31-2/3","Art UOS Kl 31-2/4","Art UOS Kl 31-2/5","Aufkl Kp 1/1","Aufkl Kp 1/2","Aufkl Kp 1/3","Aufkl Kp 11/1","Aufkl Kp 11/2","Aufkl Kp 11/3","Aufkl Kp 4/1","Aufkl Kp 4/2","Aufkl Kp 4/3","Aufkl Kp 5/1","Aufkl Kp 5/2","Aufkl Kp 5/3","Aufkl Log Kp 1","Aufkl Log Kp 11","Aufkl Log Kp 4","Aufkl Log Kp 5","Aufkl Stabskp 1","Aufkl Stabskp 11","Aufkl Stabskp 4","Aufkl Stabskp 5","Big Band","Blasorchester","Brass Band","Central Band","Dro St 7","EKF RS Kp 64-1/1","EKF RS Kp 64-1/2","EKF RS Kp 64-2/1","EKF RS Kp 64-2/2","FFZ Bttr 1/5","FFZ Bttr 11/5","FFZ Bttr 4/5","FU RS Kp 63-1/1","FU RS Kp 63-1/2","FU RS Kp 63-1/3","FU RS Kp 63-2/1","FU RS Kp 63-2/2","FU RS Kp 63-2/3","Fl Kp 11","Fl Kp 13","Fl Kp 14","Fl OS 81-1","Fl OS 81-2","Fl RS 81-1","Fl RS 81-2","Fl RS 81-3","Fl RS 82-1","Fl RS 82-2","Fl RS 82-3","Fl St 11","Fl St 17","Fl St 18","Fl St 19","Fl St 6","Fl St 8","Fl UOS 81-1","Fl UOS 81-2","Flab OS 33-1","Flab OS 33-2","Flab RS 33-1","Flab RS 33-2","Flab RS 90-1","Flab RS 90-2","Flab RS 90-3","Flab RS 93-1","Flab RS 93-2","Flab RS 93-3","Flab UOS 33-1","Flab UOS 33-2","Flpl Log Kp 11","Flpl Log Kp 13","Flpl Log Kp 14","Flpl Stabskp 11","Flpl Stabskp 13","Flpl Stabskp 14","Flz Ih Kp 11","Flz Ih Kp 13","Flz Ih Kp 14","Fsch AufklRS 1-1","G RS 73-1 Gru Ausr Fz","G RS 73-2 Gru Ausr Fz","G RS Kp 73-1/1","G RS Kp 73-1/2","G RS Kp 73-1/3","G RS Kp 73-2/1","G RS Kp 73-2/2","G RS Kp 73-2/3","G RS Kp 73-2/4","Geb Spez Ber Det 104","Geb Spez Ber Det 204","Geb Spez Kp 1/1","Geb Spez Kp 1/2","Geb Spez RS 15-1","Geb Spez RS 15-2","Geb Spez UOS 15-1","Geb Spez UOS 15-2","Gren OS 1-1","Gren RS 1","Gren RS 1-1","Gren RS 1-2","Gren RS 2","Gren UOS 1-1","Gren UOS 1-2","Gren/Fsch Aufkl OS 1-2","Gren/Fsch Aufkl UOS 1-2","Hundefhr Kp 13/5","Ih RS Kp 43-1/1","Ih RS Kp 43-1/2","Ih RS Kp 43-1/3","Ih RS Kp 43-1/4","Ih RS Kp 43-2/1","Ih RS Kp 43-2/2","Ih RS Kp 43-2/3","Ih RS Kp 43-2/4","Ik RS Kp 61-1/1","Ik RS Kp 61-1/2","Ik RS Kp 61-1/3","Ik RS Kp 61-1/4","Ik RS Kp 61-2/1","Ik RS Kp 61-2/2","Ik RS Kp 61-2/3","Ik RS Kp 61-2/4","Ik RS VT Ausb 61-1","Ik RS VT Ausb 61-2","Ik UOS Kl 61-1/1","Ik UOS Kl 61-1/2","Ik UOS Kl 61-1/3","Ik UOS Kl 61-1/4","Ik UOS Kl 61-2/1","Ik UOS Kl 61-2/2","Ik UOS Kl 61-2/3","Ik UOS Kl 61-2/4","Inf DD RS Kp 14-1/1","Inf DD RS Kp 14-1/2","Inf DD RS Kp 14-2/1","Inf DD RS Kp 14-2/2","Inf DD UOS Kl 14-1/1","Inf DD UOS Kl 14-1/2","Inf DD UOS Kl 14-2/1","Inf DD UOS Kl 14-2/2","Inf DD UOS Kl 14-2/3","Inf OS Kl 10-1/0","Inf OS Kl 10-1/1","Inf OS Kl 10-1/2","Inf OS Kl 10-1/3","Inf OS Kl 10-1/4","Inf OS Kl 10-1/5","Inf OS Kl 10-2/0","Inf OS Kl 10-2/1","Inf OS Kl 10-2/2","Inf OS Kl 10-2/3","Inf OS Kl 10-2/4","Inf OS Kl 10-2/5","Inf RS 11-1/0, Fz","Inf RS Inf Bes Kp 11-1/4","Inf RS Inf Bes Kp 11-2/4","Inf RS Inf Bes Kp 2-1/5","Inf RS Inf Bes Kp 2-2/5","Inf RS Inf Kp 11-1/2","Inf RS Inf Kp 11-1/3","Inf RS Inf Kp 11-2/2","Inf RS Inf Kp 11-2/3","Inf RS Inf Kp 12-1/1","Inf RS Inf Kp 12-1/2","Inf RS Inf Kp 12-2/1","Inf RS Inf Kp 12-2/2","Inf RS Inf Kp 12-2/5","Inf RS Inf Kp 14-2/3","Inf RS Inf Kp 2-1/2","Inf RS Inf Kp 2-1/3","Inf RS Inf Kp 2-2/2","Inf RS Inf Kp 2-2/3","Inf RS Inf Kp 2-2/7","Inf RS Inf Kp 2-2/8","Inf RS Inf Stabskp 11-1/1","Inf RS Inf Stabskp 11-2/1","Inf RS Inf Stabskp 2-1/1","Inf RS Inf Stabskp 2-2/1","Inf RS Inf Ustü Kp 12-1/3","Inf RS Inf Ustü Kp 12-2/3","Inf RS Inf Ustü Kp 2-1/4","Inf RS Inf Ustü Kp 2-2/4","Inf RS Si Kp 12-1/4","Inf RS Si Kp 12-2/4","Inf RS ext Bes Kp 2-1/6","Inf RS ext Bes Kp 2-2/6","Inf UOS 11-1/0, Fz","Inf UOS 11-2/0, Fz","Inf UOS 12-1/0, Fz","Inf UOS 12-2/0, Fz","Inf UOS 2-1/0, Fz","Inf UOS 2-2/0, Fz","Inf UOS Kl 11-1/1","Inf UOS Kl 11-1/2","Inf UOS Kl 11-1/3","Inf UOS Kl 11-1/4","Inf UOS Kl 11-2/1","Inf UOS Kl 11-2/2","Inf UOS Kl 11-2/3","Inf UOS Kl 11-2/4","Inf UOS Kl 12-1/1","Inf UOS Kl 12-1/2","Inf UOS Kl 12-1/3","Inf UOS Kl 12-1/4","Inf UOS Kl 12-2/1","Inf UOS Kl 12-2/2","Inf UOS Kl 12-2/3","Inf UOS Kl 12-2/4","Inf UOS Kl 12-2/5","Inf UOS Kl 2-1/1","Inf UOS Kl 2-1/2","Inf UOS Kl 2-1/3","Inf UOS Kl 2-1/4","Inf UOS Kl 2-1/5","Inf UOS Kl 2-1/6","Inf UOS Kl 2-1/7","Inf UOS Kl 2-1/8","Inf UOS Kl 2-2/1","Inf UOS Kl 2-2/2","Inf UOS Kl 2-2/3","Inf UOS Kl 2-2/4","Inf UOS Kl 2-2/5","Inf UOS Kl 2-2/6","L Flab Lwf Bttr 1/1","L Flab Lwf Bttr 1/2","L Flab Lwf Bttr 5/1","L Flab Lwf Bttr 5/2","L Flab Lwf Bttr 7/1","L Flab Lwf Bttr 7/2","L Flab Lwf Stabsbttr 1","L Flab Lwf Stabsbttr 5","L Flab Lwf Stabsbttr 7","LT Kp 1","LT Kp 2","LT Kp 3","LT Log Kp 1","LT Log Kp 2","LT Log Kp 3","LT St 1","LT St 2","LT St 3","LT St 4","LT St 5","LT St 6","LT St 8","LT Sup Kp 1","LT Sup Kp 2","LT Sup Kp 3","LT Ustü Kp 1","LT Ustü Kp 2","LT Ustü Kp 3","LW EKF Kp 1/4","LW EKF Kp 2/4","LW EZ Betr Kp 1/3","LW EZ Betr Kp 2/3","LW Na Kp 1/1","LW Na Kp 1/2","LW Na Kp 2/1","LW Na Kp 2/2","LW Na RS 82-1","LW Na RS 82-2","LW Na UOS 82-1","LW Na UOS 82-2","LW Si RS Kp 19-1/3","LW Si UOS Kl 19-1/3","LW Si UOS Kl 19-2/3","LW SiRS Kp 19-2/3","Log OS Fach D VT 47-1","Log OS Fach D VT 47-3","M Flab Bttr 32/1","M Flab Bttr 32/2","M Flab Bttr 34/1","M Flab Bttr 34/2","M Flab Bttr 45/1","M Flab Bttr 45/2","M Flab Stabsbttr 32","M Flab Stabsbttr 34","M Flab Stabsbttr 45","MAZ ELSA Leo II WE","MAZ ELSA SKdt","MAZ ELSA Spz 2000","MAZ ELTAM","MAZ Infra","MAZ Infra Ausb Säle INTAFF","MAZ Infra Fk Ausb Sääle","MAZ LD Trsp Zen","MAZ LD Werkstatt","MAZ Leiter Dienste","MP RS Kp 19-1/0, Fz","MP RS Kp 19-1/1","MP RS Kp 19-1/2","MP RS Kp 19-2/0, Fz","MP RS Kp 19-2/1","MP RS Kp 19-2/2","MP UOS Kl 19-1/0, Fz","MP UOS Kl 19-1/1","MP UOS Kl 19-1/2","MP UOS Kl 19-2/0, Fz","MP UOS Kl 19-2/1","MP UOS Kl 19-2/2","Mech Br Betr Kp 1/1","Mech Br Betr Kp 11/1","Mech Br Betr Kp 4/1","Mech Br Fhr St Kp 1/3","Mech Br Fhr St Kp 11/3","Mech Br Fhr St Kp 4/3","Mech Br Si Kp 1/4","Mech Br Si Kp 11/4","Mech Br Si Kp 4/4","Mech Br Stabskp 1","Mech Br Stabskp 11","Mech Br Stabskp 4","Mech Br Uem Kp 1/2","Mech Br Uem Kp 11/2","Mech Br Uem Kp 4/2","Mech Log Kp 14","Mech Log Kp 17","Mech Log Kp 18","Mech Log Kp 29","Mech Stabskp 14","Mech Stabskp 17","Mech Stabskp 18","Mech Stabskp 29","Mil Musik OS 16-1","Mil Musik OS 16-2","Mil Musik RS 16-1","Mil Musik RS 16-2","Mil Musik UOS 16-1","Mil Musik UOS 16-2","Mob Flab Lwf Bttr 11/1","Mob Flab Lwf Bttr 11/2","Mob Flab Lwf Bttr 4/1","Mob Flab Lwf Bttr 4/2","Mob Flab Lwf Stabsbttr 11","Mob Flab Lwf Stabsbttr 4","Mob LW Radarkp 21","Mob LW Radarkp 22","Mob LW Radarkp 23","Ns RS Kp 45-1/1","Ns RS Kp 45-1/2","Ns RS Kp 45-1/3","Ns RS Kp 45-1/4","Ns RS Kp 45-1/5","Ns RS Kp 45-2/1","Ns RS Kp 45-2/2","Ns RS Kp 45-2/3","Ns RS Kp 45-2/4","Ns RS Kp 45-2/5","Pont Kp 26/2","Pont Kp 26/3","Pont Stabskp 26","Pz Gren Kp 12/3","Pz Gren Kp 12/4","Pz Gren Kp 13/3","Pz Gren Kp 13/4","Pz Gren Kp 14/3","Pz Gren Kp 14/4","Pz Gren Kp 17/3","Pz Gren Kp 17/4","Pz Gren Kp 18/3","Pz Gren Kp 18/4","Pz Gren Kp 29/3","Pz Gren Kp 29/4","Pz Kp 12/1","Pz Kp 12/2","Pz Kp 13/1","Pz Kp 13/2","Pz Kp 14/1","Pz Kp 14/2","Pz Kp 17/1","Pz Kp 17/2","Pz Kp 18/1","Pz Kp 18/2","Pz Kp 29/1","Pz Kp 29/2","Pz Log Kp 12","Pz Log Kp 13","Pz RS Kp 21-1/1","Pz RS Kp 21-1/2","Pz RS Kp 21-1/3","Pz RS Kp 21-1/4","Pz RS Kp 21-1/5","Pz RS Kp 21-2/1","Pz RS Kp 21-2/2","Pz RS Kp 21-2/3","Pz RS Kp 21-2/4","Pz RS Kp 21-2/5","Pz Sap Kp 1/1","Pz Sap Kp 1/2","Pz Sap Kp 1/3","Pz Sap Kp 11/1","Pz Sap Kp 11/2","Pz Sap Kp 11/3","Pz Sap Log Kp 1","Pz Sap Log Kp 11","Pz Sap Stabskp 1","Pz Sap Stabskp 11","Pz Stabskp 12","Pz Stabskp 13","Pz UOS Kl 21-1/1","Pz UOS Kl 21-1/2","Pz UOS Kl 21-1/3","Pz UOS Kl 21-1/4","Pz UOS Kl 21-1/5","Pz UOS Kl 21-2/1","Pz UOS Kl 21-2/2","Pz UOS Kl 21-2/3","Pz UOS Kl 21-2/4","Pz UOS Kl 21-2/5","Pz/Art OS 22-1 S Verl Mech Kl","Pz/Art OS 22-2 S Verl Mech Kl","Pz/Art OS 22/1 Kdo DHU","Pz/Art OS 22/1 Kdo-Kp","Pz/Art OS 22/2 Kdo DHU","Pz/Art OS 22/2 Kdo-Kp","Pz/Art OS Kl 22-1/1","Pz/Art OS Kl 22-1/2","Pz/Art OS Kl 22-1/3","Pz/Art OS Kl 22-2/1","Pz/Art OS Kl 22-2/2","Pz/Art OS Kl 22-2/3","Ristl DD RS Kp 62-1/5","Ristl DD RS Kp 62-2/5","Ristl RS Kp 62-1/1","Ristl RS Kp 62-1/2","Ristl RS Kp 62-1/3","Ristl RS Kp 62-1/4","Ristl RS Kp 62-2/1","Ristl RS Kp 62-2/2","Ristl RS Kp 62-2/3","Ristl RS Kp 62-2/4","Ristl RS VT Ausb 62-1","Ristl RS VT Ausb 62-2","Ristl UOS Kl 62-1/1","Ristl UOS Kl 62-1/2","Ristl UOS Kl 62-1/3","Ristl UOS Kl 62-1/4","Ristl UOS Kl 62-2/1","Ristl UOS Kl 62-2/2","Ristl UOS Kl 62-2/3","Ristl UOS Kl 62-2/4","Rttg RS Kp 75-1/1 (Stabskp)","Rttg RS Kp 75-1/2","Rttg RS Kp 75-1/3","Rttg RS Kp 75-2/1 (Stabskp)","Rttg RS Kp 75-2/2","Rttg RS Kp 75-2/3","Rttg RS Kp 75-2/4","San RS Kp 42-1/1","San RS Kp 42-1/2","San RS Kp 42-1/3","San RS Kp 42-2/1","San RS Kp 42-2/2","San RS Kp 42-2/3","Sap Kp 26/1","Spit RS Kp 41-1/1","Spit RS Kp 41-1/2","Spit RS Kp 41-2/1","Spit RS Kp 41-2/2","Stab ABC Abw Bat 10","Stab ABC Abw Lab 1","Stab Art Abt 1","Stab Art Abt 10","Stab Art Abt 16","Stab Art Abt 49","Stab Aufkl Bat 1","Stab Aufkl Bat 11","Stab Aufkl Bat 4","Stab Aufkl Bat 5","Stab Dro Kdo 84","Stab Fl Geschw 11","Stab Fl Geschw 13","Stab Fl Geschw 14","Stab Flpl Abt 11","Stab Flpl Abt 13","Stab Flpl Abt 14","Stab Geb Spez Abt 1","Stab L Flab Lwf Abt 1","Stab L Flab Lwf Abt 5","Stab L Flab Lwf Abt 7","Stab LT Abt 1","Stab LT Abt 2","Stab LT Abt 3","Stab LT Geschw 1","Stab LT Geschw 2","Stab LT Geschw 3","Stab LT Geschw 4","Stab LW Na Abt 1","Stab LW Na Abt 2","Stab M Flab Abt 32","Stab M Flab Abt 34","Stab M Flab Abt 45","Stab Mech Bat 14","Stab Mech Bat 17","Stab Mech Bat 18","Stab Mech Bat 29","Stab Mech Br Stabsbat 1","Stab Mech Br Stabsbat 11","Stab Mech Br Stabsbat 4","Stab Mob Flab Lwf Abt 11","Stab Mob Flab Lwf Abt 4","Stab Mob LW Radarabt 2","Stab Pont Bat 26","Stab Pz Bat 12","Stab Pz Bat 13","Stab Pz Sap Bat 1","Stab Pz Sap Bat 11","Stab Schweizer A Spiel","Stab Vet u A Tiere Abt 13","TK 1 Flab","TK 2 Flab","TK 3 Flab","TK 4 Flab","TK 5 Flab","TK 6 Flab","TLG Zfhr Stv LW AT Br","Tr Kol 13/1","Tr Kol 13/2","Tr Kol 13/3","VT RS 47-1 VBA 1","VT RS 47-3 VBA 1","VT RS Kp 47-1/1","VT RS Kp 47-1/2","VT RS Kp 47-1/3","VT RS Kp 47-1/4","VT RS Kp 47-1/5","VT RS Kp 47-1/6","VT RS Kp 47-2/1","VT RS Kp 47-2/2","VT RS Kp 47-2/3","VT RS Kp 47-2/4","VT RS Kp 47-2/5","VT RS Kp 47-2/6","VT RS Kp 47-3/1","VT RS Kp 47-3/2","VT RS Kp 47-3/3","VT RS Kp 47-3/4","VT RS Kp 47-3/5","VT RS Kp 47-3/6","VT RS Kp 47-4/2","VT RS Kp 47-4/5","Vet Az OS 46","Vet Az UOS 46","Vet D u A Tiere RS 46-1","Vet D u A Tiere RS 46-2","Vet D u A Tiere UOS 46-1","Vet D u A Tiere UOS 46-2","Vet Kp 13/4","Wet Kp 1/5","Wet Kp 2/5"],["ABC Abw RS Kp 77-1/1","ABC Abw RS Kp 77-1/2","ABC Abw RS Kp 77-2/1","ABC Abw RS Kp 77-2/2","Fl RS Kp 81-1/1","Fl RS Kp 81-1/2","Fl RS Kp 81-1/3","Fl RS Kp 81-1/4","Fl RS Kp 81-2/1","Fl RS Kp 81-2/2","Fl RS Kp 81-2/3","Fl RS Kp 81-2/4","Fl UOS 81-1 (GAE PAY)","Fl UOS 81-2 (GAE PAY)","Flab RS 33-1 Bttr 1","Flab RS 33-1 Bttr 2","Flab RS 33-1 Bttr 3","Flab RS 33-1 Bttr 4","Flab RS 33-1 Fahr Ausb EMMEN","Flab RS 33-1 Fahr Ausb PAYERNE","Flab RS 33-2 Bttr 1","Flab RS 33-2 Bttr 2","Flab RS 33-2 Bttr 3","Flab RS 33-2 Bttr 4","Flab RS 33-2 Fahr Ausb EMMEN","Flab RS 33-2 Fahr Ausb PAYERNE","Geb Spez RS Kp 15/1","Geb Spez RS Kp 15/2","Geb Spez UOS Kl 15/1","Geb Spez UOS Kl 15/2","Gren RS Kp 1-1/1","Gren RS Kp 1-2/1","Mil Musik RS Kp 16-1/1","Mil Musik RS Kp 16-2/1","Mil Musik UOS Kl 16-1/1","Mil Musik UOS Kl 16-2/1"]],"kkt":{"m":[[20.0,1.0,"Ungenügend",1.0,1.0],[21.0,1.0,"Ungenügend",1.0,1.0],[22.0,1.0,"Ungenügend",1.0,1.0],[23.0,1.0,"Ungenügend",1.0,1.0],[24.0,1.0,"Ungenügend",1.0,1.0],[25.0,1.0,"Ungenügend",1.0,1.0],[26.0,1.0,"Ungenügend",1.0,1.0],[27.0,1.0,"Ungenügend",1.0,1.0],[28.0,1.0,"Ungenügend",1.0,1.0],[29.0,1.0,"Ungenügend",1.0,1.0],[30.0,1.0,"Ungenügend",1.0,1.0],[31.0,1.0,"Ungenügend",1.0,1.0],[32.0,1.0,"Ungenügend",1.0,1.0],[33.0,1.0,"Ungenügend",1.0,1.0],[34.0,1.0,"Ungenügend",1.0,1.0],[35.0,1.0,"Ungenügend",1.0,1.0],[36.0,1.0,"Ungenügend",1.0,1.0],[37.0,1.0,"Ungenügend",1.0,1.0],[38.0,1.0,"Ungenügend",1.0,1.0],[39.0,1.0,"Ungenügend",1.0,1.0],[40.0,1.0,"Ungenügend",1.0,1.0],[41.0,1.0,"Ungenügend",1.0,1.0],[42.0,1.0,"Ungenügend",1.0,1.0],[43.0,1.0,"Ungenügend",1.0,1.0],[44.0,1.0,"Ungenügend",1.0,1.0],[45.0,1.0,"Ungenügend",1.0,1.0],[46.0,1.0,"Ungenügend",1.0,1.0],[47.0,1.0,"Ungenügend",1.0,1.0],[48.0,1.0,"Ungenügend",1.0,1.0],[49.0,1.0,"Ungenügend",1.0,1.0],[50.0,1.0,"Ungenügend",1.0,1.0],[51.0,1.0,"Ungenügend",1.0,1.0],[52.0,1.0,"Ungenügend",1.0,1.0],[53.0,1.0,"Ungenügend",1.0,1.0],[54.0,1.0,"Ungenügend",1.0,1.0],[55.0,1.0,"Ungenügend",1.0,1.0],[56.0,1.0,"Ungenügend",1.0,1.0],[57.0,1.0,"Ungenügend",1.0,1.0],[58.0,1.0,"Ungenügend",1.0,1.0],[59.0,1.0,"Ungenügend",1.0,1.0],[60.0,1.0,"Ungenügend",1.0,1.0],[61.0,1.0,"Ungenügend",1.0,1.0],[62.0,1.0,"Ungenügend",1.0,1.0],[63.0,1.0,"Ungenügend",1.0,1.0],[64.0,1.0,"Ungenügend",1.0,1.0],[65.0,1.0,"Ungenügend",1.0,1.0],[66.0,1.0,"Ungenügend",1.0,1.0],[67.0,1.0,"Ungenügend",1.0,1.0],[68.0,1.0,"Ungenügend",1.0,1.0],[69.0,1.0,"Ungenügend",1.0,1.0],[70.0,1.0,"Ungenügend",1.0,1.0],[71.0,1.1,"Ungenügend",1.0,1.5],[72.0,1.2,"Ungenügend",1.0,2.0],[73.0,1.2,"Ungenügend",1.0,2.0],[74.0,1.4,"Ungenügend",1.0,2.5],[75.0,1.4,"Ungenügend",1.0,2.5],[76.0,1.6,"Ungenügend",1.0,3.0],[77.0,1.6,"Ungenügend",1.0,3.0],[78.0,1.8,"Ungenügend",1.0,4.0],[79.0,1.8,"Ungenügend",1.0,4.0],[80.0,2.0,"Genügend",2.0,5.0],[81.0,2.0,"Genügend",2.0,5.0],[82.0,2.0,"Genügend",2.0,5.0],[83.0,2.0,"Genügend",2.0,5.0],[84.0,2.2,"Genügend",2.0,5.3],[85.0,2.2,"Genügend",2.0,5.3],[86.0,2.2,"Genügend",2.0,5.3],[87.0,2.2,"Genügend",2.0,5.3],[88.0,2.4,"Genügend",2.0,5.6],[89.0,2.4,"Genügend",2.0,5.6],[90.0,2.4,"Genügend",2.0,5.6],[91.0,2.4,"Genügend",2.0,5.6],[92.0,2.6,"Genügend",2.0,5.9],[93.0,2.6,"Genügend",2.0,5.9],[94.0,2.6,"Genügend",2.0,5.9],[95.0,2.6,"Genügend",2.0,5.9],[96.0,2.8,"Genügend",2.0,6.2],[97.0,2.8,"Genügend",2.0,6.2],[98.0,2.8,"Genügend",2.0,6.2],[99.0,2.8,"Genügend",2.0,6.2],[100.0,2.9,"Genügend",2.0,6.5],[101.0,2.9,"Genügend",2.0,6.5],[102.0,2.9,"Genügend",2.0,6.5],[103.0,2.9,"Genügend",2.0,6.5],[104.0,2.9,"Genügend",2.0,6.5],[105.0,3.0,"Gut",3.0,6.8],[106.0,3.0,"Gut",3.0,6.8],[107.0,3.0,"Gut",3.0,6.8],[108.0,3.0,"Gut",3.0,6.8],[109.0,3.0,"Gut",3.0,6.8],[110.0,3.3,"Gut",3.0,7.1],[111.0,3.3,"Gut",3.0,7.1],[112.0,3.3,"Gut",3.0,7.1],[113.0,3.3,"Gut",3.0,7.1],[114.0,3.3,"Gut",3.0,7.1],[115.0,3.6,"Gut",3.0,7.4],[116.0,3.6,"Gut",3.0,7.4],[117.0,3.6,"Gut",3.0,7.4],[118.0,3.6,"Gut",3.0,7.4],[119.0,3.6,"Gut",3.0,7.4],[120.0,4.0,"Sehr gut",4.0,7.7],[121.0,4.0,"Sehr gut",4.0,7.7],[122.0,4.0,"Sehr gut",4.0,7.7],[123.0,4.2,"Sehr gut",4.0,8.0],[124.0,4.2,"Sehr gut",4.0,8.0],[125.0,4.2,"Sehr gut",4.0,8.0],[126.0,4.3,"Sehr gut",4.0,8.6],[127.0,4.3,"Sehr gut",4.0,8.6],[128.0,4.3,"Sehr gut",4.0,8.6],[129.0,4.4,"Sehr gut",4.0,8.6],[130.0,4.5,"Hervorragend",4.0,9.0],[131.0,4.6,"Hervorragend",5.0,9.2],[132.0,4.7,"Hervorragend",5.0,9.4],[133.0,4.7,"Hervorragend",5.0,9.4],[134.0,4.7,"Hervorragend",5.0,9.4],[135.0,4.8,"Hervorragend",5.0,9.6],[136.0,4.8,"Hervorragend",5.0,9.6],[137.0,4.8,"Hervorragend",5.0,9.6],[138.0,4.9,"Hervorragend",5.0,9.8],[139.0,4.9,"Hervorragend",5.0,9.8],[140.0,5.0,"Hervorragend",5.0,10.0]],"f":[[5.0,1.0,"Ungenügend",1.0,1.0],[6.0,1.0,"Ungenügend",1.0,1.0],[7.0,1.0,"Ungenügend",1.0,1.0],[8.0,1.0,"Ungenügend",1.0,1.0],[9.0,1.0,"Ungenügend",1.0,1.0],[10.0,1.0,"Ungenügend",1.0,1.0],[11.0,1.0,"Ungenügend",1.0,1.0],[12.0,1.0,"Ungenügend",1.0,1.0],[13.0,1.0,"Ungenügend",1.0,1.0],[14.0,1.0,"Ungenügend",1.0,1.0],[15.0,1.0,"Ungenügend",1.0,1.0],[16.0,1.0,"Ungenügend",1.0,1.0],[17.0,1.0,"Ungenügend",1.0,1.0],[18.0,1.0,"Ungenügend",1.0,1.0],[19.0,1.0,"Ungenügend",1.0,1.0],[20.0,1.0,"Ungenügend",1.0,1.0],[21.0,1.0,"Ungenügend",1.0,1.0],[22.0,1.0,"Ungenügend",1.0,1.0],[23.0,1.0,"Ungenügend",1.0,1.0],[24.0,1.0,"Ungenügend",1.0,1.0],[25.0,1.0,"Ungenügend",1.0,1.0],[26.0,1.0,"Ungenügend",1.0,1.0],[27.0,1.0,"Ungenügend",1.0,1.0],[28.0,1.0,"Ungenügend",1.0,1.0],[29.0,1.0,"Ungenügend",1.0,1.0],[30.0,1.0,"Ungenügend",1.0,1.0],[31.0,1.0,"Ungenügend",1.0,1.0],[32.0,1.0,"Ungenügend",1.0,1.0],[33.0,1.0,"Ungenügend",1.0,1.0],[34.0,1.0,"Ungenügend",1.0,1.0],[35.0,1.0,"Ungenügend",1.0,1.0],[36.0,1.0,"Ungenügend",1.0,1.0],[37.0,1.0,"Ungenügend",1.0,1.0],[38.0,1.0,"Ungenügend",1.0,1.0],[39.0,1.0,"Ungenügend",1.0,1.0],[40.0,1.0,"Ungenügend",1.0,1.0],[41.0,1.0,"Ungenügend",1.0,1.0],[42.0,1.0,"Ungenügend",1.0,1.0],[43.0,1.0,"Ungenügend",1.0,1.0],[44.0,1.0,"Ungenügend",1.0,1.0],[45.0,1.0,"Ungenügend",1.0,1.0],[46.0,1.0,"Ungenügend",1.0,1.0],[47.0,1.0,"Ungenügend",1.0,1.0],[48.0,1.0,"Ungenügend",1.0,1.0],[49.0,1.0,"Ungenügend",1.0,1.0],[50.0,1.0,"Ungenügend",1.0,1.0],[51.0,1.0,"Ungenügend",1.0,1.0],[52.0,1.0,"Ungenügend",1.0,1.0],[53.0,1.0,"Ungenügend",1.0,1.0],[54.0,1.0,"Ungenügend",1.0,1.0],[55.0,1.0,"Ungenügend",1.0,1.0],[56.0,1.1,"Ungenügend",1.0,1.5],[57.0,1.2,"Ungenügend",1.0,2.0],[58.0,1.2,"Ungenügend",1.0,2.0],[59.0,1.4,"Ungenügend",1.0,2.5],[60.0,1.4,"Ungenügend",1.0,2.5],[61.0,1.6,"Ungenügend",1.0,3.0],[62.0,1.6,"Ungenügend",1.0,3.0],[63.0,1.8,"Ungenügend",1.0,4.0],[64.0,1.8,"Ungenügend",1.0,4.0],[65.0,2.0,"Genügend",2.0,5.0],[66.0,2.0,"Genügend",2.0,5.0],[67.0,2.0,"Genügend",2.0,5.0],[68.0,2.0,"Genügend",2.0,5.0],[69.0,2.0,"Genügend",2.0,5.0],[70.0,2.2,"Genügend",2.0,5.3],[71.0,2.2,"Genügend",2.0,5.3],[72.0,2.2,"Genügend",2.0,5.3],[73.0,2.2,"Genügend",2.0,5.3],[74.0,2.2,"Genügend",2.0,5.3],[75.0,2.4,"Genügend",2.0,5.6],[76.0,2.4,"Genügend",2.0,5.6],[77.0,2.4,"Genügend",2.0,5.6],[78.0,2.4,"Genügend",2.0,5.6],[79.0,2.4,"Genügend",2.0,5.6],[80.0,2.6,"Genügend",2.0,5.9],[81.0,2.6,"Genügend",2.0,5.9],[82.0,2.6,"Genügend",2.0,5.9],[83.0,2.6,"Genügend",2.0,5.9],[84.0,2.6,"Genügend",2.0,5.9],[85.0,2.8,"Genügend",2.0,6.2],[86.0,2.8,"Genügend",2.0,6.2],[87.0,2.8,"Genügend",2.0,6.2],[88.0,2.8,"Genügend",2.0,6.2],[89.0,2.8,"Genügend",2.0,6.2],[90.0,2.9,"Genügend",2.0,6.5],[91.0,2.9,"Genügend",2.0,6.5],[92.0,2.9,"Genügend",2.0,6.5],[93.0,3.0,"Gut",3.0,6.8],[94.0,3.0,"Gut",3.0,6.8],[95.0,3.0,"Gut",3.0,6.8],[96.0,3.0,"Gut",3.0,6.8],[97.0,3.3,"Gut",3.0,7.1],[98.0,3.3,"Gut",3.0,7.1],[99.0,3.3,"Gut",3.0,7.1],[100.0,3.3,"Gut",3.0,7.1],[101.0,3.3,"Gut",3.0,7.1],[102.0,3.6,"Gut",3.0,7.4],[103.0,3.6,"Gut",3.0,7.4],[104.0,3.6,"Gut",3.0,7.4],[105.0,4.0,"Sehr gut",4.0,7.7],[106.0,4.0,"Sehr gut",4.0,7.7],[107.0,4.0,"Sehr gut",4.0,7.7],[108.0,4.2,"Sehr gut",4.0,8.0],[109.0,4.2,"Sehr gut",4.0,8.0],[110.0,4.2,"Sehr gut",4.0,8.0],[111.0,4.3,"Sehr gut",4.0,8.3],[112.0,4.3,"Sehr gut",4.0,8.3],[113.0,4.3,"Sehr gut",4.0,8.3],[114.0,4.4,"Sehr gut",4.0,8.6],[115.0,4.5,"Hervorragend",5.0,9.0],[116.0,4.6,"Hervorragend",5.0,9.2],[117.0,4.7,"Hervorragend",5.0,9.4],[118.0,4.7,"Hervorragend",5.0,9.4],[119.0,4.7,"Hervorragend",5.0,9.4],[120.0,4.8,"Hervorragend",5.0,9.6],[121.0,4.8,"Hervorragend",5.0,9.6],[122.0,4.8,"Hervorragend",5.0,9.6],[123.0,4.9,"Hervorragend",5.0,9.8],[124.0,4.9,"Hervorragend",5.0,9.8],[125.0,5.0,"Hervorragend",5.0,10.0]]},"hiba":{"m":[[1.0,5.0,"Hervorragend",5.0,10.0],[1.01,5.0,"Hervorragend",5.0,10.0],[1.2,5.0,"Hervorragend",5.0,10.0],[1.3,5.0,"Hervorragend",5.0,10.0],[1.4,5.0,"Hervorragend",5.0,10.0],[1.5,5.0,"Hervorragend",5.0,10.0],[1.51,5.0,"Hervorragend",5.0,10.0],[1.7,5.0,"Hervorragend",5.0,10.0],[1.8,5.0,"Hervorragend",5.0,10.0],[1.9,5.0,"Hervorragend",5.0,10.0],[2.0,5.0,"Hervorragend",5.0,10.0],[2.01,5.0,"Hervorragend",5.0,10.0],[2.2,5.0,"Hervorragend",5.0,10.0],[2.3,5.0,"Hervorragend",5.0,10.0],[2.4,5.0,"Hervorragend",5.0,10.0],[2.5,5.0,"Hervorragend",5.0,10.0],[2.51,5.0,"Hervorragend",5.0,10.0],[2.7,5.0,"Hervorragend",5.0,10.0],[2.8,5.0,"Hervorragend",5.0,10.0],[2.9,5.0,"Hervorragend",5.0,10.0],[3.0,5.0,"Hervorragend",5.0,10.0],[3.01,5.0,"Hervorragend",5.0,10.0],[3.2,5.0,"Hervorragend",5.0,10.0],[3.3,5.0,"Hervorragend",5.0,10.0],[3.4,5.0,"Hervorragend",5.0,10.0],[3.5,5.0,"Hervorragend",5.0,10.0],[3.51,5.0,"Hervorragend",5.0,10.0],[3.7,5.0,"Hervorragend",5.0,10.0],[3.8,5.0,"Hervorragend",5.0,10.0],[3.9,5.0,"Hervorragend",5.0,10.0],[4.0,5.0,"Hervorragend",5.0,10.0],[4.01,5.0,"Hervorragend",5.0,10.0],[4.2,5.0,"Hervorragend",5.0,10.0],[4.3,5.0,"Hervorragend",5.0,10.0],[4.4,5.0,"Hervorragend",5.0,10.0],[4.5,5.0,"Hervorragend",5.0,10.0],[4.51,5.0,"Hervorragend",5.0,10.0],[4.7,5.0,"Hervorragend",5.0,10.0],[4.8,5.0,"Hervorragend",5.0,10.0],[4.9,5.0,"Hervorragend",5.0,10.0],[5.0,5.0,"Hervorragend",5.0,10.0],[5.01,5.0,"Hervorragend",5.0,10.0],[5.2,5.0,"Hervorragend",5.0,10.0],[5.3,5.0,"Hervorragend",5.0,10.0],[5.4,5.0,"Hervorragend",5.0,10.0],[5.5,5.0,"Hervorragend",5.0,10.0],[5.51,5.0,"Hervorragend",5.0,10.0],[5.7,5.0,"Hervorragend",5.0,10.0],[5.8,5.0,"Hervorragend",5.0,10.0],[5.9,5.0,"Hervorragend",5.0,10.0],[6.0,5.0,"Hervorragend",5.0,10.0],[6.01,5.0,"Hervorragend",5.0,10.0],[6.2,5.0,"Hervorragend",5.0,10.0],[6.3,5.0,"Hervorragend",5.0,10.0],[6.4,5.0,"Hervorragend",5.0,10.0],[6.5,5.0,"Hervorragend",5.0,10.0],[6.51,5.0,"Hervorragend",5.0,10.0],[6.7,5.0,"Hervorragend",5.0,10.0],[6.8,5.0,"Hervorragend",5.0,10.0],[6.9,5.0,"Hervorragend",5.0,10.0],[7.0,5.0,"Hervorragend",5.0,10.0],[7.01,5.0,"Hervorragend",5.0,10.0],[7.2,5.0,"Hervorragend",5.0,10.0],[7.3,5.0,"Hervorragend",5.0,10.0],[7.4,5.0,"Hervorragend",5.0,10.0],[7.5,5.0,"Hervorragend",5.0,10.0],[7.51,5.0,"Hervorragend",5.0,10.0],[7.7,5.0,"Hervorragend",5.0,10.0],[7.8,5.0,"Hervorragend",5.0,10.0],[7.9,5.0,"Hervorragend",5.0,10.0],[8.0,5.0,"Hervorragend",5.0,10.0],[8.01,5.0,"Hervorragend",5.0,10.0],[8.2,5.0,"Hervorragend",5.0,10.0],[8.3,5.0,"Hervorragend",5.0,10.0],[8.4,5.0,"Hervorragend",5.0,10.0],[8.5,5.0,"Hervorragend",5.0,10.0],[8.51,5.0,"Hervorragend",5.0,10.0],[8.7,5.0,"Hervorragend",5.0,10.0],[8.8,5.0,"Hervorragend",5.0,10.0],[8.9,5.0,"Hervorragend",5.0,10.0],[9.0,5.0,"Hervorragend",5.0,10.0],[9.01,5.0,"Hervorragend",5.0,10.0],[9.2,5.0,"Hervorragend",5.0,10.0],[9.3,5.0,"Hervorragend",5.0,10.0],[9.4,5.0,"Hervorragend",5.0,10.0],[9.5,5.0,"Hervorragend",5.0,10.0],[9.51,5.0,"Hervorragend",5.0,10.0],[9.7,5.0,"Hervorragend",5.0,10.0],[9.8,5.0,"Hervorragend",5.0,10.0],[9.9,5.0,"Hervorragend",5.0,10.0],[10.0,5.0,"Hervorragend",5.0,10.0],[10.01,5.0,"Hervorragend",5.0,10.0],[10.2,5.0,"Hervorragend",5.0,10.0],[10.3,5.0,"Hervorragend",5.0,10.0],[10.4,5.0,"Hervorragend",5.0,10.0],[10.5,5.0,"Hervorragend",5.0,10.0],[10.51,5.0,"Hervorragend",5.0,10.0],[10.7,5.0,"Hervorragend",5.0,10.0],[10.8,5.0,"Hervorragend",5.0,10.0],[10.9,5.0,"Hervorragend",5.0,10.0],[11.0,5.0,"Hervorragend",5.0,10.0],[11.01,5.0,"Hervorragend",5.0,10.0],[11.2,5.0,"Hervorragend",5.0,10.0],[11.3,5.0,"Hervorragend",5.0,10.0],[11.4,5.0,"Hervorragend",5.0,10.0],[11.5,5.0,"Hervorragend",5.0,10.0],[11.51,5.0,"Hervorragend",5.0,10.0],[11.7,5.0,"Hervorragend",5.0,10.0],[11.8,5.0,"Hervorragend",5.0,10.0],[11.9,5.0,"Hervorragend",5.0,10.0],[12.0,5.0,"Hervorragend",5.0,10.0],[12.01,5.0,"Hervorragend",5.0,10.0],[12.2,5.0,"Hervorragend",5.0,10.0],[12.3,5.0,"Hervorragend",5.0,10.0],[12.4,5.0,"Hervorragend",5.0,10.0],[12.5,5.0,"Hervorragend",5.0,10.0],[12.51,5.0,"Hervorragend",5.0,10.0],[12.7,5.0,"Hervorragend",5.0,10.0],[12.8,5.0,"Hervorragend",5.0,10.0],[12.9,5.0,"Hervorragend",5.0,10.0],[13.0,5.0,"Hervorragend",5.0,10.0],[13.01,5.0,"Hervorragend",5.0,10.0],[13.2,5.0,"Hervorragend",5.0,10.0],[13.3,5.0,"Hervorragend",5.0,10.0],[13.4,5.0,"Hervorragend",5.0,10.0],[13.5,5.0,"Hervorragend",5.0,10.0],[13.51,5.0,"Hervorragend",5.0,10.0],[13.7,5.0,"Hervorragend",5.0,10.0],[13.8,5.0,"Hervorragend",5.0,10.0],[13.9,5.0,"Hervorragend",5.0,10.0],[14.0,5.0,"Hervorragend",5.0,10.0],[14.01,5.0,"Hervorragend",5.0,10.0],[14.2,5.0,"Hervorragend",5.0,10.0],[14.3,5.0,"Hervorragend",5.0,10.0],[14.4,5.0,"Hervorragend",5.0,10.0],[14.5,5.0,"Hervorragend",5.0,10.0],[14.51,5.0,"Hervorragend",5.0,10.0],[14.7,5.0,"Hervorragend",5.0,10.0],[14.8,5.0,"Hervorragend",5.0,10.0],[14.9,5.0,"Hervorragend",5.0,10.0],[15.0,5.0,"Hervorragend",5.0,10.0],[15.01,5.0,"Hervorragend",5.0,10.0],[15.2,5.0,"Hervorragend",5.0,10.0],[15.3,5.0,"Hervorragend",5.0,10.0],[15.4,5.0,"Hervorragend",5.0,10.0],[15.5,5.0,"Hervorragend",5.0,10.0],[15.51,5.0,"Hervorragend",5.0,10.0],[15.7,5.0,"Hervorragend",5.0,10.0],[15.8,5.0,"Hervorragend",5.0,10.0],[15.9,5.0,"Hervorragend",5.0,10.0],[16.0,5.0,"Hervorragend",5.0,10.0],[16.01,5.0,"Hervorragend",5.0,10.0],[16.2,5.0,"Hervorragend",5.0,10.0],[16.3,5.0,"Hervorragend",5.0,10.0],[16.4,5.0,"Hervorragend",5.0,10.0],[16.5,5.0,"Hervorragend",5.0,10.0],[16.51,5.0,"Hervorragend",5.0,10.0],[16.7,5.0,"Hervorragend",5.0,10.0],[16.8,5.0,"Hervorragend",5.0,10.0],[16.9,5.0,"Hervorragend",5.0,10.0],[17.0,5.0,"Hervorragend",5.0,10.0],[17.01,5.0,"Hervorragend",5.0,10.0],[17.2,5.0,"Hervorragend",5.0,10.0],[17.3,5.0,"Hervorragend",5.0,10.0],[17.4,5.0,"Hervorragend",5.0,10.0],[17.5,5.0,"Hervorragend",5.0,10.0],[17.51,5.0,"Hervorragend",5.0,10.0],[17.7,5.0,"Hervorragend",5.0,10.0],[17.8,5.0,"Hervorragend",5.0,10.0],[17.9,5.0,"Hervorragend",5.0,10.0],[18.0,5.0,"Hervorragend",5.0,10.0],[18.01,4.9,"Hervorragend",5.0,9.8],[18.2,4.9,"Hervorragend",5.0,9.8],[18.3,4.9,"Hervorragend",5.0,9.8],[18.4,4.9,"Hervorragend",5.0,9.8],[18.5,4.9,"Hervorragend",5.0,9.8],[18.51,4.8,"Hervorragend",5.0,9.6],[18.7,4.8,"Hervorragend",5.0,9.6],[18.8,4.8,"Hervorragend",5.0,9.6],[18.9,4.8,"Hervorragend",5.0,9.6],[19.0,4.8,"Hervorragend",5.0,9.6],[19.01,4.7,"Hervorragend",5.0,9.4],[19.2,4.7,"Hervorragend",5.0,9.4],[19.3,4.7,"Hervorragend",5.0,9.4],[19.4,4.7,"Hervorragend",5.0,9.4],[19.5,4.7,"Hervorragend",5.0,9.4],[19.51,4.6,"Hervorragend",5.0,9.2],[19.7,4.6,"Hervorragend",5.0,9.2],[19.8,4.6,"Hervorragend",5.0,9.2],[19.9,4.6,"Hervorragend",5.0,9.2],[20.0,4.6,"Hervorragend",5.0,9.2],[20.01,4.5,"Hervorragend",5.0,9.0],[20.2,4.5,"Hervorragend",5.0,9.0],[20.3,4.5,"Hervorragend",5.0,9.0],[20.4,4.5,"Hervorragend",5.0,9.0],[20.5,4.5,"Hervorragend",5.0,9.0],[20.51,4.4,"Sehr gut",4.0,8.6],[20.7,4.4,"Sehr gut",4.0,8.6],[20.8,4.4,"Sehr gut",4.0,8.6],[20.9,4.4,"Sehr gut",4.0,8.6],[21.0,4.4,"Sehr gut",4.0,8.6],[21.01,4.3,"Sehr gut",4.0,8.3],[21.2,4.3,"Sehr gut",4.0,8.3],[21.3,4.3,"Sehr gut",4.0,8.3],[21.4,4.3,"Sehr gut",4.0,8.3],[21.5,4.3,"Sehr gut",4.0,8.3],[21.51,4.2,"Sehr gut",4.0,8.0],[21.7,4.2,"Sehr gut",4.0,8.0],[21.8,4.2,"Sehr gut",4.0,8.0],[21.9,4.2,"Sehr gut",4.0,8.0],[22.0,4.2,"Sehr gut",4.0,8.0],[22.01,4.0,"Sehr gut",4.0,7.7],[22.2,4.0,"Sehr gut",4.0,7.7],[22.3,4.0,"Sehr gut",4.0,7.7],[22.4,4.0,"Sehr gut",4.0,7.7],[22.5,4.0,"Sehr gut",4.0,7.7],[22.51,3.6,"Gut",3.0,7.4],[22.7,3.6,"Gut",3.0,7.4],[22.8,3.6,"Gut",3.0,7.4],[22.9,3.6,"Gut",3.0,7.4],[23.0,3.6,"Gut",3.0,7.4],[23.01,3.3,"Gut",3.0,7.1],[23.2,3.3,"Gut",3.0,7.1],[23.3,3.3,"Gut",3.0,7.1],[23.4,3.3,"Gut",3.0,7.1],[23.5,3.3,"Gut",3.0,7.1],[23.51,3.0,"Gut",3.0,6.8],[23.7,3.0,"Gut",3.0,6.8],[23.8,3.0,"Gut",3.0,6.8],[23.9,3.0,"Gut",3.0,6.8],[24.0,3.0,"Gut",3.0,6.8],[24.01,2.9,"Genügend",2.0,6.5],[24.2,2.9,"Genügend",2.0,6.5],[24.3,2.9,"Genügend",2.0,6.5],[24.4,2.9,"Genügend",2.0,6.5],[24.5,2.9,"Genügend",2.0,6.5],[24.6,2.9,"Genügend",2.0,6.5],[24.7,2.9,"Genügend",2.0,6.5],[24.8,2.9,"Genügend",2.0,6.5],[24.9,2.9,"Genügend",2.0,6.5],[25.0,2.9,"Genügend",2.0,6.5],[25.01,2.8,"Genügend",2.0,6.2],[25.2,2.8,"Genügend",2.0,6.2],[25.3,2.8,"Genügend",2.0,6.2],[25.4,2.8,"Genügend",2.0,6.2],[25.5,2.8,"Genügend",2.0,6.2],[25.6,2.8,"Genügend",2.0,6.2],[25.7,2.8,"Genügend",2.0,6.2],[25.8,2.8,"Genügend",2.0,6.2],[25.9,2.8,"Genügend",2.0,6.2],[26.0,2.8,"Genügend",2.0,6.2],[26.01,2.6,"Genügend",2.0,5.9],[26.2,2.6,"Genügend",2.0,5.9],[26.3,2.6,"Genügend",2.0,5.9],[26.4,2.6,"Genügend",2.0,5.9],[26.5,2.6,"Genügend",2.0,5.9],[26.6,2.6,"Genügend",2.0,5.9],[26.7,2.6,"Genügend",2.0,5.9],[26.8,2.6,"Genügend",2.0,5.9],[26.9,2.6,"Genügend",2.0,5.9],[27.0,2.6,"Genügend",2.0,5.9],[27.01,2.4,"Genügend",2.0,5.6],[27.2,2.4,"Genügend",2.0,5.6],[27.3,2.4,"Genügend",2.0,5.6],[27.4,2.4,"Genügend",2.0,5.6],[27.5,2.4,"Genügend",2.0,5.6],[27.6,2.4,"Genügend",2.0,5.6],[27.7,2.4,"Genügend",2.0,5.6],[27.8,2.4,"Genügend",2.0,5.6],[27.9,2.4,"Genügend",2.0,5.6],[28.0,2.4,"Genügend",2.0,5.6],[28.01,2.2,"Genügend",2.0,5.3],[28.2,2.2,"Genügend",2.0,5.3],[28.3,2.2,"Genügend",2.0,5.3],[28.4,2.2,"Genügend",2.0,5.3],[28.5,2.2,"Genügend",2.0,5.3],[28.6,2.2,"Genügend",2.0,5.3],[28.7,2.2,"Genügend",2.0,5.3],[28.8,2.2,"Genügend",2.0,5.3],[28.9,2.2,"Genügend",2.0,5.3],[29.0,2.2,"Genügend",2.0,5.3],[29.01,2.0,"Genügend",2.0,5.0],[29.2,2.0,"Genügend",2.0,5.0],[29.3,2.0,"Genügend",2.0,5.0],[29.4,2.0,"Genügend",2.0,5.0],[29.5,2.0,"Genügend",2.0,5.0],[29.6,2.0,"Genügend",2.0,5.0],[29.7,2.0,"Genügend",2.0,5.0],[29.8,2.0,"Genügend",2.0,5.0],[29.9,2.0,"Genügend",2.0,5.0],[30.0,2.0,"Genügend",2.0,5.0],[30.01,1.8,"Ungenügend",1.0,4.0],[30.2,1.8,"Ungenügend",1.0,4.0],[30.3,1.8,"Ungenügend",1.0,4.0],[30.4,1.8,"Ungenügend",1.0,4.0],[30.5,1.8,"Ungenügend",1.0,4.0],[30.51,1.6,"Ungenügend",1.0,3.0],[30.7,1.6,"Ungenügend",1.0,3.0],[30.8,1.6,"Ungenügend",1.0,3.0],[30.9,1.6,"Ungenügend",1.0,3.0],[31.0,1.6,"Ungenügend",1.0,3.0],[31.01,1.4,"Ungenügend",1.0,2.5],[31.2,1.4,"Ungenügend",1.0,2.5],[31.3,1.4,"Ungenügend",1.0,2.5],[31.4,1.4,"Ungenügend",1.0,2.5],[31.5,1.4,"Ungenügend",1.0,2.5],[31.6,1.4,"Ungenügend",1.0,2.5],[31.7,1.4,"Ungenügend",1.0,2.5],[31.8,1.4,"Ungenügend",1.0,2.5],[31.9,1.4,"Ungenügend",1.0,2.5],[32.0,1.4,"Ungenügend",1.0,2.5],[32.01,1.2,"Ungenügend",1.0,2.0],[32.2,1.2,"Ungenügend",1.0,2.0],[32.3,1.2,"Ungenügend",1.0,2.0],[32.4,1.2,"Ungenügend",1.0,2.0],[32.5,1.2,"Ungenügend",1.0,2.0],[32.6,1.2,"Ungenügend",1.0,2.0],[32.7,1.2,"Ungenügend",1.0,2.0],[32.8,1.2,"Ungenügend",1.0,2.0],[32.9,1.2,"Ungenügend",1.0,2.0],[33.0,1.2,"Ungenügend",1.0,2.0],[33.01,1.1,"Ungenügend",1.0,1.5],[33.2,1.1,"Ungenügend",1.0,1.5],[33.3,1.1,"Ungenügend",1.0,1.5],[33.4,1.1,"Ungenügend",1.0,1.5],[33.5,1.1,"Ungenügend",1.0,1.5],[33.6,1.1,"Ungenügend",1.0,1.5],[33.7,1.1,"Ungenügend",1.0,1.5],[33.8,1.1,"Ungenügend",1.0,1.5],[33.9,1.1,"Ungenügend",1.0,1.5],[34.0,1.1,"Ungenügend",1.0,1.5],[34.01,1.0,"Ungenügend",1.0,1.0],[34.2,1.0,"Ungenügend",1.0,1.0],[34.3,1.0,"Ungenügend",1.0,1.0],[34.4,1.0,"Ungenügend",1.0,1.0],[34.5,1.0,"Ungenügend",1.0,1.0],[34.6,1.0,"Ungenügend",1.0,1.0],[34.7,1.0,"Ungenügend",1.0,1.0],[34.8,1.0,"Ungenügend",1.0,1.0],[34.9,1.0,"Ungenügend",1.0,1.0],[35.0,1.0,"Ungenügend",1.0,1.0],[35.1,1.0,"Ungenügend",1.0,1.0],[35.2,1.0,"Ungenügend",1.0,1.0],[35.3,1.0,"Ungenügend",1.0,1.0],[35.4,1.0,"Ungenügend",1.0,1.0],[35.5,1.0,"Ungenügend",1.0,1.0],[35.6,1.0,"Ungenügend",1.0,1.0],[35.7,1.0,"Ungenügend",1.0,1.0],[35.8,1.0,"Ungenügend",1.0,1.0],[35.9,1.0,"Ungenügend",1.0,1.0],[36.0,1.0,"Ungenügend",1.0,1.0],[36.1,1.0,"Ungenügend",1.0,1.0],[36.2,1.0,"Ungenügend",1.0,1.0],[36.3,1.0,"Ungenügend",1.0,1.0],[36.4,1.0,"Ungenügend",1.0,1.0],[36.5,1.0,"Ungenügend",1.0,1.0],[36.6,1.0,"Ungenügend",1.0,1.0],[36.7,1.0,"Ungenügend",1.0,1.0],[36.8,1.0,"Ungenügend",1.0,1.0],[36.9,1.0,"Ungenügend",1.0,1.0],[37.0,1.0,"Ungenügend",1.0,1.0],[37.1,1.0,"Ungenügend",1.0,1.0],[37.2,1.0,"Ungenügend",1.0,1.0],[37.3,1.0,"Ungenügend",1.0,1.0],[37.4,1.0,"Ungenügend",1.0,1.0],[37.5,1.0,"Ungenügend",1.0,1.0],[37.6,1.0,"Ungenügend",1.0,1.0],[37.7,1.0,"Ungenügend",1.0,1.0],[37.8,1.0,"Ungenügend",1.0,1.0],[37.9,1.0,"Ungenügend",1.0,1.0],[38.0,1.0,"Ungenügend",1.0,1.0],[38.1000000000001,1.0,"Ungenügend",1.0,1.0],[38.2,1.0,"Ungenügend",1.0,1.0],[38.3,1.0,"Ungenügend",1.0,1.0],[38.4,1.0,"Ungenügend",1.0,1.0],[38.5,1.0,"Ungenügend",1.0,1.0],[38.6000000000001,1.0,"Ungenügend",1.0,1.0],[38.7,1.0,"Ungenügend",1.0,1.0],[38.8000000000001,1.0,"Ungenügend",1.0,1.0],[38.9000000000001,1.0,"Ungenügend",1.0,1.0],[39.0000000000001,1.0,"Ungenügend",1.0,1.0],[39.1000000000001,1.0,"Ungenügend",1.0,1.0],[39.2000000000001,1.0,"Ungenügend",1.0,1.0],[39.3000000000001,1.0,"Ungenügend",1.0,1.0],[39.4000000000001,1.0,"Ungenügend",1.0,1.0],[39.5000000000001,1.0,"Ungenügend",1.0,1.0],[39.6000000000001,1.0,"Ungenügend",1.0,1.0],[39.7000000000001,1.0,"Ungenügend",1.0,1.0],[39.8000000000001,1.0,"Ungenügend",1.0,1.0],[39.9000000000001,1.0,"Ungenügend",1.0,1.0],[40.0000000000001,1.0,"Ungenügend",1.0,1.0]],"f":[[1.0,5.0,"Hervorragend",5.0,10.0],[1.01,5.0,"Hervorragend",5.0,10.0],[1.2,5.0,"Hervorragend",5.0,10.0],[1.3,5.0,"Hervorragend",5.0,10.0],[1.4,5.0,"Hervorragend",5.0,10.0],[1.5,5.0,"Hervorragend",5.0,10.0],[1.51,5.0,"Hervorragend",5.0,10.0],[1.7,5.0,"Hervorragend",5.0,10.0],[1.8,5.0,"Hervorragend",5.0,10.0],[1.9,5.0,"Hervorragend",5.0,10.0],[2.0,5.0,"Hervorragend",5.0,10.0],[2.01,5.0,"Hervorragend",5.0,10.0],[2.2,5.0,"Hervorragend",5.0,10.0],[2.3,5.0,"Hervorragend",5.0,10.0],[2.4,5.0,"Hervorragend",5.0,10.0],[2.5,5.0,"Hervorragend",5.0,10.0],[2.51,5.0,"Hervorragend",5.0,10.0],[2.7,5.0,"Hervorragend",5.0,10.0],[2.8,5.0,"Hervorragend",5.0,10.0],[2.9,5.0,"Hervorragend",5.0,10.0],[3.0,5.0,"Hervorragend",5.0,10.0],[3.01,5.0,"Hervorragend",5.0,10.0],[3.2,5.0,"Hervorragend",5.0,10.0],[3.3,5.0,"Hervorragend",5.0,10.0],[3.4,5.0,"Hervorragend",5.0,10.0],[3.5,5.0,"Hervorragend",5.0,10.0],[3.51,5.0,"Hervorragend",5.0,10.0],[3.7,5.0,"Hervorragend",5.0,10.0],[3.8,5.0,"Hervorragend",5.0,10.0],[3.9,5.0,"Hervorragend",5.0,10.0],[4.0,5.0,"Hervorragend",5.0,10.0],[4.01,5.0,"Hervorragend",5.0,10.0],[4.2,5.0,"Hervorragend",5.0,10.0],[4.3,5.0,"Hervorragend",5.0,10.0],[4.4,5.0,"Hervorragend",5.0,10.0],[4.5,5.0,"Hervorragend",5.0,10.0],[4.51,5.0,"Hervorragend",5.0,10.0],[4.7,5.0,"Hervorragend",5.0,10.0],[4.8,5.0,"Hervorragend",5.0,10.0],[4.9,5.0,"Hervorragend",5.0,10.0],[5.0,5.0,"Hervorragend",5.0,10.0],[5.01,5.0,"Hervorragend",5.0,10.0],[5.2,5.0,"Hervorragend",5.0,10.0],[5.3,5.0,"Hervorragend",5.0,10.0],[5.4,5.0,"Hervorragend",5.0,10.0],[5.5,5.0,"Hervorragend",5.0,10.0],[5.51,5.0,"Hervorragend",5.0,10.0],[5.7,5.0,"Hervorragend",5.0,10.0],[5.8,5.0,"Hervorragend",5.0,10.0],[5.9,5.0,"Hervorragend",5.0,10.0],[6.0,5.0,"Hervorragend",5.0,10.0],[6.01,5.0,"Hervorragend",5.0,10.0],[6.2,5.0,"Hervorragend",5.0,10.0],[6.3,5.0,"Hervorragend",5.0,10.0],[6.4,5.0,"Hervorragend",5.0,10.0],[6.5,5.0,"Hervorragend",5.0,10.0],[6.51,5.0,"Hervorragend",5.0,10.0],[6.7,5.0,"Hervorragend",5.0,10.0],[6.8,5.0,"Hervorragend",5.0,10.0],[6.9,5.0,"Hervorragend",5.0,10.0],[7.0,5.0,"Hervorragend",5.0,10.0],[7.01,5.0,"Hervorragend",5.0,10.0],[7.2,5.0,"Hervorragend",5.0,10.0],[7.3,5.0,"Hervorragend",5.0,10.0],[7.4,5.0,"Hervorragend",5.0,10.0],[7.5,5.0,"Hervorragend",5.0,10.0],[7.51,5.0,"Hervorragend",5.0,10.0],[7.7,5.0,"Hervorragend",5.0,10.0],[7.8,5.0,"Hervorragend",5.0,10.0],[7.9,5.0,"Hervorragend",5.0,10.0],[8.0,5.0,"Hervorragend",5.0,10.0],[8.01,5.0,"Hervorragend",5.0,10.0],[8.2,5.0,"Hervorragend",5.0,10.0],[8.3,5.0,"Hervorragend",5.0,10.0],[8.4,5.0,"Hervorragend",5.0,10.0],[8.5,5.0,"Hervorragend",5.0,10.0],[8.51,5.0,"Hervorragend",5.0,10.0],[8.7,5.0,"Hervorragend",5.0,10.0],[8.8,5.0,"Hervorragend",5.0,10.0],[8.9,5.0,"Hervorragend",5.0,10.0],[9.0,5.0,"Hervorragend",5.0,10.0],[9.01,5.0,"Hervorragend",5.0,10.0],[9.2,5.0,"Hervorragend",5.0,10.0],[9.3,5.0,"Hervorragend",5.0,10.0],[9.4,5.0,"Hervorragend",5.0,10.0],[9.5,5.0,"Hervorragend",5.0,10.0],[9.51,5.0,"Hervorragend",5.0,10.0],[9.7,5.0,"Hervorragend",5.0,10.0],[9.8,5.0,"Hervorragend",5.0,10.0],[9.9,5.0,"Hervorragend",5.0,10.0],[10.0,5.0,"Hervorragend",5.0,10.0],[10.01,5.0,"Hervorragend",5.0,10.0],[10.2,5.0,"Hervorragend",5.0,10.0],[10.3,5.0,"Hervorragend",5.0,10.0],[10.4,5.0,"Hervorragend",5.0,10.0],[10.5,5.0,"Hervorragend",5.0,10.0],[10.51,5.0,"Hervorragend",5.0,10.0],[10.7,5.0,"Hervorragend",5.0,10.0],[10.8,5.0,"Hervorragend",5.0,10.0],[10.9,5.0,"Hervorragend",5.0,10.0],[11.0,5.0,"Hervorragend",5.0,10.0],[11.01,5.0,"Hervorragend",5.0,10.0],[11.2,5.0,"Hervorragend",5.0,10.0],[11.3,5.0,"Hervorragend",5.0,10.0],[11.4,5.0,"Hervorragend",5.0,10.0],[11.5,5.0,"Hervorragend",5.0,10.0],[11.51,5.0,"Hervorragend",5.0,10.0],[11.7,5.0,"Hervorragend",5.0,10.0],[11.8,5.0,"Hervorragend",5.0,10.0],[11.9,5.0,"Hervorragend",5.0,10.0],[12.0,5.0,"Hervorragend",5.0,10.0],[12.01,5.0,"Hervorragend",5.0,10.0],[12.2,5.0,"Hervorragend",5.0,10.0],[12.3,5.0,"Hervorragend",5.0,10.0],[12.4,5.0,"Hervorragend",5.0,10.0],[12.5,5.0,"Hervorragend",5.0,10.0],[12.51,5.0,"Hervorragend",5.0,10.0],[12.7,5.0,"Hervorragend",5.0,10.0],[12.8,5.0,"Hervorragend",5.0,10.0],[12.9,5.0,"Hervorragend",5.0,10.0],[13.0,5.0,"Hervorragend",5.0,10.0],[13.01,5.0,"Hervorragend",5.0,10.0],[13.2,5.0,"Hervorragend",5.0,10.0],[13.3,5.0,"Hervorragend",5.0,10.0],[13.4,5.0,"Hervorragend",5.0,10.0],[13.5,5.0,"Hervorragend",5.0,10.0],[13.51,5.0,"Hervorragend",5.0,10.0],[13.7,5.0,"Hervorragend",5.0,10.0],[13.8,5.0,"Hervorragend",5.0,10.0],[13.9,5.0,"Hervorragend",5.0,10.0],[14.0,5.0,"Hervorragend",5.0,10.0],[14.01,5.0,"Hervorragend",5.0,10.0],[14.2,5.0,"Hervorragend",5.0,10.0],[14.3,5.0,"Hervorragend",5.0,10.0],[14.4,5.0,"Hervorragend",5.0,10.0],[14.5,5.0,"Hervorragend",5.0,10.0],[14.51,5.0,"Hervorragend",5.0,10.0],[14.7,5.0,"Hervorragend",5.0,10.0],[14.8,5.0,"Hervorragend",5.0,10.0],[14.9,5.0,"Hervorragend",5.0,10.0],[15.0,5.0,"Hervorragend",5.0,10.0],[15.01,5.0,"Hervorragend",5.0,10.0],[15.2,5.0,"Hervorragend",5.0,10.0],[15.3,5.0,"Hervorragend",5.0,10.0],[15.4,5.0,"Hervorragend",5.0,10.0],[15.5,5.0,"Hervorragend",5.0,10.0],[15.51,5.0,"Hervorragend",5.0,10.0],[15.7,5.0,"Hervorragend",5.0,10.0],[15.8,5.0,"Hervorragend",5.0,10.0],[15.9,5.0,"Hervorragend",5.0,10.0],[16.0,5.0,"Hervorragend",5.0,10.0],[16.01,5.0,"Hervorragend",5.0,10.0],[16.2,5.0,"Hervorragend",5.0,10.0],[16.3,5.0,"Hervorragend",5.0,10.0],[16.4,5.0,"Hervorragend",5.0,10.0],[16.5,5.0,"Hervorragend",5.0,10.0],[16.51,5.0,"Hervorragend",5.0,10.0],[16.7,5.0,"Hervorragend",5.0,10.0],[16.8,5.0,"Hervorragend",5.0,10.0],[16.9,5.0,"Hervorragend",5.0,10.0],[17.0,5.0,"Hervorragend",5.0,10.0],[17.01,5.0,"Hervorragend",5.0,10.0],[17.2,5.0,"Hervorragend",5.0,10.0],[17.3,5.0,"Hervorragend",5.0,10.0],[17.4,5.0,"Hervorragend",5.0,10.0],[17.5,5.0,"Hervorragend",5.0,10.0],[17.51,5.0,"Hervorragend",5.0,10.0],[17.7,5.0,"Hervorragend",5.0,10.0],[17.8,5.0,"Hervorragend",5.0,10.0],[17.9,5.0,"Hervorragend",5.0,10.0],[18.0,5.0,"Hervorragend",5.0,10.0],[18.01,5.0,"Hervorragend",5.0,10.0],[18.2,5.0,"Hervorragend",5.0,10.0],[18.3,5.0,"Hervorragend",5.0,10.0],[18.4,5.0,"Hervorragend",5.0,10.0],[18.5,5.0,"Hervorragend",5.0,10.0],[18.51,5.0,"Hervorragend",5.0,10.0],[18.7,5.0,"Hervorragend",5.0,10.0],[18.8,5.0,"Hervorragend",5.0,10.0],[18.9,5.0,"Hervorragend",5.0,10.0],[19.0,5.0,"Hervorragend",5.0,10.0],[19.01,5.0,"Hervorragend",5.0,10.0],[19.2,5.0,"Hervorragend",5.0,10.0],[19.3,5.0,"Hervorragend",5.0,10.0],[19.4,5.0,"Hervorragend",5.0,10.0],[19.5,5.0,"Hervorragend",5.0,10.0],[19.51,5.0,"Hervorragend",5.0,10.0],[19.7,5.0,"Hervorragend",5.0,10.0],[19.8,5.0,"Hervorragend",5.0,10.0],[19.9,5.0,"Hervorragend",5.0,10.0],[20.0,5.0,"Hervorragend",5.0,10.0],[20.01,5.0,"Hervorragend",5.0,10.0],[20.2,5.0,"Hervorragend",5.0,10.0],[20.3,5.0,"Hervorragend",5.0,10.0],[20.4,5.0,"Hervorragend",5.0,10.0],[20.5,5.0,"Hervorragend",5.0,10.0],[20.51,5.0,"Hervorragend",5.0,10.0],[20.7,5.0,"Hervorragend",5.0,10.0],[20.8,5.0,"Hervorragend",5.0,10.0],[20.9,5.0,"Hervorragend",5.0,10.0],[21.0,5.0,"Hervorragend",5.0,10.0],[21.01,4.9,"Hervorragend",5.0,9.8],[21.2,4.9,"Hervorragend",5.0,9.8],[21.3,4.9,"Hervorragend",5.0,9.8],[21.4,4.9,"Hervorragend",5.0,9.8],[21.5,4.9,"Hervorragend",5.0,9.8],[21.51,4.8,"Hervorragend",5.0,9.6],[21.7,4.8,"Hervorragend",5.0,9.6],[21.8,4.8,"Hervorragend",5.0,9.6],[21.9,4.8,"Hervorragend",5.0,9.6],[22.0,4.8,"Hervorragend",5.0,9.6],[22.01,4.7,"Hervorragend",5.0,9.4],[22.2,4.7,"Hervorragend",5.0,9.4],[22.3,4.7,"Hervorragend",5.0,9.4],[22.4,4.7,"Hervorragend",5.0,9.4],[22.5,4.7,"Hervorragend",5.0,9.4],[22.51,4.6,"Hervorragend",5.0,9.2],[22.7,4.6,"Hervorragend",5.0,9.2],[22.8,4.6,"Hervorragend",5.0,9.2],[22.9,4.6,"Hervorragend",5.0,9.2],[23.0,4.6,"Hervorragend",5.0,9.2],[23.01,4.5,"Hervorragend",5.0,9.0],[23.2,4.5,"Hervorragend",5.0,9.0],[23.3,4.5,"Hervorragend",5.0,9.0],[23.4,4.5,"Hervorragend",5.0,9.0],[23.5,4.5,"Hervorragend",5.0,9.0],[23.51,4.4,"Sehr gut",4.0,8.6],[23.7,4.4,"Sehr gut",4.0,8.6],[23.8,4.4,"Sehr gut",4.0,8.6],[23.9,4.4,"Sehr gut",4.0,8.6],[24.0,4.4,"Sehr gut",4.0,8.6],[24.01,4.3,"Sehr gut",4.0,8.3],[24.2,4.3,"Sehr gut",4.0,8.3],[24.3,4.3,"Sehr gut",4.0,8.3],[24.4,4.3,"Sehr gut",4.0,8.3],[24.5,4.3,"Sehr gut",4.0,8.3],[24.51,4.2,"Sehr gut",4.0,8.0],[24.7,4.2,"Sehr gut",4.0,8.0],[24.8,4.2,"Sehr gut",4.0,8.0],[24.9,4.2,"Sehr gut",4.0,8.0],[25.0,4.2,"Sehr gut",4.0,8.0],[25.01,4.0,"Sehr gut",4.0,7.7],[25.2,4.0,"Sehr gut",4.0,7.7],[25.3,4.0,"Sehr gut",4.0,7.7],[25.4,4.0,"Sehr gut",4.0,7.7],[25.5,4.0,"Sehr gut",4.0,7.7],[25.51,3.6,"Gut",3.0,7.4],[25.7,3.6,"Gut",3.0,7.4],[25.8,3.6,"Gut",3.0,7.4],[25.9,3.6,"Gut",3.0,7.4],[26.0,3.6,"Gut",3.0,7.4],[26.01,3.3,"Gut",3.0,7.1],[26.2,3.3,"Gut",3.0,7.1],[26.3,3.3,"Gut",3.0,7.1],[26.4,3.3,"Gut",3.0,7.1],[26.5,3.3,"Gut",3.0,7.1],[26.51,3.0,"Gut",3.0,6.8],[26.7,3.0,"Gut",3.0,6.8],[26.8,3.0,"Gut",3.0,6.8],[26.9,3.0,"Gut",3.0,6.8],[27.0,3.0,"Gut",3.0,6.8],[27.01,2.9,"Genügend",2.0,6.5],[27.2,2.9,"Genügend",2.0,6.5],[27.3,2.9,"Genügend",2.0,6.5],[27.4,2.9,"Genügend",2.0,6.5],[27.5,2.9,"Genügend",2.0,6.5],[27.6,2.9,"Genügend",2.0,6.5],[27.7,2.9,"Genügend",2.0,6.5],[27.8,2.9,"Genügend",2.0,6.5],[27.9,2.9,"Genügend",2.0,6.5],[28.0,2.9,"Genügend",2.0,6.5],[28.01,2.8,"Genügend",2.0,6.2],[28.2,2.8,"Genügend",2.0,6.2],[28.3,2.8,"Genügend",2.0,6.2],[28.4,2.8,"Genügend",2.0,6.2],[28.5,2.8,"Genügend",2.0,6.2],[28.6,2.8,"Genügend",2.0,6.2],[28.7,2.8,"Genügend",2.0,6.2],[28.8,2.8,"Genügend",2.0,6.2],[28.9,2.8,"Genügend",2.0,6.2],[29.0,2.8,"Genügend",2.0,6.2],[29.01,2.6,"Genügend",2.0,5.9],[29.2,2.6,"Genügend",2.0,5.9],[29.3,2.6,"Genügend",2.0,5.9],[29.4,2.6,"Genügend",2.0,5.9],[29.5,2.6,"Genügend",2.0,5.9],[29.6,2.6,"Genügend",2.0,5.9],[29.7,2.6,"Genügend",2.0,5.9],[29.8,2.6,"Genügend",2.0,5.9],[29.9,2.6,"Genügend",2.0,5.9],[30.0,2.6,"Genügend",2.0,5.9],[30.01,2.4,"Genügend",2.0,5.6],[30.2,2.4,"Genügend",2.0,5.6],[30.3,2.4,"Genügend",2.0,5.6],[30.4,2.4,"Genügend",2.0,5.6],[30.5,2.4,"Genügend",2.0,5.6],[30.6,2.4,"Genügend",2.0,5.6],[30.7,2.4,"Genügend",2.0,5.6],[30.8,2.4,"Genügend",2.0,5.6],[30.9,2.4,"Genügend",2.0,5.6],[31.0,2.4,"Genügend",2.0,5.6],[31.01,2.2,"Genügend",2.0,5.3],[31.2,2.2,"Genügend",2.0,5.3],[31.3,2.2,"Genügend",2.0,5.3],[31.4,2.2,"Genügend",2.0,5.3],[31.5,2.2,"Genügend",2.0,5.3],[31.6,2.2,"Genügend",2.0,5.3],[31.7,2.2,"Genügend",2.0,5.3],[31.8,2.2,"Genügend",2.0,5.3],[31.9,2.2,"Genügend",2.0,5.3],[32.0,2.2,"Genügend",2.0,5.3],[32.01,2.0,"Genügend",2.0,5.0],[32.2,2.0,"Genügend",2.0,5.0],[32.3,2.0,"Genügend",2.0,5.0],[32.4,2.0,"Genügend",2.0,5.0],[32.5,2.0,"Genügend",2.0,5.0],[32.6,2.0,"Genügend",2.0,5.0],[32.7,2.0,"Genügend",2.0,5.0],[32.8,2.0,"Genügend",2.0,5.0],[32.9,2.0,"Genügend",2.0,5.0],[33.0,2.0,"Genügend",2.0,5.0],[33.01,1.8,"Ungenügend",1.0,4.0],[33.2,1.8,"Ungenügend",1.0,4.0],[33.3,1.8,"Ungenügend",1.0,4.0],[33.4,1.8,"Ungenügend",1.0,4.0],[33.5,1.8,"Ungenügend",1.0,4.0],[33.51,1.6,"Ungenügend",1.0,3.0],[33.7,1.6,"Ungenügend",1.0,3.0],[33.8,1.6,"Ungenügend",1.0,3.0],[33.9,1.6,"Ungenügend",1.0,3.0],[34.0,1.6,"Ungenügend",1.0,3.0],[34.01,1.4,"Ungenügend",1.0,2.5],[34.2,1.4,"Ungenügend",1.0,2.5],[34.3,1.4,"Ungenügend",1.0,2.5],[34.4,1.4,"Ungenügend",1.0,2.5],[34.5,1.4,"Ungenügend",1.0,2.5],[34.6,1.4,"Ungenügend",1.0,2.5],[34.7,1.4,"Ungenügend",1.0,2.5],[34.8,1.4,"Ungenügend",1.0,2.5],[34.9,1.4,"Ungenügend",1.0,2.5],[35.0,1.4,"Ungenügend",1.0,2.5],[35.01,1.2,"Ungenügend",1.0,2.0],[35.2,1.2,"Ungenügend",1.0,2.0],[35.3,1.2,"Ungenügend",1.0,2.0],[35.4,1.2,"Ungenügend",1.0,2.0],[35.5,1.2,"Ungenügend",1.0,2.0],[35.6,1.2,"Ungenügend",1.0,2.0],[35.7,1.2,"Ungenügend",1.0,2.0],[35.8,1.2,"Ungenügend",1.0,2.0],[35.9,1.2,"Ungenügend",1.0,2.0],[36.0,1.1,"Ungenügend",1.0,2.0],[36.01,1.1,"Ungenügend",1.0,1.5],[36.2,1.1,"Ungenügend",1.0,1.5],[36.3,1.1,"Ungenügend",1.0,1.5],[36.4,1.1,"Ungenügend",1.0,1.5],[36.5,1.1,"Ungenügend",1.0,1.5],[36.6,1.1,"Ungenügend",1.0,1.5],[36.7,1.1,"Ungenügend",1.0,1.5],[36.8,1.1,"Ungenügend",1.0,1.5],[36.9,1.1,"Ungenügend",1.0,1.5],[37.0,1.1,"Ungenügend",1.0,1.5],[37.01,1.0,"Ungenügend",1.0,1.0],[37.2,1.0,"Ungenügend",1.0,1.0],[37.3,1.0,"Ungenügend",1.0,1.0],[37.4,1.0,"Ungenügend",1.0,1.0],[37.5,1.0,"Ungenügend",1.0,1.0],[37.6,1.0,"Ungenügend",1.0,1.0],[37.7,1.0,"Ungenügend",1.0,1.0],[37.8,1.0,"Ungenügend",1.0,1.0],[37.9,1.0,"Ungenügend",1.0,1.0],[38.0,1.0,"Ungenügend",1.0,1.0],[38.01,1.0,"Ungenügend",1.0,1.0],[38.2,1.0,"Ungenügend",1.0,1.0],[38.3,1.0,"Ungenügend",1.0,1.0],[38.4,1.0,"Ungenügend",1.0,1.0],[38.5,1.0,"Ungenügend",1.0,1.0],[38.6,1.0,"Ungenügend",1.0,1.0],[38.7,1.0,"Ungenügend",1.0,1.0],[38.8,1.0,"Ungenügend",1.0,1.0],[38.9,1.0,"Ungenügend",1.0,1.0],[39.0,1.0,"Ungenügend",1.0,1.0],[39.1,1.0,"Ungenügend",1.0,1.0],[39.2,1.0,"Ungenügend",1.0,1.0],[39.3,1.0,"Ungenügend",1.0,1.0],[39.4,1.0,"Ungenügend",1.0,1.0],[39.5,1.0,"Ungenügend",1.0,1.0],[39.6,1.0,"Ungenügend",1.0,1.0],[39.7,1.0,"Ungenügend",1.0,1.0],[39.8,1.0,"Ungenügend",1.0,1.0],[39.9,1.0,"Ungenügend",1.0,1.0],[40.0,1.0,"Ungenügend",1.0,1.0],[40.1,1.0,"Ungenügend",1.0,1.0],[40.2,1.0,"Ungenügend",1.0,1.0],[40.3,1.0,"Ungenügend",1.0,1.0],[40.4,1.0,"Ungenügend",1.0,1.0],[40.5,1.0,"Ungenügend",1.0,1.0],[40.6,1.0,"Ungenügend",1.0,1.0],[40.7,1.0,"Ungenügend",1.0,1.0],[40.8,1.0,"Ungenügend",1.0,1.0],[40.9,1.0,"Ungenügend",1.0,1.0],[41.0,1.0,"Ungenügend",1.0,1.0],[41.1,1.0,"Ungenügend",1.0,1.0],[41.2,1.0,"Ungenügend",1.0,1.0],[41.3,1.0,"Ungenügend",1.0,1.0],[41.4,1.0,"Ungenügend",1.0,1.0],[41.5,1.0,"Ungenügend",1.0,1.0],[41.6,1.0,"Ungenügend",1.0,1.0],[41.7,1.0,"Ungenügend",1.0,1.0],[41.8,1.0,"Ungenügend",1.0,1.0],[41.9,1.0,"Ungenügend",1.0,1.0],[42.0,1.0,"Ungenügend",1.0,1.0],[42.1,1.0,"Ungenügend",1.0,1.0],[42.2,1.0,"Ungenügend",1.0,1.0],[42.3,1.0,"Ungenügend",1.0,1.0],[42.4,1.0,"Ungenügend",1.0,1.0],[42.5,1.0,"Ungenügend",1.0,1.0],[42.6,1.0,"Ungenügend",1.0,1.0],[42.7,1.0,"Ungenügend",1.0,1.0],[42.8,1.0,"Ungenügend",1.0,1.0],[42.9,1.0,"Ungenügend",1.0,1.0],[43.0,1.0,"Ungenügend",1.0,1.0]]},"msl":{"theorie":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[4.0,0.0],[5.0,0.0],[6.0,0.0],[7.0,0.0],[8.0,0.0],[9.0,0.0],[10.0,0.0],[11.0,0.0],[12.0,0.0],[13.0,0.0],[14.0,0.0],[15.0,0.0],[16.0,0.0],[17.0,0.0],[18.0,0.0],[19.0,0.0],[20.0,0.0],[21.0,0.0],[22.0,0.0],[23.0,0.0],[24.0,0.0],[25.0,0.0],[26.0,0.0],[27.0,0.0],[28.0,0.0],[29.0,0.0],[30.0,1.0],[31.0,1.0],[32.0,1.0],[33.0,1.0],[34.0,1.0],[35.0,1.0],[36.0,1.0],[37.0,1.0],[38.0,1.0],[39.0,1.0],[40.0,1.0],[41.0,1.0],[42.0,1.0],[43.0,1.0],[44.0,1.0],[45.0,1.0],[46.0,1.0],[47.0,1.0],[48.0,1.0],[49.0,1.0],[50.0,1.0],[51.0,1.0],[52.0,1.0],[53.0,1.0],[54.0,1.0],[55.0,1.0],[56.0,1.0],[57.0,1.0],[58.0,1.0],[59.0,1.0],[60.0,1.0],[61.0,1.0],[62.0,1.0],[63.0,1.0],[64.0,1.0],[65.0,2.0],[66.0,2.0],[67.0,2.0],[68.0,2.0],[69.0,2.0],[70.0,2.0],[71.0,2.0],[72.0,2.0],[73.0,2.0],[74.0,2.0],[75.0,2.0],[76.0,2.0],[77.0,2.0],[78.0,2.0],[79.0,2.0],[80.0,2.0],[81.0,2.0],[82.0,2.0],[83.0,2.0],[84.0,2.0],[85.0,3.0],[86.0,3.0],[87.0,3.0],[88.0,3.0],[89.0,3.0],[90.0,3.0],[91.0,3.0],[92.0,3.0],[93.0,3.0],[94.0,3.0],[95.0,3.0],[96.0,3.0],[97.0,3.0],[98.0,3.0],[99.0,3.0],[100.0,3.0],[101.0,3.0],[102.0,3.0],[103.0,3.0],[104.0,4.0],[105.0,4.0],[106.0,4.0],[107.0,4.0],[108.0,4.0],[109.0,4.0],[110.0,4.0],[111.0,4.0],[112.0,4.0],[113.0,4.0],[114.0,4.0],[115.0,4.0],[116.0,4.0],[117.0,4.0],[118.0,4.0],[119.0,4.0],[120.0,5.0],[121.0,5.0],[122.0,5.0],[123.0,5.0],[124.0,5.0],[125.0,5.0],[126.0,5.0],[127.0,5.0],[128.0,5.0],[129.0,5.0],[130.0,5.0],[131.0,5.0],[132.0,5.0],[133.0,5.0],[134.0,5.0],[135.0,6.0],[136.0,6.0],[137.0,6.0],[138.0,6.0],[139.0,6.0],[140.0,6.0],[141.0,6.0],[142.0,6.0],[143.0,6.0],[144.0,6.0],[145.0,6.0],[146.0,6.0],[147.0,6.0],[148.0,6.0],[149.0,6.0],[150.0,7.0],[151.0,7.0],[152.0,7.0],[153.0,7.0],[154.0,7.0],[155.0,7.0],[156.0,7.0],[157.0,7.0],[158.0,7.0],[159.0,7.0],[160.0,8.0],[161.0,8.0],[162.0,8.0],[163.0,8.0],[164.0,8.0],[165.0,8.0],[166.0,8.0],[167.0,8.0],[168.0,8.0],[169.0,8.0],[170.0,9.0],[171.0,9.0],[172.0,9.0],[173.0,9.0],[174.0,9.0],[175.0,9.0],[176.0,9.0],[177.0,9.0],[178.0,9.0],[179.0,9.0],[180.0,10.0],[181.0,10.0],[182.0,10.0],[183.0,10.0],[184.0,10.0],[185.0,10.0],[186.0,10.0],[187.0,10.0],[188.0,10.0],[189.0,10.0],[190.0,10.0]],"prozent":[[0.0,0.0],[0.005,0.0],[0.011,0.0],[0.016,0.0],[0.021,0.0],[0.026,0.0],[0.032,0.0],[0.037,0.0],[0.042,0.0],[0.047,0.0],[0.053,0.0],[0.058,0.0],[0.063,0.0],[0.068,0.0],[0.074,0.0],[0.079,0.0],[0.084,0.0],[0.089,0.0],[0.095,0.0],[0.1,0.0],[0.105,0.0],[0.111,0.0],[0.116,0.0],[0.121,0.0],[0.126,0.0],[0.132,0.0],[0.137,0.0],[0.142,0.0],[0.147,0.0],[0.153,0.0],[0.158,1.0],[0.163,1.0],[0.168,1.0],[0.174,1.0],[0.179,1.0],[0.184,1.0],[0.189,1.0],[0.195,1.0],[0.2,1.0],[0.205,1.0],[0.211,1.0],[0.216,1.0],[0.221,1.0],[0.226,1.0],[0.232,1.0],[0.237,1.0],[0.242,1.0],[0.247,1.0],[0.253,1.0],[0.258,1.0],[0.263,1.0],[0.268,1.0],[0.274,1.0],[0.279,1.0],[0.284,1.0],[0.289,1.0],[0.295,1.0],[0.3,1.0],[0.305,1.0],[0.311,1.0],[0.316,1.0],[0.321,1.0],[0.326,1.0],[0.332,1.0],[0.337,1.0],[0.342,2.0],[0.347,2.0],[0.353,2.0],[0.358,2.0],[0.363,2.0],[0.368,2.0],[0.374,2.0],[0.379,2.0],[0.384,2.0],[0.389,2.0],[0.395,2.0],[0.4,2.0],[0.405,2.0],[0.411,2.0],[0.416,2.0],[0.421,2.0],[0.426,2.0],[0.432,2.0],[0.437,2.0],[0.442,2.0],[0.447,3.0],[0.453,3.0],[0.458,3.0],[0.463,3.0],[0.468,3.0],[0.474,3.0],[0.479,3.0],[0.484,3.0],[0.489,3.0],[0.495,3.0],[0.5,3.0],[0.505,3.0],[0.511,3.0],[0.516,3.0],[0.521,3.0],[0.526,3.0],[0.532,3.0],[0.537,3.0],[0.542,3.0],[0.547,4.0],[0.553,4.0],[0.558,4.0],[0.563,4.0],[0.568,4.0],[0.574,4.0],[0.579,4.0],[0.584,4.0],[0.589,4.0],[0.595,4.0],[0.6,4.0],[0.605,4.0],[0.611,4.0],[0.616,4.0],[0.621,4.0],[0.626,4.0],[0.632,5.0],[0.637,5.0],[0.642,5.0],[0.647,5.0],[0.653,5.0],[0.658,5.0],[0.663,5.0],[0.668,5.0],[0.674,5.0],[0.679,5.0],[0.684,5.0],[0.689,5.0],[0.695,5.0],[0.7,5.0],[0.705,5.0],[0.711,6.0],[0.716,6.0],[0.721,6.0],[0.726,6.0],[0.732,6.0],[0.737,6.0],[0.742,6.0],[0.747,6.0],[0.753,6.0],[0.758,6.0],[0.763,6.0],[0.768,6.0],[0.774,6.0],[0.779,6.0],[0.784,6.0],[0.789,7.0],[0.795,7.0],[0.8,7.0],[0.805,7.0],[0.811,7.0],[0.816,7.0],[0.821,7.0],[0.826,7.0],[0.832,7.0],[0.837,7.0],[0.842,8.0],[0.847,8.0],[0.853,8.0],[0.858,8.0],[0.863,8.0],[0.868,8.0],[0.874,8.0],[0.879,8.0],[0.884,8.0],[0.889,8.0],[0.895,9.0],[0.9,9.0],[0.905,9.0],[0.911,9.0],[0.916,9.0],[0.921,9.0],[0.926,9.0],[0.932,9.0],[0.937,9.0],[0.942,9.0],[0.947,10.0],[0.953,10.0],[0.958,10.0],[0.963,10.0],[0.968,10.0],[0.974,10.0],[0.979,10.0],[0.984,10.0],[0.989,10.0],[0.995,10.0],[1.0,10.0]],"quali":[[1.0,1.0],[1.5,1.0],[2.0,1.0],[2.5,1.0],[3.0,1.0],[4.0,1.0],[5.0,2.0],[5.3,2.0],[5.6,2.0],[5.9,2.0],[6.2,2.0],[6.5,2.0],[6.8,3.0],[7.1,3.0],[7.4,3.0],[7.7,4.0],[8.0,4.0],[8.3,4.0],[8.6,4.0],[9.0,5.0],[9.2,5.0],[9.4,5.0],[9.6,5.0],[9.8,5.0],[10.0,5.0]]}};
+// ===== LOGICA DI CALCOLO (replica delle formule/macro dei 4 file Excel) =====
+// Tutte le funzioni sono pure: ricevono una persona e restituiscono i valori calcolati.
+let YEAR_NOW = new Date().getFullYear();
+function setYear(y) { YEAR_NOW = y; }
+function getYear() { return YEAR_NOW; }
+const isBlank = v => v === undefined || v === null || String(v).trim() === '';
+const isDisp = v => String(v == null ? '' : v).trim().toLowerCase() === 'disp';
+function toNum(v) {
+  if (v === undefined || v === null) return NaN;
+  if (typeof v === 'number') return v;
+  const s = String(v).trim().replace(',', '.');
+  if (s === '' || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+// VBA NormalRound(x,2) = Format(x,"0.00"): arrotonda .5 verso l'alto
+const nround2 = x => Math.round((x + Math.sign(x) * 1e-9) * 100) / 100;
+// Round() di VBA (arrotondamento "al pari")
+function bankers2(x) {
+  const y = x * 100, f = Math.floor(y), d = y - f;
+  let r;
+  if (Math.abs(d - 0.5) < 1e-9) r = (f % 2 === 0) ? f : f + 1; else r = Math.round(y);
+  return r / 100;
+}
+// ROUND di Excel (lontano da zero)
+const xlRound = (x, n = 0) => { const m = Math.pow(10, n); return Math.sign(x) * Math.round(Math.abs(x) * m + 1e-9) / m; };
+
+// Fascia d'eta': VBA wsRange(): eta = anno corrente - Jahrgang
+function ageCol(jahrgang, year = YEAR_NOW) {
+  const j = toNum(jahrgang);
+  if (isNaN(j)) return -1;
+  const a = year - Math.trunc(j);
+  if (a < 0) return -1;
+  if (a <= 30) return 0; if (a <= 35) return 1; if (a <= 40) return 2;
+  if (a <= 45) return 3; if (a <= 50) return 4; if (a <= 55) return 5;
+  return 6;
+}
+// Disciplina "a gradini" (Ballstoss, GlobalTest, Standweitsprung, Einbeinstand, Ausdauer, Pendellauf).
+// Restituisce punti (>=0) oppure -1 se input non valido. val e' gia' numerico (secondi per i test a tempo).
+function stepPoints(tbl, sex, jahrgang, val, opts = {}) {
+  if (!(val > 0) || (sex !== 'm' && sex !== 'f')) return -1;
+  const ac = ageCol(jahrgang, opts.year); if (ac < 0) return -1;
+  const t = tbl[sex], col = t.cols[ac], pts = t.pts, n = col.length;
+  const timed = !!opts.timed;
+  if (timed && val < 50) return 0;                     // sotto 00:50 -> 0 punti
+  const cv = x => timed ? x : nround2(x);
+  if (!timed && cv(col[n - 1]) < val) return pts[n - 1]; // oltre il massimo
+  for (let i = 0; i < n; i++) {
+    const r = cv(col[i]);
+    if (r === val) return pts[i];
+    if (r > val) return i > 0 ? pts[i - 1] : 0;
+  }
+  return timed ? pts[n - 1] : 0;                       // tempo oltre l'ultima soglia -> punti max
+}
+function parseMinSec(s) {
+  if (typeof s === 'number') return NaN;
+  const p = String(s == null ? '' : s).trim().split(':');
+  if (p.length !== 2) return NaN;
+  const a = toNum(p[0]), b = toNum(p[1]);
+  if (isNaN(a) || isNaN(b)) return NaN;
+  return Math.trunc(a) * 60 + Math.trunc(b);
+}
+function walkPoints(T, sex, jahrgang, idx) {
+  if (!(idx > 0) || isBlank(jahrgang) || (sex !== 'm' && sex !== 'f')) return -1;
+  const w = T.fta.walk, n = w.vals.length;
+  if (nround2(w.vals[n - 1]) < idx) return w.pts[n - 1];
+  for (let i = 0; i < n; i++) {
+    if (w.vals[i] === idx) return w.pts[i];
+    if (w.vals[i] > idx) return i > 0 ? w.pts[i - 1] : 0;
+  }
+  return 0;
+}
+function waistPoints(T, sex, jahrgang, ratio) {   // WaistHip(): 0 se non calcolabile
+  if (isBlank(jahrgang) || (sex !== 'm' && sex !== 'f') || !(ratio > 0)) return 0;
+  const r = bankers2(ratio);
+  const ac = ageCol(jahrgang); if (ac < 0) return 0;
+  const t = T.fta.waist[sex], col = t.cols[ac];
+  if (!(r > 0)) return 0;
+  for (let i = 0; i < col.length; i++) if (nround2(col[i]) <= r) return t.pts[i];
+  return t.pts[t.pts.length - 1];
+}
+const FTA_FIELDS = ['ball', 'rumpf', 'stand', 'einbein', 'ausd', 'pendel', 'walk'];
+// Calcolo riga Masterblatt FTA (colonne T..AY)
+function calcFTA(T, p) {
+  const f = p.fta || {}, sex = p.sex, j = p.jahrgang, o = {};
+  const R = toNum(f.groesse), S = toNum(f.gewicht), U = isNaN(toNum(f.taille)) ? 0 : toNum(f.taille);
+  o.bmi = (R > 0 && S > 0) ? S / Math.pow(R / 100, 2) : '';
+  o.ratio = (R > 0 && S > 0) ? U / R : '';
+  if (o.ratio !== '' && isNaN(o.ratio)) o.ratio = '';
+  const wp = o.ratio === '' ? 0 : waistPoints(T, sex, j, o.ratio);
+  o.waist = wp > 0 ? wp : '';
+  const pt = (key, raw, kind) => {
+    if (isBlank(raw)) return '';
+    let v;
+    if (kind === 'time') { const s = parseMinSec(raw); if (isNaN(s)) return ''; v = stepPoints(T.fta[key], sex, j, s, { timed: true }); }
+    else if (kind === 'walk') { const n = toNum(raw); if (isNaN(n)) return ''; v = walkPoints(T, sex, j, n); }
+    else { const n = toNum(raw); if (isNaN(n)) return ''; v = stepPoints(T.fta[key], sex, j, n); }
+    return v >= 0 ? v : '';
+  };
+  o.pts = {
+    ball: pt('ball', f.ball), rumpf: pt('rumpf', f.rumpf), stand: pt('stand', f.stand), einbein: pt('einbein', f.einbein),
+    ausd: pt('ausd', f.ausd, 'time'), pendel: pt('pendel', f.pendel, 'time'), walk: pt('walk', f.walk, 'walk')
+  };
+  const pv = FTA_FIELDS.map(k => o.pts[k]).filter(v => v !== '');
+  // AL: numero discipline (vuoto se la somma di tutti i valori della tabella e' 0)
+  const rawSum = FTA_FIELDS.reduce((a, k) => a + (isNaN(toNum(f[k])) ? 0 : toNum(f[k])), 0) + pv.reduce((a, b) => a + b, 0);
+  o.n = rawSum === 0 ? '' : pv.length;
+  o.passed = pv.filter(v => v > 6).length;
+  o.avg = o.n !== '' && o.n > 0 ? pv.reduce((a, b) => a + b, 0) / o.n : '';
+  const anyDisp = FTA_FIELDS.some(k => isDisp(f[k]));
+  o.total = o.n === '' ? '' : (anyDisp ? '' : pv.reduce((a, b) => a + b, 0));
+  o.erfuellt = (o.n === '' || o.total === '') ? '' : ((o.n === o.passed && o.avg > 6) ? 'erfüllt' : 'nicht erfüllt');
+  if (o.avg === '' || o.total === '') o.beurteilung = '';
+  else if (o.n - o.passed > 0) o.beurteilung = 'ungenügend';
+  else if (o.avg <= 6.99) o.beurteilung = 'ungenügend';
+  else if (o.avg <= 12.99) o.beurteilung = 'genügend';
+  else if (o.avg <= 15.99) o.beurteilung = 'gut';
+  else if (o.avg <= 19.99) o.beurteilung = 'sehr gut';
+  else o.beurteilung = 'hervorragend';
+  o.wertung = o.note = o.quali = '';
+  if (o.total !== '' && o.n > 0) {
+    const key = xlRound(o.total / o.n * 5, 0);
+    const row = T.fta.note.find(r => r[0] === key);
+    if (row) { o.wertung = row[1]; o.note = row[3]; o.quali = row[2]; }   // come AT/AU/AV: colonne 2/4/3
+  }
+  o.msa = '';
+  if (o.total !== '' && o.n === 5) o.msa = (o.passed === 5 && o.total > 79 && isBlank(f.walk)) ? 'Ja' : 'Nein';
+  o.has = FTA_FIELDS.some(k => !isBlank(f[k]));
+  return o;
+}
+// VLOOKUP(..., TRUE): ultima riga con chiave <= valore; null se valore < prima chiave
+function approx(rows, v) {
+  if (!(v >= rows[0][0])) return null;
+  let lo = 0, hi = rows.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (rows[m][0] <= v) lo = m; else hi = m - 1; }
+  return rows[lo];
+}
+function calcKKT(T, p) {
+  const k = p.kkt || {}, o = { wertung: '', note: '', quali: '', erfuellt: '', beurteilung: '', has: !isBlank(k.punkte) };
+  if (isBlank(k.punkte) || isDisp(k.punkte)) return o;
+  const v = toNum(k.punkte); if (isNaN(v)) return o;
+  const sx = p.sex === 'm' ? 'm' : 'f';          // come in Excel: tutto cio' che non e' "m" usa la tabella F
+  const lim = sx === 'm' ? 20 : 5;
+  if (v <= lim) { o.wertung = 1; o.note = 1; o.quali = 1; o.beurteilung = 'Ungenügend'; }
+  else {
+    const r = approx(T.kkt[sx], v); if (!r) return o;
+    o.wertung = r[4]; o.note = r[1]; o.quali = r[3]; o.beurteilung = r[2];
+  }
+  o.erfuellt = o.quali > 1 ? 'erfüllt' : 'nicht erfüllt';
+  return o;
+}
+function calcHiBa(T, p) {
+  const h = p.hiba || {}, a = [h.v1, h.v2, h.v3, h.v4, h.v5];
+  const o = { best: '', wertung: '', note: '', quali: '', erfuellt: '', beurteilung: '', has: a.some(x => !isBlank(x)) };
+  if (isBlank(h.v1)) return o;
+  if ([h.v1, h.v2, h.v3].some(isDisp)) return o;
+  const nums = a.map(toNum).filter(x => !isNaN(x));
+  if (!nums.length) return o;
+  o.best = Math.min(...nums);
+  const r = approx(T.hiba[p.sex === 'm' ? 'm' : 'f'], o.best);
+  if (!r) { o.erfuellt = 'nicht erfüllt'; return o; }   // tempo sotto la prima riga della tabella: come Excel
+  o.wertung = r[4]; o.note = r[1]; o.quali = r[3]; o.beurteilung = r[2];
+  o.erfuellt = o.quali > 1 ? 'erfüllt' : 'nicht erfüllt';
+  return o;
+}
+// MSL: i Wertung di FTA/HiBa/KKT arrivano dagli altri test
+function calcMSL(T, p, fta, hiba, kkt) {
+  const m = p.msl || {}, o = {};
+  const pP = m.p, qP = m.q;
+  const num = v => (typeof v === 'number') ? v : toNum(v);
+  o.t = fta.wertung; o.v = hiba.wertung; o.z = kkt.wertung;
+  o.x = isBlank(m.x) ? '' : toNum(m.x); o.ab = isBlank(m.ab) ? '' : toNum(m.ab); o.ae = isBlank(m.ae) ? '' : toNum(m.ae);
+  if (isNaN(o.x)) o.x = ''; if (isNaN(o.ab)) o.ab = ''; if (isNaN(o.ae)) o.ae = '';
+  // TP1: S (nota teoria)
+  o.s = '';
+  const pBlank = isBlank(pP), qBlank = isBlank(qP);
+  if (!(isDisp(pP) || isDisp(qP) || (pBlank && qBlank))) {
+    if (!pBlank) { const pv = toNum(pP); if (!isNaN(pv)) { const r = approx(T.msl.theorie, pv); o.s = r ? r[1] : ''; } }
+    else { const qv = toNum(qP) / 100; if (!isNaN(qv)) { const r = approx(T.msl.prozent, qv); o.s = r ? r[1] : ''; } }
+  }
+  o.r = o.s === '' ? '' : (o.s >= 5 ? 'J' : 'N');
+  const jn = v => (v === '' || v === undefined || isDisp(v)) ? '' : (v >= 5 ? 'J' : 'N');
+  o.w = jn(o.v); o.y = jn(o.x); o.aa = jn(o.z); o.ac = jn(o.ab);
+  // TP 2.1 Bestanden: nel file e' un campo manuale -> qui valore manuale, altrimenti da FTA "erfüllt"
+  o.uAuto = fta.erfuellt === '' ? '' : (fta.erfuellt === 'erfüllt' ? 'J' : 'N');
+  o.u = isBlank(m.u) ? o.uAuto : String(m.u).trim().toUpperCase();
+  const five = [o.ab, o.z, o.x, o.v, o.t];
+  o.ad = five.some(x => x === '' || x === undefined || isDisp(x)) ? '' : five.reduce((a, b) => a + b, 0) / 5;
+  o.af = o.ae === '' ? '' : (o.ae >= 5 ? 'J' : 'N');
+  o.ag = (o.s === '' || o.ad === '' || o.ae === '') ? '' : (o.s + o.ad + o.ae) / 3;
+  o.ah = '';
+  if (o.ag !== '') { const r = approx(T.msl.quali, o.ag); o.ah = r ? r[1] : ''; }
+  o.ai = '';
+  if (!(pBlank && qBlank)) o.ai = (o.ag !== '' && o.ag >= 5 && [o.r, o.u, o.w, o.y, o.aa, o.ac, o.af].every(x => x === 'J')) ? 'J' : 'N';
+  o.has = !(pBlank && qBlank) || [o.ae, o.ab, o.x, o.t, o.v, o.z].some(x => x !== '');
+  return o;
+}
+function calcAll(T, p) {
+  const fta = calcFTA(T, p), kkt = calcKKT(T, p), hiba = calcHiBa(T, p);
+  return { fta, kkt, hiba, msl: calcMSL(T, p, fta, hiba, kkt) };
+}
+// Ranking come nelle macro Rangliste_Erstellen(): ordinamento + rango "1,2,2,4"
+function rankList(T, persons, kind) {
+  const rows = persons.filter(p => (p.name || p.vorname)).map(p => ({ p, c: calcAll(T, p) }));
+  const cmpStr = (a, b) => String(a).localeCompare(String(b), 'de');
+  const num = v => v === '' ? -Infinity : v;
+  let sorted, keyOf, hasOf;
+  if (kind === 'fta') {
+    hasOf = r => r.c.fta.total !== '' ? 1 : 2; keyOf = r => r.c.fta.total;
+    sorted = rows.filter(r => r.c.fta.has);
+    sorted.sort((a, b) => (hasOf(a) - hasOf(b)) || cmpStr(a.c.fta.erfuellt || '~', b.c.fta.erfuellt || '~') ||
+      (num(b.c.fta.wertung) - num(a.c.fta.wertung)) || (num(b.c.fta.total) - num(a.c.fta.total)) ||
+      cmpStr(a.p.name, b.p.name) || cmpStr(a.p.vorname, b.p.vorname));
+  } else if (kind === 'kkt') {
+    keyOf = r => toNum(r.p.kkt && r.p.kkt.punkte);
+    sorted = rows.filter(r => r.c.kkt.has);
+    sorted.sort((a, b) => cmpStr(a.c.kkt.erfuellt || '~', b.c.kkt.erfuellt || '~') || (num(b.c.kkt.wertung) - num(a.c.kkt.wertung)) ||
+      ((isNaN(keyOf(b)) ? -Infinity : keyOf(b)) - (isNaN(keyOf(a)) ? -Infinity : keyOf(a))) ||
+      cmpStr(a.p.name, b.p.name) || cmpStr(a.p.vorname, b.p.vorname));
+  } else if (kind === 'hiba') {
+    keyOf = r => r.c.hiba.best;
+    sorted = rows.filter(r => r.c.hiba.has);
+    sorted.sort((a, b) => cmpStr(a.c.hiba.erfuellt || '~', b.c.hiba.erfuellt || '~') || (num(b.c.hiba.wertung) - num(a.c.hiba.wertung)) ||
+      ((a.c.hiba.best === '' ? Infinity : a.c.hiba.best) - (b.c.hiba.best === '' ? Infinity : b.c.hiba.best)) ||
+      cmpStr(a.p.name, b.p.name) || cmpStr(a.p.vorname, b.p.vorname));
+  } else {
+    keyOf = r => r.c.msl.ag;
+    sorted = rows.filter(r => r.c.msl.has);
+    sorted.sort((a, b) => cmpStr(a.c.msl.ai || '~', b.c.msl.ai || '~') || (num(b.c.msl.ag) - num(a.c.msl.ag)) ||
+      cmpStr(a.p.name, b.p.name) || cmpStr(a.p.vorname, b.p.vorname));
+  }
+  let rank = 0, multi = 0, prev = null;
+  sorted.forEach((r, i) => {
+    const k = keyOf(r);
+    if (k === '' || k === undefined || (typeof k === 'number' && isNaN(k))) { r.rank = ''; prev = null; return; }
+    if (prev === null || k !== prev) { rank = rank + 1 + multi; multi = 0; } else multi++;
+    prev = k; r.rank = rank + '.';
+  });
+  return sorted;
+}
+if (false) module.exports = { calcFTA, calcKKT, calcHiBa, calcMSL, calcAll, rankList, stepPoints, walkPoints, waistPoints, parseMinSec, ageCol, approx, toNum };
+
+// ===== INTERFACCIA =====
+const LS_KEY = 'sportpruefung_v1';
+let state = { persons: [], year: null, nextId: 1, locked: false };
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? '' : ((k === 'placeholder' || k === 'title') ? tr(v) : v));
+  }
+  kids.flat().forEach(c => e.append(c instanceof Node ? c : document.createTextNode(c == null ? '' : (typeof c === 'string' ? tr(c) : c))));
+  return e;
+};
+// ---------- lingue ----------
+// ---------- dizionari ----------
+// DICT: chiave italiana -> {de, fr}; HDR: chiave tedesca (intestazioni Excel) -> {it, fr}
+const DICT = {
+  'Persone': { de: 'Personen', fr: 'Personnes' }, 'Classifiche': { de: 'Ranglisten', fr: 'Classements' }, 'Dati': { de: 'Daten', fr: 'Données' },
+  'Classifica': { de: 'Rangliste', fr: 'Classement' },
+  'Anagrafica (una sola volta per tutti i test)': { de: 'Personalien (einmalig für alle Tests)', fr: 'Données personnelles (une seule fois pour tous les tests)' },
+  'HiBa Halle – Hindernisbahn (miglior tempo)': { de: 'HiBa Halle – Hindernisbahn (beste Zeit)', fr: 'HiBa Halle – Parcours d’obstacles (meilleur temps)' },
+  'MSL Ausbildung – nota complessiva': { de: 'MSL Ausbildung – Gesamtnote', fr: 'MSL Ausbildung – note globale' },
+  '+ Persona': { de: '+ Person', fr: '+ Personne' },
+  'Incolla lista da Excel': { de: 'Liste aus Excel einfügen', fr: 'Coller la liste depuis Excel' },
+  '🔒 Lista bloccata: si inseriscono solo risultati. Sblocca in Dati.': { de: '🔒 Liste gesperrt: es können nur Resultate erfasst werden. Entsperren unter «Daten».', fr: '🔒 Liste verrouillée : seuls les résultats peuvent être saisis. Déverrouiller sous « Données ».' },
+  'Incolla risultati': { de: 'Resultate einfügen', fr: 'Coller les résultats' },
+  'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.': { de: 'Endresultate (bester Versuch) erfassen. Ausdauer/Pendel im Format m:ss, «disp» für dispensiert. Grau = berechnet.', fr: 'Saisir les résultats finaux (meilleur essai). Endurance/navette au format m:ss, « disp » pour dispensé. Gris = calculé.' },
+  'Inserisci i punti del KKT. "disp" = dispensato.': { de: 'KKT-Punkte erfassen. «disp» = dispensiert.', fr: 'Saisir les points du KKT. « disp » = dispensé.' },
+  'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.': { de: 'Versuche in Sekunden erfassen (z. B. 12.35). Der beste zählt. «disp» bei Versuch 1–3 = dispensiert.', fr: 'Saisir les essais en secondes (p. ex. 12.35). Le meilleur compte. « disp » à l’essai 1–3 = dispensé.' },
+  'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.': { de: 'TP2.1 (FTA), TP2.2 (HiBa Halle) und TP2.4 (KKT) kommen automatisch aus den anderen Tests. TP2.3 und TP2.5 werden von Hand erfasst.', fr: 'TP2.1 (FTA), TP2.2 (HiBa Halle) et TP2.4 (KKT) viennent automatiquement des autres tests. TP2.3 et TP2.5 se saisissent à la main.' },
+  'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).': { de: 'Die Personalien werden nur einmal erfasst und erscheinen in allen Tests. Die Spalten B:O des Masterblatts können eingefügt werden («Liste aus Excel einfügen»).', fr: 'Les données personnelles se saisissent une seule fois et apparaissent dans tous les tests. Tu peux coller les colonnes B:O du Masterblatt (« Coller la liste depuis Excel »).' },
+  'Nessuna persona. Vai su “Persone” e usa “+ Persona” oppure “Incolla lista da Excel”.': { de: 'Keine Personen. Unter «Personen» «+ Person» oder «Liste aus Excel einfügen» verwenden.', fr: 'Aucune personne. Va sous « Personnes » et utilise « + Personne » ou « Coller la liste depuis Excel ».' },
+  'Dati, backup e unione': { de: 'Daten, Backup und Zusammenführung', fr: 'Données, sauvegarde et fusion' },
+  'Lavoro con più tablet': { de: 'Arbeit mit mehreren Tablets', fr: 'Travail avec plusieurs tablettes' },
+  '1. Blocca la lista (attiva 🔒)': { de: '1. Liste sperren (aktiv 🔒)', fr: '1. Verrouiller la liste (actif 🔒)' },
+  '1. Blocca la lista (non attiva)': { de: '1. Liste sperren (nicht aktiv)', fr: '1. Verrouiller la liste (non actif)' },
+  'Sblocca': { de: 'Entsperren', fr: 'Déverrouiller' }, 'Blocca lista': { de: 'Liste sperren', fr: 'Verrouiller la liste' },
+  'Dopo aver caricato la lista sul tablet principale e prima di distribuirla: blocca. Sui tablet si inseriscono solo risultati, quindi gli ID restano uguali ovunque.': { de: 'Nachdem die Liste auf dem Haupt-Tablet geladen ist und bevor sie verteilt wird: sperren. Auf den Tablets werden nur Resultate erfasst, die IDs bleiben also überall gleich.', fr: 'Après avoir chargé la liste sur la tablette principale et avant de la distribuer : verrouiller. Sur les tablettes, seuls les résultats sont saisis, les ID restent donc identiques partout.' },
+  '2. Distribuisci la lista': { de: '2. Liste verteilen', fr: '2. Distribuer la liste' },
+  'Scarica il backup completo dal tablet principale e caricalo con “Ripristina da backup” sugli altri tablet. Fai la distribuzione prima di inserire risultati: il ripristino sostituisce i dati del tablet.': { de: 'Vollständiges Backup vom Haupt-Tablet laden und auf den anderen Tablets mit «Aus Backup wiederherstellen» einlesen. Verteilen, bevor Resultate erfasst werden: die Wiederherstellung ersetzt die Daten des Tablets.', fr: 'Télécharger la sauvegarde complète depuis la tablette principale et la charger sur les autres avec « Restaurer depuis une sauvegarde ». Distribuer avant de saisir des résultats : la restauration remplace les données de la tablette.' },
+  '3. A fine inserimento: file per unione': { de: '3. Nach der Erfassung: Datei zum Zusammenführen', fr: '3. Après la saisie : fichier de fusion' },
+  'Nome, cognome, Jahrgang e risultati, senza numero AVS. Invialo solo con il canale autorizzato (es. Threema) e cancellalo dopo l’unione.': { de: 'Name, Vorname, Jahrgang und Resultate, ohne AHV-Nummer. Nur über den dafür zugelassenen Kanal senden (z. B. Threema) und nach dem Zusammenführen löschen.', fr: 'Nom, prénom, année de naissance et résultats, sans numéro AVS. L’envoyer uniquement par le canal autorisé (p. ex. Threema) et l’effacer après la fusion.' },
+  'Scarica file per unione': { de: 'Datei zum Zusammenführen laden', fr: 'Télécharger le fichier de fusion' },
+  '4. Unisci i file dei tablet': { de: '4. Dateien der Tablets zusammenführen', fr: '4. Fusionner les fichiers des tablettes' },
+  'Scegli uno o più file per unione (o backup). Le persone sono abbinate per ID e controllate con nome e Jahrgang. Vedi un riepilogo e i conflitti prima di applicare.': { de: 'Eine oder mehrere Zusammenführungsdateien (oder Backups) wählen. Personen werden per ID zugeordnet und mit Name und Jahrgang geprüft. Vor dem Anwenden werden Zusammenfassung und Konflikte angezeigt.', fr: 'Choisir un ou plusieurs fichiers de fusion (ou sauvegardes). Les personnes sont associées par ID et contrôlées avec nom et année de naissance. Un résumé et les conflits s’affichent avant d’appliquer.' },
+  'Unisci file…': { de: 'Dateien zusammenführen…', fr: 'Fusionner des fichiers…' },
+  'Export e backup': { de: 'Export und Backup', fr: 'Export et sauvegarde' },
+  'Esporta Excel (.xlsx)': { de: 'Excel exportieren (.xlsx)', fr: 'Exporter vers Excel (.xlsx)' },
+  'Un file con Personen, FTA, KKT, HiBa Halle, MSL Ausb e le 4 Ranglisten (valori calcolati).': { de: 'Eine Datei mit Personen, FTA, KKT, HiBa Halle, MSL Ausb und den 4 Ranglisten (berechnete Werte).', fr: 'Un fichier avec Personen, FTA, KKT, HiBa Halle, MSL Ausb et les 4 classements (valeurs calculées).' },
+  'Scarica .xlsx': { de: '.xlsx laden', fr: 'Télécharger .xlsx' },
+  'Backup completo (.json)': { de: 'Vollständiges Backup (.json)', fr: 'Sauvegarde complète (.json)' },
+  'Contiene tutte le persone, i numeri AVS e i risultati. Il salvataggio automatico è solo in questo browser: fai un backup a fine giornata.': { de: 'Enthält alle Personen, AHV-Nummern und Resultate. Die automatische Speicherung gilt nur für diesen Browser: am Ende des Tages ein Backup machen.', fr: 'Contient toutes les personnes, les numéros AVS et les résultats. La sauvegarde automatique ne concerne que ce navigateur : faire une sauvegarde en fin de journée.' },
+  'Scarica backup': { de: 'Backup laden', fr: 'Télécharger la sauvegarde' },
+  'Ripristina da backup': { de: 'Aus Backup wiederherstellen', fr: 'Restaurer depuis une sauvegarde' },
+  'Sostituisce tutti i dati attuali con quelli del file .json.': { de: 'Ersetzt alle aktuellen Daten durch die der .json-Datei.', fr: 'Remplace toutes les données actuelles par celles du fichier .json.' },
+  'Scegli file…': { de: 'Datei wählen…', fr: 'Choisir un fichier…' },
+  'Anno di riferimento': { de: 'Referenzjahr', fr: 'Année de référence' },
+  'Serve per calcolare l’età (anno − Jahrgang) e quindi la fascia delle tabelle. Come in Excel è l’anno corrente.': { de: 'Dient zur Berechnung des Alters (Jahr − Jahrgang) und damit der Altersklasse in den Tabellen. Wie in Excel das aktuelle Jahr.', fr: 'Sert à calculer l’âge (année − année de naissance) et donc la tranche des tableaux. Comme dans Excel, c’est l’année en cours.' },
+  'Cancella tutto': { de: 'Alles löschen', fr: 'Tout effacer' }, 'Cancella': { de: 'Löschen', fr: 'Effacer' },
+  'Elimina tutte le persone e i risultati da questo browser (esporta prima un backup).': { de: 'Löscht alle Personen und Resultate aus diesem Browser (zuvor ein Backup exportieren).', fr: 'Supprime toutes les personnes et tous les résultats de ce navigateur (exporter d’abord une sauvegarde).' },
+  'Cancellare TUTTI i dati?': { de: 'ALLE Daten löschen?', fr: 'Effacer TOUTES les données ?' },
+  'Sicuro? L’operazione non si può annullare.': { de: 'Sicher? Der Vorgang kann nicht rückgängig gemacht werden.', fr: 'Sûr ? Cette opération est irréversible.' },
+  'Le tabelle di punteggio e le formule sono quelle dei file Excel FTA, KKT, HiBa Halle e MSL Ausb. Qui non sono incluse le stampe (Erfassungsliste, Profil, Radar, Laufblatt) né la selezione Einteilung/Drop-down AO a cascata.': { de: 'Die Punktetabellen und Formeln stammen aus den Excel-Dateien FTA, KKT, HiBa Halle und MSL Ausb. Nicht enthalten sind die Ausdrucke (Erfassungsliste, Profil, Radar, Laufblatt) und die Einteilung/kaskadierende AO-Dropdowns.', fr: 'Les tableaux de points et les formules sont ceux des fichiers Excel FTA, KKT, HiBa Halle et MSL Ausb. Les impressions (Erfassungsliste, Profil, Radar, Laufblatt) et la sélection Einteilung/menus déroulants AO en cascade ne sont pas incluses.' },
+  'Tutte le classi': { de: 'Alle Klassen', fr: 'Toutes les classes' }, 'Stampa': { de: 'Drucken', fr: 'Imprimer' },
+  'Nessun risultato inserito per questo test.': { de: 'Für diesen Test wurden keine Resultate erfasst.', fr: 'Aucun résultat saisi pour ce test.' },
+  'Incolla qui le colonne B:O del Masterblatt (Name, Vorname, Versicherten-Nr., Jahrgang, Geschlecht, Anstellung, Grad, AO1…AO6, Klasse/Zug)': { de: 'Hier die Spalten B:O des Masterblatts einfügen (Name, Vorname, Versicherten-Nr., Jahrgang, Geschlecht, Anstellung, Grad, AO1…AO6, Klasse/Zug)', fr: 'Coller ici les colonnes B:O du Masterblatt (Name, Vorname, Versicherten-Nr., Jahrgang, Geschlecht, Anstellung, Grad, AO1…AO6, Klasse/Zug)' },
+  'Ordine colonne: Name · Vorname · Versicherten-Nr. · Jahrgang · Geschlecht · Anstellung · Grad · AO1–AO6 · Klasse/Zug. Una riga per persona; la riga di intestazione viene riconosciuta e saltata.': { de: 'Spaltenreihenfolge: Name · Vorname · Versicherten-Nr. · Jahrgang · Geschlecht · Anstellung · Grad · AO1–AO6 · Klasse/Zug. Eine Zeile pro Person; eine Kopfzeile wird erkannt und übersprungen.', fr: 'Ordre des colonnes : Name · Vorname · Versicherten-Nr. · Jahrgang · Geschlecht · Anstellung · Grad · AO1–AO6 · Klasse/Zug. Une ligne par personne ; la ligne d’en-tête est reconnue et ignorée.' },
+  'Aggiungi in fondo': { de: 'Am Ende anfügen', fr: 'Ajouter à la fin' }, 'Sostituisci tutto': { de: 'Alles ersetzen', fr: 'Tout remplacer' }, 'Annulla': { de: 'Abbrechen', fr: 'Annuler' },
+  'Sostituire tutta la lista attuale (risultati inclusi)?': { de: 'Gesamte aktuelle Liste ersetzen (inkl. Resultate)?', fr: 'Remplacer toute la liste actuelle (résultats inclus) ?' },
+  '{0} persone importate': { de: '{0} Personen importiert', fr: '{0} personnes importées' },
+  'Il backup contiene nomi e numeri AVS.\nSalvalo e inviarlo solo con canali autorizzati (es. Threema) e cancellalo quando non serve più.\n\nContinuare?': { de: 'Das Backup enthält Namen und AHV-Nummern.\nNur speichern und über zugelassene Kanäle (z. B. Threema) senden und löschen, wenn nicht mehr benötigt.\n\nFortfahren?', fr: 'La sauvegarde contient des noms et des numéros AVS.\nL’enregistrer et l’envoyer uniquement par des canaux autorisés (p. ex. Threema) et l’effacer lorsqu’elle n’est plus utile.\n\nContinuer ?' },
+  'Sostituire tutti i dati attuali con il backup ({0} persone)?': { de: 'Alle aktuellen Daten durch das Backup ersetzen ({0} Personen)?', fr: 'Remplacer toutes les données actuelles par la sauvegarde ({0} personnes) ?' },
+  'File non valido.': { de: 'Ungültige Datei.', fr: 'Fichier non valide.' },
+  'Sbloccare la lista? Si potranno di nuovo aggiungere, eliminare e modificare persone: il merge per ID potrebbe non funzionare più se le liste dei tablet divergono.': { de: 'Liste entsperren? Personen können dann wieder hinzugefügt, gelöscht und geändert werden: das Zusammenführen per ID funktioniert eventuell nicht mehr, wenn die Listen der Tablets auseinanderlaufen.', fr: 'Déverrouiller la liste ? Il sera de nouveau possible d’ajouter, supprimer et modifier des personnes : la fusion par ID risque de ne plus fonctionner si les listes des tablettes divergent.' },
+  'Bloccare la lista? Sui tablet si potranno inserire solo risultati; il blocco viaggia anche nei backup.': { de: 'Liste sperren? Auf den Tablets können nur noch Resultate erfasst werden; die Sperre wird auch in den Backups mitgeführt.', fr: 'Verrouiller la liste ? Sur les tablettes, seuls les résultats pourront être saisis ; le verrouillage est aussi transmis dans les sauvegardes.' },
+  'Il file contiene nome, cognome, Jahrgang e risultati (senza numero AVS).\nInvialo solo con il canale autorizzato per il servizio (es. Threema) e cancellalo dopo l’unione.\n\nContinuare?': { de: 'Die Datei enthält Name, Vorname, Jahrgang und Resultate (ohne AHV-Nummer).\nNur über den für den Dienst zugelassenen Kanal senden (z. B. Threema) und nach dem Zusammenführen löschen.\n\nFortfahren?', fr: 'Le fichier contient nom, prénom, année de naissance et résultats (sans numéro AVS).\nL’envoyer uniquement par le canal autorisé pour le service (p. ex. Threema) et l’effacer après la fusion.\n\nContinuer ?' },
+  '{0}: file non valido': { de: '{0}: ungültige Datei', fr: '{0} : fichier non valide' },
+  'non è nella lista di questo tablet': { de: 'ist nicht in der Liste dieses Tablets', fr: 'n’est pas dans la liste de cette tablette' },
+  'stesso ID ma dati diversi da {0} ({1}): non unito': { de: 'gleiche ID, aber andere Daten als {0} ({1}): nicht zusammengeführt', fr: 'même ID mais données différentes de {0} ({1}) : non fusionné' },
+  '(senza nome)': { de: '(ohne Name)', fr: '(sans nom)' },
+  'Persona': { de: 'Person', fr: 'Personne' }, 'Campo': { de: 'Feld', fr: 'Champ' }, 'Valore qui': { de: 'Wert hier', fr: 'Valeur ici' }, 'Valore dal file': { de: 'Wert aus Datei', fr: 'Valeur du fichier' }, 'Tieni': { de: 'Behalten', fr: 'Garder' },
+  'qui': { de: 'hier', fr: 'ici' }, 'file': { de: 'Datei', fr: 'fichier' },
+  'Unione dati': { de: 'Daten zusammenführen', fr: 'Fusion des données' },
+  '{0} file · {1} persone riconosciute · ': { de: '{0} Dateien · {1} Personen erkannt · ', fr: '{0} fichiers · {1} personnes reconnues · ' },
+  '{0} valori aggiunti': { de: '{0} Werte hinzugefügt', fr: '{0} valeurs ajoutées' }, '{0} conflitti': { de: '{0} Konflikte', fr: '{0} conflits' }, '{0} non unite': { de: '{0} nicht zusammengeführt', fr: '{0} non fusionnées' },
+  'Persone non unite (nessun dato è stato assegnato a qualcun altro)': { de: 'Nicht zusammengeführte Personen (keine Daten wurden einer anderen Person zugeordnet)', fr: 'Personnes non fusionnées (aucune donnée n’a été attribuée à quelqu’un d’autre)' },
+  'Conflitti: stesso campo, valori diversi': { de: 'Konflikte: gleiches Feld, unterschiedliche Werte', fr: 'Conflits : même champ, valeurs différentes' },
+  'Tieni tutti i miei': { de: 'Alle meine behalten', fr: 'Garder tous les miens' }, 'Prendi tutti dal file': { de: 'Alle aus der Datei übernehmen', fr: 'Tout prendre du fichier' },
+  'Cosa viene aggiunto ({0} persone)': { de: 'Was hinzugefügt wird ({0} Personen)', fr: 'Ce qui est ajouté ({0} personnes)' },
+  'Applica unione': { de: 'Zusammenführung anwenden', fr: 'Appliquer la fusion' }, 'Annulla (non cambia nulla)': { de: 'Abbrechen (nichts ändert sich)', fr: 'Annuler (rien ne change)' },
+  'Unione completata: {0} valori aggiunti, {1} conflitti risolti dal file': { de: 'Zusammenführung abgeschlossen: {0} Werte hinzugefügt, {1} Konflikte zugunsten der Datei gelöst', fr: 'Fusion terminée : {0} valeurs ajoutées, {1} conflits résolus en faveur du fichier' },
+  'formato m:ss atteso': { de: 'Format m:ss erwartet', fr: 'format m:ss attendu' }, 'numero atteso': { de: 'Zahl erwartet', fr: 'nombre attendu' },
+  'Incolla qui da Excel: una riga per persona, colonne nell’ordine indicato sopra.': { de: 'Hier aus Excel einfügen: eine Zeile pro Person, Spalten in der oben angegebenen Reihenfolge.', fr: 'Coller ici depuis Excel : une ligne par personne, colonnes dans l’ordre indiqué ci-dessus.' },
+  'Per riga: la riga 1 va alla persona numero…': { de: 'Nach Zeile: Zeile 1 gehört zur Person Nr.…', fr: 'Par ligne : la ligne 1 va à la personne n°…' },
+  'Per nome: le prime 2 colonne sono Name e Vorname': { de: 'Nach Name: die ersten 2 Spalten sind Name und Vorname', fr: 'Par nom : les 2 premières colonnes sont Name et Vorname' },
+  'da Nr.': { de: 'ab Nr.', fr: 'dès n°' },
+  'la prima riga è l’intestazione': { de: 'die erste Zeile ist die Kopfzeile', fr: 'la première ligne est l’en-tête' }, 'sovrascrivi i valori già presenti': { de: 'bereits vorhandene Werte überschreiben', fr: 'écraser les valeurs déjà présentes' },
+  'Applica': { de: 'Anwenden', fr: 'Appliquer' }, 'Anteprima': { de: 'Vorschau', fr: 'Aperçu' },
+  '{0} valori inseriti': { de: '{0} Werte eingefügt', fr: '{0} valeurs insérées' },
+  'Riga {0}: oltre la fine della lista': { de: 'Zeile {0}: über das Listenende hinaus', fr: 'Ligne {0} : au-delà de la fin de la liste' },
+  'Riga {0} ({1}): {2}': { de: 'Zeile {0} ({1}): {2}', fr: 'Ligne {0} ({1}) : {2}' },
+  'nome ambiguo (più persone uguali)': { de: 'Name nicht eindeutig (mehrere gleiche Personen)', fr: 'nom ambigu (plusieurs personnes identiques)' }, 'persona non trovata': { de: 'Person nicht gefunden', fr: 'personne introuvable' },
+  '= già presente': { de: '= bereits vorhanden', fr: '= déjà présent' }, '≠ resta {0}': { de: '≠ bleibt {0}', fr: '≠ reste {0}' },
+  '{0} valori da inserire': { de: '{0} Werte einzufügen', fr: '{0} valeurs à insérer' },
+  ' · {0} esistenti non sovrascritti · ': { de: ' · {0} vorhandene nicht überschrieben · ', fr: ' · {0} existantes non écrasées · ' },
+  '{0} non validi': { de: '{0} ungültig', fr: '{0} non valides' }, '{0} righe non assegnate': { de: '{0} Zeilen nicht zugeordnet', fr: '{0} lignes non attribuées' },
+  'Incolla risultati': { de: 'Resultate einfügen', fr: 'Coller les résultats' },
+  'Ordine colonne:': { de: 'Spaltenreihenfolge:', fr: 'Ordre des colonnes :' },
+  '. Lascia vuote le celle senza risultato. Prima di applicare vedi l’anteprima.': { de: '. Zellen ohne Resultat leer lassen. Vor dem Anwenden erscheint die Vorschau.', fr: '. Laisser vides les cellules sans résultat. Un aperçu s’affiche avant d’appliquer.' },
+  'Cerca nome, classe, grado…': { de: 'Name, Klasse, Grad suchen…', fr: 'Chercher nom, classe, grade…' },
+  'Elimina persona': { de: 'Person löschen', fr: 'Supprimer la personne' },
+  'Eliminare {0} e tutti i suoi risultati?': { de: '{0} und alle Resultate löschen?', fr: 'Supprimer {0} et tous ses résultats ?' },
+  'questa persona': { de: 'diese Person', fr: 'cette personne' },
+  'Salvato {0}': { de: 'Gespeichert {0}', fr: 'Enregistré {0}' },
+  '⚠ Salvataggio locale non riuscito: esporta un backup JSON': { de: '⚠ Lokales Speichern fehlgeschlagen: JSON-Backup exportieren', fr: '⚠ Échec de l’enregistrement local : exporter une sauvegarde JSON' },
+  'Dati caricati ({0} persone)': { de: 'Daten geladen ({0} Personen)', fr: 'Données chargées ({0} personnes)' }, 'Pronto': { de: 'Bereit', fr: 'Prêt' },
+  'Auswertung Sportprüfungen': { de: 'Auswertung Sportprüfungen', fr: 'Évaluation des tests sportifs' }
+};
+const HDR = {
+  'Name': { it: 'Cognome', fr: 'Nom' }, 'Vorname': { it: 'Nome', fr: 'Prénom' },
+  'Versicherten-Nr.\n756.0000.0000.00': { it: 'N. assicurato AVS\n756.0000.0000.00', fr: 'N° d’assuré AVS\n756.0000.0000.00' },
+  'Jahrgang': { it: 'Anno di nascita', fr: 'Année de naissance' }, 'Geschl.\nm/f': { it: 'Sesso\nm/f', fr: 'Sexe\nm/f' }, 'Geschl.': { it: 'Sesso', fr: 'Sexe' }, 'J./Geschl.': { it: 'A./Sesso', fr: 'An./Sexe' },
+  'Anstellung': { it: 'Impiego', fr: 'Engagement' }, 'Grad': { it: 'Grado', fr: 'Grade' }, 'Klasse / Zug': { it: 'Classe / Plotone', fr: 'Classe / Section' },
+  'Grösse\n[cm]': { it: 'Statura\n[cm]', fr: 'Taille\n[cm]' }, 'Gewicht\n[kg]': { it: 'Peso\n[kg]', fr: 'Poids\n[kg]' }, 'Taille\n[cm]': { it: 'Girovita\n[cm]', fr: 'Tour de taille\n[cm]' },
+  'Sport-\nverhalten\n[Pt]': { it: 'Comporta-\nmento sportivo\n[Pt]', fr: 'Comporte-\nment sportif\n[Pt]' },
+  'Taille:\nGrösse': { it: 'Girovita:\nstatura', fr: 'Tour de taille :\ntaille' }, 'Bew.\nT:G': { it: 'Val.\nG:S', fr: 'Éval.\nTT:T' },
+  'Medizinball-\nstoss [m]': { it: 'Lancio palla\nmedica [m]', fr: 'Lancer médecine-\nball [m]' }, 'Rumpfkraft\n[s]': { it: 'Forza del\ntronco [s]', fr: 'Force du\ntronc [s]' },
+  'Standweit-\nsprung [m]': { it: 'Salto in lungo\nda fermo [m]', fr: 'Saut en longueur\nsans élan [m]' }, 'Einbein-\nstand [s]': { it: 'Equilibrio su una\ngamba [s]', fr: 'Équilibre sur\nune jambe [s]' },
+  'Ausdauer\nRundbahn\n[m:ss]': { it: 'Resistenza\npista\n[m:ss]', fr: 'Endurance\npiste\n[m:ss]' }, '20m-Pendel\n[m:ss]': { it: 'Navetta\n20 m\n[m:ss]', fr: 'Navette\n20 m\n[m:ss]' },
+  'Walking\n[Index]': { it: 'Walking\n[indice]', fr: 'Walking\n[indice]' }, 'Anz.\nDiszipl.': { it: 'N.\ndiscipl.', fr: 'Nb\ndiscipl.' }, 'Bestan-\nden': { it: 'Supe-\nrate', fr: 'Réus-\nsies' },
+  'Durch-\nschnitt': { it: 'Media', fr: 'Moyenne' }, 'Durchschnitt': { it: 'Media', fr: 'Moyenne' }, 'Gesamt-\npunkte': { it: 'Punti\ntotali', fr: 'Points\ntotaux' }, 'Gesamtpunkte': { it: 'Punti totali', fr: 'Points totaux' },
+  'Fitnesstest': { it: 'Test di fitness', fr: 'Test de fitness' }, 'Beurteilung': { it: 'Valutazione', fr: 'Appréciation' },
+  'Wertung\n1-10': { it: 'Punteg-\ngio 1-10', fr: 'Cote\n1-10' }, 'Wertung': { it: 'Punteggio', fr: 'Cote' }, 'Note\n1-5': { it: 'Nota\n1-5', fr: 'Note\n1-5' }, 'Note': { it: 'Nota', fr: 'Note' },
+  'Quali-\nfikation': { it: 'Quali-\nfica', fr: 'Quali-\nfication' }, 'Qualifikation': { it: 'Qualifica', fr: 'Qualification' }, 'Quali-\nfikation\n5-1': { it: 'Quali-\nfica\n5-1', fr: 'Quali-\nfication\n5-1' },
+  'Punkte': { it: 'Punti', fr: 'Points' }, 'Test erfüllt': { it: 'Test superato', fr: 'Test réussi' },
+  'Bester\n[s]': { it: 'Migliore\n[s]', fr: 'Meilleur\n[s]' }, 'Bester [s]': { it: 'Migliore [s]', fr: 'Meilleur [s]' },
+  'TP1 Punkte\nTheorie': { it: 'TP1 punti\nteoria', fr: 'TP1 points\nthéorie' }, 'TP1 %\nTheorie': { it: 'TP1 %\nteoria', fr: 'TP1 %\nthéorie' },
+  'TP1\nWertung': { it: 'TP1\npunteggio', fr: 'TP1\ncote' }, 'TP1 Wertung': { it: 'TP1 punteggio', fr: 'TP1 cote' }, 'TP1\nbest.': { it: 'TP1\nsup.', fr: 'TP1\nréuss.' },
+  'TP2.1 FTA\nWertung\n(auto)': { it: 'TP2.1 FTA\npunteggio\n(auto)', fr: 'TP2.1 FTA\ncote\n(auto)' }, 'TP2.1\nbest.': { it: 'TP2.1\nsup.', fr: 'TP2.1\nréuss.' },
+  'TP2.2 HiBa\nHalle Wertung\n(auto)': { it: 'TP2.2 HiBa\nHalle punteggio\n(auto)', fr: 'TP2.2 HiBa\nHalle cote\n(auto)' }, 'TP2.2\nbest.': { it: 'TP2.2\nsup.', fr: 'TP2.2\nréuss.' },
+  'TP2.3 HiBa\nGelände\nWertung': { it: 'TP2.3 HiBa\nterreno\npunteggio', fr: 'TP2.3 HiBa\nterrain\ncote' }, 'TP2.3\nbest.': { it: 'TP2.3\nsup.', fr: 'TP2.3\nréuss.' },
+  'TP2.4 KKT\nWertung\n(auto)': { it: 'TP2.4 KKT\npunteggio\n(auto)', fr: 'TP2.4 KKT\ncote\n(auto)' }, 'TP2.4\nbest.': { it: 'TP2.4\nsup.', fr: 'TP2.4\nréuss.' },
+  'TP2.5\nKlettern\nWertung': { it: 'TP2.5\narrampicata\npunteggio', fr: 'TP2.5\nescalade\ncote' }, 'TP2.5\nbest.': { it: 'TP2.5\nsup.', fr: 'TP2.5\nréuss.' },
+  'Mittelwert\nTP 2.1-2.5': { it: 'Media\nTP 2.1-2.5', fr: 'Moyenne\nTP 2.1-2.5' }, 'Mittelwert TP2': { it: 'Media TP2', fr: 'Moyenne TP2' },
+  'TP3\nErfahrungs-\nnote': { it: 'TP3\nnota di\nesperienza', fr: 'TP3\nnote d’\nexpérience' }, 'TP3\nbest.': { it: 'TP3\nsup.', fr: 'TP3\nréuss.' }, 'MSL\nBrevet': { it: 'MSL\nBrevetto', fr: 'MSL\nBrevet' }, 'MSL Brevet': { it: 'MSL Brevetto', fr: 'MSL Brevet' },
+  'Rang': { it: 'Pos.', fr: 'Rang' }, 'Auswertung Sportprüfungen': { it: 'Valutazione prove sportive', fr: 'Évaluation des tests sportifs' }, 'Nr.': { it: 'N.', fr: 'N°' }, 'Name / Vorname': { it: 'Cognome / Nome', fr: 'Nom / Prénom' },
+  'FTA – Fitnesstest der Armee': { it: 'FTA – Test di fitness dell’esercito', fr: 'FTA – Test de fitness de l’armée' },
+  'KKT – Kampfkonditionstest': { it: 'KKT – Test di condizione fisica di combattimento', fr: 'KKT – Test de condition physique de combat' },
+  'FTA Grösse': { it: 'FTA Statura', fr: 'FTA Taille' }, 'FTA Gewicht': { it: 'FTA Peso', fr: 'FTA Poids' }, 'FTA Taille': { it: 'FTA Girovita', fr: 'FTA Tour de taille' },
+  'FTA Sportverhalten': { it: 'FTA Comportamento sportivo', fr: 'FTA Comportement sportif' }, 'FTA Medizinball': { it: 'FTA Palla medica', fr: 'FTA Médecine-ball' },
+  'FTA Rumpfkraft': { it: 'FTA Forza del tronco', fr: 'FTA Force du tronc' }, 'FTA Standweitsprung': { it: 'FTA Salto in lungo da fermo', fr: 'FTA Saut en longueur sans élan' },
+  'FTA Einbeinstand': { it: 'FTA Equilibrio su una gamba', fr: 'FTA Équilibre sur une jambe' }, 'FTA Ausdauer': { it: 'FTA Resistenza', fr: 'FTA Endurance' },
+  'FTA 20m-Pendel': { it: 'FTA Navetta 20 m', fr: 'FTA Navette 20 m' }, 'FTA Walking': { it: 'FTA Walking', fr: 'FTA Walking' }, 'KKT Punkte': { it: 'KKT Punti', fr: 'KKT Points' },
+  'MSL TP1 Punkte': { it: 'MSL TP1 Punti', fr: 'MSL TP1 Points' }, 'MSL TP2.3 Gelände': { it: 'MSL TP2.3 Terreno', fr: 'MSL TP2.3 Terrain' }, 'MSL TP2.5 Klettern': { it: 'MSL TP2.5 Arrampicata', fr: 'MSL TP2.5 Escalade' },
+  'MSL TP3 Erfahrungsnote': { it: 'MSL TP3 Nota di esperienza', fr: 'MSL TP3 Note d’expérience' }, 'MSL TP2.1 bestanden': { it: 'MSL TP2.1 superato', fr: 'MSL TP2.1 réussi' },
+  'MSL Ausbildung – nota complessiva': { it: 'MSL Ausbildung – nota complessiva', fr: 'MSL Ausbildung – note globale' }
+};
+for (let i = 1; i <= 5; i++) {
+  HDR['Versuch ' + i + '\n[ss.00]'] = { it: 'Tentativo ' + i + '\n[ss.00]', fr: 'Essai ' + i + '\n[ss.00]' };
+  HDR['HiBa Versuch ' + i] = { it: 'HiBa Tentativo ' + i, fr: 'HiBa Essai ' + i };
+}
+
+const LANG_KEY = 'sportpruefung_lang';
+let LANG = (() => { try { const l = localStorage.getItem(LANG_KEY); if (l) return l; } catch (e) { } const n = (navigator.language || 'it').slice(0, 2); return ['it', 'de', 'fr'].includes(n) ? n : 'it'; })();
+const LOCALE = () => ({ it: 'it-CH', de: 'de-CH', fr: 'fr-CH' }[LANG]);
+function tr(s) {
+  if (typeof s !== 'string' || s === '') return s;
+  const look = k => {
+    if (LANG === 'it') { const h = HDR[k]; return h ? h.it : undefined; }
+    const d = DICT[k]; if (d && d[LANG]) return d[LANG];
+    const h = HDR[k]; if (LANG === 'fr' && h) return h.fr;
+    return undefined;
+  };
+  let r = look(s); if (r !== undefined) return r;
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if (m[2] && (m[1] || m[3])) { r = look(m[2]); if (r !== undefined) return m[1] + r + m[3]; }
+  return s;
+}
+const fmtT = (s, ...a) => tr(s).replace(/\{(\d+)\}/g, (m, i) => a[+i]);
+function setLang(l) {
+  LANG = l; try { localStorage.setItem(LANG_KEY, l); } catch (e) { }
+  document.documentElement.lang = l; applyStaticText(); buildNav(); render();
+  setStatus(state.persons.length ? fmtT('Dati caricati ({0} persone)', state.persons.length) : 'Pronto');
+}
+function applyStaticText() {
+  document.title = tr('Auswertung Sportprüfungen') + ' – FTA · KKT · HiBa · MSL';
+  const h = $('#title'); if (h) h.textContent = tr('Auswertung Sportprüfungen') + ' · FTA · KKT · HiBa Halle · MSL Ausb';
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+}
+const fmt = (v, d = 2) => (v === '' || v === undefined || v === null) ? '' : (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d))) : v);
+
+// ---------- persistenza ----------
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); setStatus(fmtT('Salvato {0}', new Date().toLocaleTimeString(LOCALE()))); }
+    catch (e) { setStatus('⚠ Salvataggio locale non riuscito: esporta un backup JSON', true); }
+  }, 250);
+}
+function load() {
+  try { const s = localStorage.getItem(LS_KEY); if (s) { const o = JSON.parse(s); if (o && Array.isArray(o.persons)) state = Object.assign(state, o); } } catch (e) { }
+  if (!state.year) state.year = new Date().getFullYear();
+  state.persons.forEach(p => { if (typeof p.id !== 'string') p.id = uid(); });
+  setYear(+state.year);
+}
+function setStatus(t, warn) { const s = $('#status'); if (s) { s.textContent = tr(t); s.classList.toggle('warn', !!warn); } }
+function newPerson(o = {}) {
+  return Object.assign({ id: uid(), name: '', vorname: '', ahv: '', jahrgang: '', sex: '', anstellung: '', grad: '', ao: ['', '', '', '', '', ''], klasse: '', fta: {}, kkt: {}, hiba: {}, msl: {} }, o);
+}
+
+// ---------- specifica colonne ----------
+// t: 'in' input, 'out' calcolato, 'sel' select; get(p,c) valore; set(p,v)
+const P_FIELD = k => ({ get: p => p[k], set: (p, v) => { p[k] = v; } });
+const SUB = (g, k) => ({ get: p => (p[g] || {})[k] ?? '', set: (p, v) => { (p[g] = p[g] || {})[k] = v; } });
+const SPEC = {
+  persone: [
+    { h: 'Name', k: 'name', t: 'in', w: 150, ...P_FIELD('name') }, { h: 'Vorname', t: 'in', w: 130, ...P_FIELD('vorname') },
+    { h: 'Versicherten-Nr.\n756.0000.0000.00', t: 'in', w: 150, ...P_FIELD('ahv') }, { h: 'Jahrgang', t: 'in', w: 70, num: true, ...P_FIELD('jahrgang') },
+    { h: 'Geschl.\nm/f', t: 'sel', w: 60, opts: ['', 'm', 'f'], ...P_FIELD('sex') },
+    { h: 'Anstellung', t: 'sel', w: 90, opts: () => ['', ...T.anstellung], ...P_FIELD('anstellung') },
+    { h: 'Grad', t: 'sel', w: 100, opts: () => ['', ...T.grad], ...P_FIELD('grad') },
+    ...[0, 1, 2, 3, 4, 5].map(i => ({ h: 'AO' + (i + 1), t: 'in', w: 130, list: 'ao' + i, get: p => p.ao[i], set: (p, v) => { p.ao[i] = v; } })),
+    { h: 'Klasse / Zug', t: 'in', w: 110, ...P_FIELD('klasse') }
+  ],
+  fta: [
+    { h: 'Grösse\n[cm]', t: 'in', w: 62, num: true, ...SUB('fta', 'groesse') }, { h: 'Gewicht\n[kg]', t: 'in', w: 62, num: true, ...SUB('fta', 'gewicht') },
+    { h: 'Taille\n[cm]', t: 'in', w: 62, num: true, ...SUB('fta', 'taille') }, { h: 'Sport-\nverhalten\n[Pt]', t: 'in', w: 70, num: true, ...SUB('fta', 'sport') },
+    { h: 'BMI', t: 'out', get: (p, c) => fmt(c.fta.bmi, 1) }, { h: 'Taille:\nGrösse', t: 'out', get: (p, c) => fmt(c.fta.ratio, 2) }, { h: 'Bew.\nT:G', t: 'out', get: (p, c) => fmt(c.fta.waist) },
+    { h: 'Medizinball-\nstoss [m]', t: 'in', w: 80, num: true, ...SUB('fta', 'ball') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ball) },
+    { h: 'Rumpfkraft\n[s]', t: 'in', w: 76, num: true, ...SUB('fta', 'rumpf') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.rumpf) },
+    { h: 'Standweit-\nsprung [m]', t: 'in', w: 80, num: true, ...SUB('fta', 'stand') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.stand) },
+    { h: 'Einbein-\nstand [s]', t: 'in', w: 76, num: true, ...SUB('fta', 'einbein') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.einbein) },
+    { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) },
+    { h: '20m-Pendel\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'pendel') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.pendel) },
+    { h: 'Walking\n[Index]', t: 'in', w: 70, num: true, ...SUB('fta', 'walk') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.walk) },
+    { h: 'Anz.\nDiszipl.', t: 'out', get: (p, c) => fmt(c.fta.n) }, { h: 'Bestan-\nden', t: 'out', get: (p, c) => fmt(c.fta.passed === 0 && c.fta.n === '' ? '' : c.fta.passed) },
+    { h: 'Durch-\nschnitt', t: 'out', get: (p, c) => fmt(c.fta.avg, 2) }, { h: 'Gesamt-\npunkte', t: 'out', b: 1, get: (p, c) => fmt(c.fta.total) },
+    { h: 'Fitnesstest', t: 'out', get: (p, c) => c.fta.erfuellt, cls: c => c.fta.erfuellt === 'erfüllt' ? 'ok' : (c.fta.erfuellt ? 'ko' : '') },
+    { h: 'Beurteilung', t: 'out', get: (p, c) => c.fta.beurteilung }, { h: 'Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(c.fta.wertung) },
+    { h: 'Note\n1-5', t: 'out', get: (p, c) => fmt(c.fta.note) }, { h: 'Quali-\nfikation', t: 'out', get: (p, c) => fmt(c.fta.quali) }, { h: 'MSA', t: 'out', get: (p, c) => c.fta.msa }
+  ],
+  kkt: [
+    { h: 'Punkte', t: 'in', w: 80, num: true, ...SUB('kkt', 'punkte') },
+    { h: 'Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(c.kkt.wertung) }, { h: 'Note\n1-5', t: 'out', get: (p, c) => fmt(c.kkt.note) },
+    { h: 'Quali-\nfikation', t: 'out', get: (p, c) => fmt(c.kkt.quali) },
+    { h: 'Test erfüllt', t: 'out', get: (p, c) => c.kkt.erfuellt, cls: c => c.kkt.erfuellt === 'erfüllt' ? 'ok' : (c.kkt.erfuellt ? 'ko' : '') },
+    { h: 'Beurteilung', t: 'out', get: (p, c) => c.kkt.beurteilung }
+  ],
+  hiba: [
+    ...[1, 2, 3, 4, 5].map(i => ({ h: 'Versuch ' + i + '\n[ss.00]', t: 'in', w: 80, num: true, ...SUB('hiba', 'v' + i) })),
+    { h: 'Bester\n[s]', t: 'out', b: 1, get: (p, c) => fmt(c.hiba.best) }, { h: 'Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(c.hiba.wertung) },
+    { h: 'Note\n1-5', t: 'out', get: (p, c) => fmt(c.hiba.note) }, { h: 'Quali-\nfikation', t: 'out', get: (p, c) => fmt(c.hiba.quali) },
+    { h: 'Test erfüllt', t: 'out', get: (p, c) => c.hiba.erfuellt, cls: c => c.hiba.erfuellt === 'erfüllt' ? 'ok' : (c.hiba.erfuellt ? 'ko' : '') },
+    { h: 'Beurteilung', t: 'out', get: (p, c) => c.hiba.beurteilung }
+  ],
+  msl: [
+    { h: 'TP1 Punkte\nTheorie', t: 'in', w: 80, num: true, ...SUB('msl', 'p') }, { h: 'TP1 %\nTheorie', t: 'in', w: 70, num: true, ph: '%', ...SUB('msl', 'q') },
+    { h: 'TP1\nWertung', t: 'out', b: 1, get: (p, c) => fmt(c.msl.s) }, { h: 'TP1\nbest.', t: 'out', get: (p, c) => c.msl.r, cls: c => c.msl.r === 'J' ? 'ok' : (c.msl.r ? 'ko' : '') },
+    { h: 'TP2.1 FTA\nWertung\n(auto)', t: 'out', b: 1, get: (p, c) => fmt(c.msl.t) },
+    { h: 'TP2.1\nbest.', t: 'sel', w: 78, opts: [''], sub: 'msl.u', autoOpt: true },
+    { h: 'TP2.2 HiBa\nHalle Wertung\n(auto)', t: 'out', b: 1, get: (p, c) => fmt(c.msl.v) }, { h: 'TP2.2\nbest.', t: 'out', get: (p, c) => c.msl.w, cls: c => c.msl.w === 'J' ? 'ok' : (c.msl.w ? 'ko' : '') },
+    { h: 'TP2.3 HiBa\nGelände\nWertung', t: 'in', w: 80, num: true, ...SUB('msl', 'x') }, { h: 'TP2.3\nbest.', t: 'out', get: (p, c) => c.msl.y, cls: c => c.msl.y === 'J' ? 'ok' : (c.msl.y ? 'ko' : '') },
+    { h: 'TP2.4 KKT\nWertung\n(auto)', t: 'out', b: 1, get: (p, c) => fmt(c.msl.z) }, { h: 'TP2.4\nbest.', t: 'out', get: (p, c) => c.msl.aa, cls: c => c.msl.aa === 'J' ? 'ok' : (c.msl.aa ? 'ko' : '') },
+    { h: 'TP2.5\nKlettern\nWertung', t: 'in', w: 80, num: true, ...SUB('msl', 'ab') }, { h: 'TP2.5\nbest.', t: 'out', get: (p, c) => c.msl.ac, cls: c => c.msl.ac === 'J' ? 'ok' : (c.msl.ac ? 'ko' : '') },
+    { h: 'Mittelwert\nTP 2.1-2.5', t: 'out', get: (p, c) => fmt(c.msl.ad, 2) },
+    { h: 'TP3\nErfahrungs-\nnote', t: 'in', w: 80, num: true, ...SUB('msl', 'ae') }, { h: 'TP3\nbest.', t: 'out', get: (p, c) => c.msl.af, cls: c => c.msl.af === 'J' ? 'ok' : (c.msl.af ? 'ko' : '') },
+    { h: 'Durch-\nschnitt', t: 'out', b: 1, get: (p, c) => fmt(c.msl.ag, 2) }, { h: 'Quali-\nfikation\n5-1', t: 'out', get: (p, c) => fmt(c.msl.ah) },
+    { h: 'MSL\nBrevet', t: 'out', b: 1, get: (p, c) => c.msl.ai, cls: c => c.msl.ai === 'J' ? 'ok' : (c.msl.ai ? 'ko' : '') }
+  ]
+};
+const TABS = [['persone', 'Persone'], ['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['msl', 'MSL Ausb'], ['rang', 'Classifiche'], ['dati', 'Dati']];
+const TITLES = {
+  persone: 'Anagrafica (una sola volta per tutti i test)', fta: 'FTA – Fitnesstest der Armee', kkt: 'KKT – Kampfkonditionstest',
+  hiba: 'HiBa Halle – Hindernisbahn (miglior tempo)', msl: 'MSL Ausbildung – nota complessiva'
+};
+let cur = 'persone', filterText = '';
+
+// ---------- tabella principale ----------
+function cellFor(col, p, c, kind) {
+  const lock = kind === 'persone' && state.locked;
+  if (col.t === 'in') {
+    const i = el('input', { type: 'text', value: col.get(p, c) ?? '', class: 'in' + (col.num ? ' num' : ''), style: 'width:' + (col.w || 80) + 'px', placeholder: col.ph || '', list: col.list || null, inputmode: col.num ? 'decimal' : null, autocomplete: 'off', disabled: lock });
+    return el('td', {}, i);
+  }
+  if (col.t === 'sel') {
+    if (col.sub) { // TP2.1 bestanden: auto (da FTA) oppure forzato J/N
+      const s = el('select', { class: 'in' }, ['', 'J', 'N'].map(o => el('option', { value: o }, o === '' ? tr('auto: ') + (c.msl.uAuto || '–') : o)));
+      s.value = (p.msl && p.msl.u) || ''; return el('td', {}, s);
+    }
+    const opts = typeof col.opts === 'function' ? col.opts() : col.opts;
+    const s = el('select', { class: 'in', disabled: lock }, opts.map(o => el('option', { value: o }, o)));
+    s.value = col.get(p) || ''; return el('td', {}, s);
+  }
+  const v = col.get(p, c);
+  return el('td', { class: 'out' + (col.b ? ' b' : '') + (col.pt ? ' pt' : '') + (col.cls ? ' ' + (col.cls(c) || '') : '') }, v);
+}
+function matches(p) {
+  if (!filterText) return true; const t = filterText.toLowerCase();
+  return [p.name, p.vorname, p.klasse, p.grad, p.ahv].some(x => String(x || '').toLowerCase().includes(t));
+}
+function renderTable(kind) {
+  const spec = SPEC[kind], persons = state.persons.map((p, i) => [p, i]).filter(([p]) => matches(p));
+  const head = el('tr', {}, el('th', { class: 'stick1' }, 'Nr.'));
+  if (kind !== 'persone') head.append(el('th', { class: 'stick2' }, 'Name / Vorname'), el('th', {}, 'J./Geschl.'));
+  spec.forEach(c => head.append(el('th', { class: c.t === 'out' ? 'outh' : '' }, c.h)));
+  if (kind === 'persone') head.append(el('th', {}, ''));
+  const tb = el('tbody');
+  persons.forEach(([p, i]) => {
+    const calc = kind === 'persone' ? null : calcAll(T, p);
+    const tr = el('tr', { 'data-i': i });
+    tr.append(el('td', { class: 'stick1 nr' }, i + 1));
+    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
+    spec.forEach((col, ci) => { const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
+    if (kind === 'persone') tr.append(el('td', {}, state.locked ? '' : el('button', { class: 'x', title: 'Elimina persona', 'data-del': i }, '×')));
+    tb.append(tr);
+  });
+  const tbl = el('table', { class: 'grid' }, el('thead', {}, head), tb);
+  tbl.addEventListener('input', e => onInput(e, kind));
+  tbl.addEventListener('change', e => onInput(e, kind));
+  tbl.addEventListener('click', e => {
+    const d = e.target.closest('[data-del]'); if (!d) return;
+    const i = +d.dataset.del, p = state.persons[i];
+    if (confirm(fmtT('Eliminare {0} e tutti i suoi risultati?', (p.name + ' ' + p.vorname).trim() || tr('questa persona')))) { state.persons.splice(i, 1); save(); render(); }
+  });
+  return tbl;
+}
+function onInput(e, kind) {
+  const t = e.target; if (!t.classList.contains('in')) return;
+  const tr = t.closest('tr'), td = t.closest('td'), p = state.persons[+tr.dataset.i], col = SPEC[kind][+td.dataset.ci];
+  if (col.sub) { (p.msl = p.msl || {}).u = t.value; }
+  else { let v = t.value; col.set(p, v); }
+  if (kind === 'persone') { save(); return; }
+  // aggiorna celle calcolate della riga
+  const calc = calcAll(T, p);
+  SPEC[kind].forEach((c, ci) => {
+    if (c.t !== 'out') return; const cell = tr.querySelector('td[data-ci="' + ci + '"]'); if (!cell) return;
+    cell.textContent = c.get(p, calc);
+    cell.className = 'out' + (c.b ? ' b' : '') + (c.pt ? ' pt' : '') + (c.cls ? ' ' + (c.cls(calc) || '') : '');
+  });
+  if (kind === 'msl' && col.sub) { const o = t.options[0]; o.textContent = tr('auto: ') + (calc.msl.uAuto || '–'); }
+  save();
+}
+
+// ---------- viste ----------
+function render() {
+  const main = $('#main'); main.innerHTML = '';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === cur));
+  if (cur === 'rang') return renderRang(main);
+  if (cur === 'dati') return renderDati(main);
+  const bar = el('div', { class: 'bar' }, el('h2', {}, TITLES[cur]),
+    el('input', { type: 'search', placeholder: 'Cerca nome, classe, grado…', value: filterText, class: 'search', onchange: e => { filterText = e.target.value; render(); }, oninput: e => { if (!e.target.value) { filterText = ''; render(); } } }));
+  if (cur === 'persone' && !state.locked) bar.append(el('button', { class: 'btn pri', onclick: () => { state.persons.push(newPerson()); save(); render(); setTimeout(() => { const r = $('#main tbody tr:last-child input'); r && r.focus(); r && r.scrollIntoView({ block: 'center' }); }, 30); } }, '+ Persona'),
+    el('button', { class: 'btn', onclick: pasteDialog }, 'Incolla lista da Excel'));
+  if (cur === 'persone' && state.locked) bar.append(el('span', { class: 'lockbadge' }, '🔒 Lista bloccata: si inseriscono solo risultati. Sblocca in Dati.'));
+  if (['fta', 'kkt', 'hiba', 'msl'].includes(cur)) bar.append(el('button', { class: 'btn', onclick: () => pasteResultsDialog(cur) }, 'Incolla risultati'));
+  const hint = { fta: 'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.',
+    kkt: 'Inserisci i punti del KKT. "disp" = dispensato.', hiba: 'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.',
+    msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
+    persone: 'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).' }[cur];
+  main.append(bar, el('p', { class: 'hint' }, hint));
+  if (!state.persons.length) main.append(el('p', { class: 'empty' }, 'Nessuna persona. Vai su “Persone” e usa “+ Persona” oppure “Incolla lista da Excel”.'));
+  else main.append(el('div', { class: 'wrap' }, renderTable(cur)));
+}
+function renderDati(main) {
+  const row = (t, d, btn) => el('div', { class: 'card' }, el('div', {}, el('b', {}, tr(t)), el('p', { class: 'hint' }, tr(d))), btn);
+  main.append(el('h2', {}, 'Dati, backup e unione'),
+    el('h4', {}, 'Lavoro con più tablet'),
+    row(state.locked ? '1. Blocca la lista (attiva 🔒)' : '1. Blocca la lista (non attiva)', 'Dopo aver caricato la lista sul tablet principale e prima di distribuirla: blocca. Sui tablet si inseriscono solo risultati, quindi gli ID restano uguali ovunque.', el('button', { class: 'btn' + (state.locked ? '' : ' pri'), onclick: toggleLock }, state.locked ? 'Sblocca' : 'Blocca lista')),
+    row('2. Distribuisci la lista', 'Scarica il backup completo dal tablet principale e caricalo con “Ripristina da backup” sugli altri tablet. Fai la distribuzione prima di inserire risultati: il ripristino sostituisce i dati del tablet.', ''),
+    row('3. A fine inserimento: file per unione', 'Nome, cognome, Jahrgang e risultati, senza numero AVS. Invialo solo con il canale autorizzato (es. Threema) e cancellalo dopo l’unione.', el('button', { class: 'btn pri', onclick: exportMerge }, 'Scarica file per unione')),
+    row('4. Unisci i file dei tablet', 'Scegli uno o più file per unione (o backup). Le persone sono abbinate per ID e controllate con nome e Jahrgang. Vedi un riepilogo e i conflitti prima di applicare.', el('label', { class: 'btn pri' }, 'Unisci file…', el('input', { type: 'file', accept: '.json', multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) mergeFromFiles(f); } }))),
+    el('h4', {}, 'Export e backup'),
+    row('Esporta Excel (.xlsx)', 'Un file con Personen, FTA, KKT, HiBa Halle, MSL Ausb e le 4 Ranglisten (valori calcolati).', el('button', { class: 'btn', onclick: exportXlsx }, 'Scarica .xlsx')),
+    row('Backup completo (.json)', 'Contiene tutte le persone, i numeri AVS e i risultati. Il salvataggio automatico è solo in questo browser: fai un backup a fine giornata.', el('button', { class: 'btn', onclick: exportJson }, 'Scarica backup')),
+    row('Ripristina da backup', 'Sostituisce tutti i dati attuali con quelli del file .json.', el('label', { class: 'btn' }, 'Scegli file…', el('input', { type: 'file', accept: '.json', hidden: true, onchange: importJson }))),
+    row('Anno di riferimento', 'Serve per calcolare l’età (anno − Jahrgang) e quindi la fascia delle tabelle. Come in Excel è l’anno corrente.',
+      el('input', { type: 'number', class: 'yr', value: state.year, onchange: e => { state.year = +e.target.value || new Date().getFullYear(); setYear(state.year); save(); } })),
+    row('Cancella tutto', 'Elimina tutte le persone e i risultati da questo browser (esporta prima un backup).', el('button', { class: 'btn dan', onclick: () => { if (confirm(tr('Cancellare TUTTI i dati?')) && confirm(tr('Sicuro? L’operazione non si può annullare.'))) { state.persons = []; state.locked = false; save(); render(); } } }, 'Cancella')),
+    el('p', { class: 'hint' }, 'Le tabelle di punteggio e le formule sono quelle dei file Excel FTA, KKT, HiBa Halle e MSL Ausb. Qui non sono incluse le stampe (Erfassungsliste, Profil, Radar, Laufblatt) né la selezione Einteilung/Drop-down AO a cascata.'));
+}
+const RANGS = [['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['msl', 'MSL Ausb']];
+let rangKind = 'fta', rangKlasse = '';
+function rangTable(kind, klasse) {
+  const list = rankList(T, state.persons.filter(p => !klasse || p.klasse === klasse), kind);
+  const heads = { fta: ['Gesamtpunkte', 'Wertung', 'Note', 'Fitnesstest', 'Beurteilung'], kkt: ['Punkte', 'Wertung', 'Note', 'Test erfüllt', 'Beurteilung'],
+    hiba: ['Bester [s]', 'Wertung', 'Note', 'Test erfüllt', 'Beurteilung'], msl: ['Durchschnitt', 'Qualifikation', 'TP1 Wertung', 'Mittelwert TP2', 'MSL Brevet'] };
+  const vals = { fta: c => [c.fta.total, c.fta.wertung, c.fta.note, c.fta.erfuellt, c.fta.beurteilung], kkt: (c, p) => [(p.kkt || {}).punkte, c.kkt.wertung, c.kkt.note, c.kkt.erfuellt, c.kkt.beurteilung],
+    hiba: c => [c.hiba.best, c.hiba.wertung, c.hiba.note, c.hiba.erfuellt, c.hiba.beurteilung], msl: c => [fmt(c.msl.ag, 2), c.msl.ah, c.msl.s, fmt(c.msl.ad, 2), c.msl.ai] }[kind];
+  const header = ['Rang', 'Name', 'Vorname', 'Jahrgang', 'Geschl.', 'Klasse / Zug', ...heads[kind]];
+  const rows = list.map(r => [r.rank, r.p.name, r.p.vorname, r.p.jahrgang, r.p.sex, r.p.klasse, ...vals(r.c, r.p).map(v => fmt(v))]);
+  return { header, rows };
+}
+function renderRang(main) {
+  const klassen = [...new Set(state.persons.map(p => p.klasse).filter(Boolean))].sort();
+  const sel = el('select', { onchange: e => { rangKind = e.target.value; render(); } }, RANGS.map(([k, n]) => el('option', { value: k, selected: k === rangKind }, n)));
+  const ks = el('select', { onchange: e => { rangKlasse = e.target.value; render(); } }, el('option', { value: '' }, 'Tutte le classi'), klassen.map(k => el('option', { value: k, selected: k === rangKlasse }, k)));
+  main.append(el('div', { class: 'bar' }, el('h2', {}, 'Classifica'), sel, ks,
+    el('button', { class: 'btn', onclick: () => window.print() }, 'Stampa'),
+    el('button', { class: 'btn', onclick: () => { const { header, rows } = rangTable(rangKind, rangKlasse); download('Rangliste_' + rangKind + '.csv', toCsv([header.map(hclean), ...rows]), 'text/csv'); } }, 'CSV')));
+  const { header, rows } = rangTable(rangKind, rangKlasse);
+  if (!rows.length) { main.append(el('p', { class: 'empty' }, 'Nessun risultato inserito per questo test.')); return; }
+  main.append(el('p', { class: 'hint print-title' }, RANGS.find(r => r[0] === rangKind)[1] + (rangKlasse ? ' – ' + rangKlasse : '') + ' – ' + new Date().toLocaleDateString(LOCALE())),
+    el('div', { class: 'wrap' }, el('table', { class: 'grid rang' }, el('thead', {}, el('tr', {}, header.map(h => el('th', {}, h)))),
+      el('tbody', {}, rows.map(r => el('tr', {}, r.map((v, i) => el('td', { class: i === 0 ? 'b' : '' }, v))))))));
+}
+// ---------- incolla da Excel ----------
+function pasteDialog() {
+  const ta = el('textarea', { rows: 10, placeholder: 'Incolla qui le colonne B:O del Masterblatt (Name, Vorname, Versicherten-Nr., Jahrgang, Geschlecht, Anstellung, Grad, AO1…AO6, Klasse/Zug)' });
+  const dlg = el('dialog', {}, el('h3', {}, 'Incolla lista da Excel'), el('p', { class: 'hint' }, 'Ordine colonne: Name · Vorname · Versicherten-Nr. · Jahrgang · Geschlecht · Anstellung · Grad · AO1–AO6 · Klasse/Zug. Una riga per persona; la riga di intestazione viene riconosciuta e saltata.'), ta,
+    el('div', { class: 'bar' }, el('button', { class: 'btn pri', onclick: () => doPaste(ta.value, false, dlg) }, 'Aggiungi in fondo'),
+      el('button', { class: 'btn dan', onclick: () => { if (state.persons.length && !confirm(tr('Sostituire tutta la lista attuale (risultati inclusi)?'))) return; doPaste(ta.value, true, dlg); } }, 'Sostituisci tutto'),
+      el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla')));
+  document.body.append(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.showModal();
+}
+function doPaste(text, replace, dlg) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+  const out = [];
+  lines.forEach((l, i) => {
+    const c = l.split('\t').map(s => s.replace(/^"|"$/g, '').trim());
+    if (i === 0 && /name|nom/i.test(c[0]) && isNaN(parseInt(c[3]))) return;
+    if (c.every(x => x === '')) return;
+    out.push(newPerson({ name: c[0] || '', vorname: c[1] || '', ahv: c[2] || '', jahrgang: c[3] || '', sex: (c[4] || '').toLowerCase().slice(0, 1) === 'f' ? 'f' : ((c[4] || '').toLowerCase().slice(0, 1) === 'm' ? 'm' : ''), anstellung: c[5] || '', grad: c[6] || '', ao: [7, 8, 9, 10, 11, 12].map(k => c[k] || ''), klasse: c[13] || '' }));
+  });
+  if (replace) state.persons = [];
+  state.persons.push(...out); save(); dlg.close(); cur = 'persone'; render(); setStatus(fmtT('{0} persone importate', out.length));
+}
+// ---------- export ----------
+function download(name, data, type) {
+  const b = data instanceof Blob ? data : new Blob([data], { type });
+  const a = el('a', { href: URL.createObjectURL(b), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const toCsv = rows => '﻿' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+const hclean = h => tr(h).replace(/\n/g, ' ');
+function exportJson() { if (!confirm(tr('Il backup contiene nomi e numeri AVS.\nSalvalo e inviarlo solo con canali autorizzati (es. Threema) e cancellalo quando non serve più.\n\nContinuare?'))) return; download('sportpruefung_backup_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(state), 'application/json'); }
+function importJson(e) {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const o = JSON.parse(t); if (!o || !Array.isArray(o.persons)) throw 0; if (!confirm(fmtT('Sostituire tutti i dati attuali con il backup ({0} persone)?', o.persons.length))) return; state = Object.assign({ persons: [], year: null, nextId: 1, locked: false }, o); state.persons.forEach(p => { if (typeof p.id !== 'string') p.id = uid(); }); if (!state.year) state.year = new Date().getFullYear(); setYear(+state.year); save(); cur = 'persone'; render(); })
+    .catch(() => alert(tr('File non valido.')));
+}
+function exportXlsx() {
+  const sheets = [];
+  const pc = SPEC.persone;
+  sheets.push(['Personen', [[hclean('Nr.'), ...pc.map(c => hclean(c.h))], ...state.persons.map((p, i) => [i + 1, ...pc.map(c => c.get(p))])]]);
+  [['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['msl', 'MSL Ausb']].forEach(([k, n]) => {
+    const sp = SPEC[k];
+    sheets.push([n, [['Nr.', 'Name', 'Vorname', 'Jahrgang', 'Geschl.'].map(hclean).concat(sp.map(c => hclean(c.h))),
+      ...state.persons.map((p, i) => { const c = calcAll(T, p); return [i + 1, p.name, p.vorname, p.jahrgang, p.sex, ...sp.map(col => col.sub ? ((p.msl || {}).u || c.msl.uAuto) : (col.t === 'out' ? col.get(p, c) : col.get(p, c)))]; })]]);
+  });
+  RANGS.forEach(([k, n]) => { const { header, rows } = rangTable(k, ''); sheets.push(['Rangliste ' + n, [header.map(hclean), ...rows]]); });
+  download('Auswertung_Sportpruefungen_' + new Date().toISOString().slice(0, 10) + '.xlsx', buildXlsx(sheets), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+// --- generatore xlsx minimale (zip "store", nessuna libreria) ---
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], cd = []; let off = 0;
+  const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+    const lh = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0)]);
+    parts.push(lh, nb, d);
+    cd.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += lh.length + nb.length + d.length;
+  });
+  const cdLen = cd.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array([0x50, 0x4b, 5, 6, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdLen), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...cd, end], { type: 'application/zip' });
+}
+const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+function colName(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function buildXlsx(sheets) {
+  const files = [];
+  files.push(['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>']);
+  files.push(['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+  files.push(['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc(s[0].slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>']);
+  files.push(['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+  files.push(['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>']);
+  sheets.forEach((s, si) => {
+    const rows = s[1].map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => {
+      if (v === '' || v === null || v === undefined) return '';
+      const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+      if (typeof v === 'number' || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && ri > 0 && !/^0\d/.test(v) && v.length < 12)) return '<c r="' + ref + '"' + st + '><v>' + Number(v) + '</v></c>';
+      return '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    files.push(['xl/worksheets/sheet' + (si + 1) + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="40" width="16" customWidth="1"/></cols><sheetData>' + rows + '</sheetData></worksheet>']);
+  });
+  return zip(files);
+}
+// ---------- campi risultato / unione / incolla risultati ----------
+const RES_FIELDS = [
+  ...['groesse', 'gewicht', 'taille', 'sport', 'ball', 'rumpf', 'stand', 'einbein', 'ausd', 'pendel', 'walk'].map(k => ['fta', k]),
+  ['kkt', 'punkte'], ...['v1', 'v2', 'v3', 'v4', 'v5'].map(k => ['hiba', k]), ...['p', 'q', 'x', 'ab', 'ae', 'u'].map(k => ['msl', k])];
+const FIELD_LABEL = { 'fta.groesse': 'FTA Grösse', 'fta.gewicht': 'FTA Gewicht', 'fta.taille': 'FTA Taille', 'fta.sport': 'FTA Sportverhalten', 'fta.ball': 'FTA Medizinball', 'fta.rumpf': 'FTA Rumpfkraft',
+  'fta.stand': 'FTA Standweitsprung', 'fta.einbein': 'FTA Einbeinstand', 'fta.ausd': 'FTA Ausdauer', 'fta.pendel': 'FTA 20m-Pendel', 'fta.walk': 'FTA Walking', 'kkt.punkte': 'KKT Punkte',
+  'hiba.v1': 'HiBa Versuch 1', 'hiba.v2': 'HiBa Versuch 2', 'hiba.v3': 'HiBa Versuch 3', 'hiba.v4': 'HiBa Versuch 4', 'hiba.v5': 'HiBa Versuch 5',
+  'msl.p': 'MSL TP1 Punkte', 'msl.q': 'MSL TP1 %', 'msl.x': 'MSL TP2.3 Gelände', 'msl.ab': 'MSL TP2.5 Klettern', 'msl.ae': 'MSL TP3 Erfahrungsnote', 'msl.u': 'MSL TP2.1 bestanden' };
+const getRes = (p, g, k) => String(((p[g] || {})[k]) ?? '').trim();
+const setRes = (p, g, k, v) => { (p[g] = p[g] || {})[k] = v; };
+const nkey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const plabel = p => ((p.name || '') + ' ' + (p.vorname || '')).trim() || tr('(senza nome)');
+const same = (a, b) => nkey(a.name) === nkey(b.name) && nkey(a.vorname) === nkey(b.vorname) && String(a.jahrgang).trim() === String(b.jahrgang).trim();
+function openDialog(content) {
+  const dlg = el('dialog', { class: 'wide' }, ...content); document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove()); dlg.showModal(); return dlg;
+}
+// ----- blocco lista -----
+function toggleLock() {
+  if (state.locked) { if (!confirm(tr('Sbloccare la lista? Si potranno di nuovo aggiungere, eliminare e modificare persone: il merge per ID potrebbe non funzionare più se le liste dei tablet divergono.'))) return; state.locked = false; }
+  else { if (!confirm(tr('Bloccare la lista? Sui tablet si potranno inserire solo risultati; il blocco viaggia anche nei backup.'))) return; state.locked = true; }
+  save(); render();
+}
+// ----- file per unione (senza AVS e dati non necessari) -----
+function exportMerge() {
+  if (!confirm(tr('Il file contiene nome, cognome, Jahrgang e risultati (senza numero AVS).\nInvialo solo con il canale autorizzato per il servizio (es. Threema) e cancellalo dopo l’unione.\n\nContinuare?'))) return;
+  const o = { merge: true, year: state.year, persons: state.persons.map(p => ({ id: p.id, name: p.name, vorname: p.vorname, jahrgang: p.jahrgang, fta: p.fta || {}, kkt: p.kkt || {}, hiba: p.hiba || {}, msl: p.msl || {} })) };
+  download('risultati_per_unione_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json', JSON.stringify(o), 'application/json');
+}
+// ----- unione (merge) per ID -----
+async function mergeFromFiles(fileList) {
+  const incoming = [], errors = [];
+  for (const f of fileList) {
+    try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.persons)) throw 0; incoming.push({ name: f.name, data: o }); } catch (e) { errors.push(fmtT('{0}: file non valido', f.name)); }
+  }
+  const work = JSON.parse(JSON.stringify(state.persons)), byId = new Map(work.map(p => [p.id, p]));
+  const conflicts = [], skipped = [], log = new Map(); let added = 0, matched = 0;
+  incoming.forEach(({ name, data }) => {
+    data.persons.forEach(ip => {
+      const lp = byId.get(ip.id);
+      if (!lp) { skipped.push([name, plabel(ip) + ' (' + (ip.jahrgang || '–') + ')', 'non è nella lista di questo tablet']); return; }
+      if (!same(lp, ip)) { skipped.push([name, plabel(ip) + ' (' + (ip.jahrgang || '–') + ')', fmtT('stesso ID ma dati diversi da {0} ({1}): non unito', plabel(lp), lp.jahrgang || '–')]); return; }
+      matched++;
+      RES_FIELDS.forEach(([g, k]) => {
+        const iv = getRes(ip, g, k); if (!iv) return;
+        const lv = getRes(lp, g, k);
+        if (!lv) { setRes(lp, g, k, iv); added++; if (!log.has(lp.id)) log.set(lp.id, []); log.get(lp.id).push(tr(FIELD_LABEL[g + '.' + k]) + ' = ' + iv); }
+        else if (lv !== iv) conflicts.push({ id: lp.id, who: plabel(lp), g, k, local: lv, incoming: iv, file: name, choice: 'local' });
+      });
+    });
+  });
+  const radios = [];
+  const confTable = conflicts.length ? el('table', { class: 'grid rang' }, el('thead', {}, el('tr', {}, ['Persona', 'Campo', 'Valore qui', 'Valore dal file', 'Tieni'].map(h => el('th', {}, h)))),
+    el('tbody', {}, conflicts.map((c, i) => el('tr', {}, el('td', {}, c.who), el('td', {}, FIELD_LABEL[c.g + '.' + c.k]), el('td', {}, c.local), el('td', {}, c.incoming + '  (' + c.file + ')'),
+      el('td', {}, ['local', 'incoming'].map(v => el('label', { class: 'rad' }, el('input', { type: 'radio', name: 'c' + i, value: v, checked: v === 'local', onchange: () => { c.choice = v; } }), v === 'local' ? 'qui' : 'file'))))))) : null;
+  const dlg = openDialog([el('h3', {}, 'Unione dati'),
+    errors.length ? el('p', { class: 'warnp' }, errors.join(' · ')) : '',
+    el('p', {}, fmtT('{0} file · {1} persone riconosciute · ', incoming.length, matched), el('b', {}, fmtT('{0} valori aggiunti', added)), ' · ', el('b', { class: conflicts.length ? 'warnp' : '' }, fmtT('{0} conflitti', conflicts.length)), ' · ', el('b', { class: skipped.length ? 'warnp' : '' }, fmtT('{0} non unite', skipped.length))),
+    skipped.length ? el('details', { open: true }, el('summary', {}, 'Persone non unite (nessun dato è stato assegnato a qualcun altro)'), el('ul', {}, skipped.map(s => el('li', {}, `${s[1]} — ${s[2]} [${s[0]}]`)))) : '',
+    conflicts.length ? el('div', {}, el('h4', {}, 'Conflitti: stesso campo, valori diversi'), el('div', { class: 'bar' },
+      el('button', { class: 'btn', onclick: () => { conflicts.forEach(c => c.choice = 'local'); dlg.querySelectorAll('input[type=radio][value=local]').forEach(r => r.checked = true); } }, 'Tieni tutti i miei'),
+      el('button', { class: 'btn', onclick: () => { conflicts.forEach(c => c.choice = 'incoming'); dlg.querySelectorAll('input[type=radio][value=incoming]').forEach(r => r.checked = true); } }, 'Prendi tutti dal file')), el('div', { class: 'wrap sm' }, confTable)) : '',
+    log.size ? el('details', {}, el('summary', {}, fmtT('Cosa viene aggiunto ({0} persone)', log.size)), el('ul', {}, [...log.entries()].map(([id, arr]) => el('li', {}, el('b', {}, plabel(byId.get(id)) + ': '), arr.join(', '))))) : '',
+    el('div', { class: 'bar' }, el('button', { class: 'btn pri', onclick: () => {
+      conflicts.forEach(c => { if (c.choice === 'incoming') setRes(byId.get(c.id), c.g, c.k, c.incoming); });
+      state.persons = work; save(); dlg.close(); render(); setStatus(fmtT('Unione completata: {0} valori aggiunti, {1} conflitti risolti dal file', added, conflicts.filter(c => c.choice === 'incoming').length));
+    } }, 'Applica unione'), el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla (non cambia nulla)'))]);
+}
+// ----- incolla risultati -----
+function cleanVal(col, v) {
+  v = String(v == null ? '' : v).trim(); if (v === '') return { v: '' };
+  if (col.ph === '%' || /%/.test(col.h)) v = v.replace('%', '').trim();
+  if (col.ph === 'm:ss') { const p = v.split(':'); if (p.length === 3 && +p[0] === 0) v = p[1].replace(/^0(?=\d)/, '') + ':' + p[2]; if (!isDisp(v) && isNaN(parseMinSec(v))) return { v, bad: 'formato m:ss atteso' }; }
+  else if (col.num) { v = v.replace(',', '.'); if (!isDisp(v) && isNaN(toNum(v))) return { v, bad: 'numero atteso' }; }
+  return { v };
+}
+function pasteResultsDialog(kind) {
+  const cols = SPEC[kind].filter(c => c.t === 'in');
+  const ta = el('textarea', { rows: 8, placeholder: 'Incolla qui da Excel: una riga per persona, colonne nell’ordine indicato sopra.' });
+  const mode = el('select', {}, el('option', { value: 'riga' }, 'Per riga: la riga 1 va alla persona numero…'), el('option', { value: 'nome' }, 'Per nome: le prime 2 colonne sono Name e Vorname'));
+  const start = el('input', { type: 'number', value: 1, min: 1, class: 'yr' });
+  const head = el('input', { type: 'checkbox' }), over = el('input', { type: 'checkbox' });
+  const out = el('div'); let plan = null;
+  const apply = el('button', { class: 'btn pri', disabled: true, onclick: () => {
+    let n = 0; plan.forEach(r => r.entries.forEach(e => { if (e.write) { e.col.set(r.p, e.v); n++; } })); save(); dlg.close(); render(); setStatus(fmtT('{0} valori inseriti', n));
+  } }, 'Applica');
+  const compute = () => {
+    plan = []; const probs = [];
+    let lines = ta.value.replace(/\r/g, '').split('\n'); while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    if (head.checked) lines = lines.slice(1);
+    const nameIdx = new Map();
+    state.persons.forEach(p => { const k = nkey(p.name) + '|' + nkey(p.vorname); nameIdx.set(k, (nameIdx.get(k) || []).concat(p)); });
+    lines.forEach((l, i) => {
+      let cells = l.split('\t'), p = null;
+      if (mode.value === 'riga') { p = state.persons[(+start.value || 1) - 1 + i]; if (!p && l.trim() !== '') probs.push(fmtT('Riga {0}: oltre la fine della lista', i + 1)); }
+      else { const m = nameIdx.get(nkey(cells[0]) + '|' + nkey(cells[1])) || []; cells = cells.slice(2);
+        if (m.length === 1) p = m[0]; else if (l.trim() !== '') probs.push(fmtT('Riga {0} ({1}): {2}', i + 1, l.split('\t').slice(0, 2).join(' '), tr(m.length ? 'nome ambiguo (più persone uguali)' : 'persona non trovata'))); }
+      if (!p) return;
+      const entries = [];
+      cols.forEach((col, j) => {
+        const r = cleanVal(col, cells[j]); if (r.v === '') return;
+        const old = String(col.get(p) ?? '').trim();
+        const e = { col, v: r.v, old, write: false, note: '' };
+        if (r.bad) e.note = '⚠ ' + tr(r.bad);
+        else if (old === r.v) e.note = tr('= già presente');
+        else if (old && !over.checked) e.note = fmtT('≠ resta {0}', old);
+        else e.write = true;
+        entries.push(e);
+      });
+      plan.push({ p, i, entries });
+    });
+    const nw = plan.reduce((a, r) => a + r.entries.filter(e => e.write).length, 0), nk = plan.reduce((a, r) => a + r.entries.filter(e => e.note.startsWith('≠')).length, 0), nb = plan.reduce((a, r) => a + r.entries.filter(e => e.note.startsWith('⚠')).length, 0);
+    out.innerHTML = ''; out.append(el('p', {}, el('b', {}, fmtT('{0} valori da inserire', nw)), fmtT(' · {0} esistenti non sovrascritti · ', nk), el('b', { class: nb ? 'warnp' : '' }, fmtT('{0} non validi', nb)), ' · ', el('b', { class: probs.length ? 'warnp' : '' }, fmtT('{0} righe non assegnate', probs.length))),
+      probs.length ? el('ul', { class: 'warnp' }, probs.slice(0, 15).map(x => el('li', {}, x))) : '',
+      el('div', { class: 'wrap sm' }, el('table', { class: 'grid rang' }, el('thead', {}, el('tr', {}, el('th', {}, 'Nr.'), el('th', {}, 'Persona'), cols.map(c => el('th', {}, hclean(c.h))))),
+        el('tbody', {}, plan.slice(0, 300).map(r => el('tr', {}, el('td', {}, state.persons.indexOf(r.p) + 1), el('td', { class: 'b' }, plabel(r.p)),
+          cols.map(c => { const e = r.entries.find(x => x.col === c); return el('td', { class: e ? (e.write ? 'okc' : (e.note.startsWith('⚠') ? 'warnp' : 'muted')) : '' }, e ? e.v + (e.note ? ' ' + e.note : '') : ''); })))))));
+    apply.disabled = nw === 0;
+  };
+  const dlg = openDialog([el('h3', {}, tr('Incolla risultati') + ' – ' + { fta: 'FTA', kkt: 'KKT', hiba: 'HiBa Halle', msl: 'MSL Ausb' }[kind]),
+    el('p', { class: 'hint' }, 'Ordine colonne: ', el('b', {}, cols.map(c => hclean(c.h)).join(' · ')), '. Lascia vuote le celle senza risultato. Prima di applicare vedi l’anteprima.'),
+    el('div', { class: 'bar' }, mode, el('label', {}, 'da Nr. ', start)), el('div', { class: 'bar' }, el('label', {}, head, ' la prima riga è l’intestazione'), el('label', {}, over, ' sovrascrivi i valori già presenti')),
+    ta, el('div', { class: 'bar' }, el('button', { class: 'btn', onclick: compute }, 'Anteprima'), apply, el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla')), out]);
+}
+
+// ---------- avvio ----------
+function buildNav() {
+  const nav = $('nav'); nav.innerHTML = '';
+  TABS.forEach(([k, n]) => nav.append(el('button', { 'data-tab': k, onclick: () => { cur = k; filterText = ''; render(); window.scrollTo(0, 0); } }, n)));
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === cur));
+}
+function init() {
+  load();
+  document.querySelectorAll('#langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+  document.documentElement.lang = LANG; applyStaticText(); buildNav();
+  [0, 1, 2, 3, 4, 5].forEach(i => { $('#lists').append(el('datalist', { id: 'ao' + i }, T.ao[i].map(v => el('option', { value: v })))); });
+  render(); setStatus(state.persons.length ? fmtT('Dati caricati ({0} persone)', state.persons.length) : 'Pronto');
+}
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
+
+
+</script>
+</body>
+</html>
