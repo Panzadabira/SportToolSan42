@@ -55,6 +55,7 @@ dialog textarea{width:100%;font:12px ui-monospace,monospace;padding:8px;border:1
 .seg{display:inline-flex;border:1px solid #b9c3d1;border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 12px;font:600 13px system-ui;cursor:pointer;color:#1c2430}.seg button.on{background:#1f5fc4;color:#fff}
 .cnt{display:flex;align-items:center;gap:4px}.cnt .cb{width:38px;height:38px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;font:700 20px system-ui;cursor:pointer;touch-action:manipulation}.cnt .cb:active{background:#dde6f3}.cnt input.cin{width:50px;text-align:center;font-weight:700}
 input.in.derived{background:#eef1f5!important;color:#444;border-style:dashed}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
 @media print{header,nav,.bar,.hint:not(.print-title){display:none!important}.print-title{display:block;font-size:14px;color:#000}
  body{background:#fff}main{padding:0}.wrap{max-height:none;overflow:visible;border:0}.grid th{position:static}}
 @media (max-width:700px),(max-height:520px){
@@ -444,6 +445,11 @@ const DICT = {
   'Salvato {0}': { de: 'Gespeichert {0}', fr: 'Enregistré {0}' },
   '⚠ Salvataggio locale non riuscito: esporta un backup JSON': { de: '⚠ Lokales Speichern fehlgeschlagen: JSON-Backup exportieren', fr: '⚠ Échec de l’enregistrement local : exporter une sauvegarde JSON' },
   'Dati caricati ({0} persone)': { de: 'Daten geladen ({0} Personen)', fr: 'Données chargées ({0} personnes)' }, 'Pronto': { de: 'Bereit', fr: 'Prêt' },
+  'Esporta per la macro Excel': { de: 'Für das Excel-Makro exportieren', fr: 'Exporter pour la macro Excel' },
+  'Un file per test (FTA, KKT, HiBa Halle) con numero AVS, nome, Jahrgang e risultati, con le intestazioni identiche ai Masterblatt originali. Serve per la macro che li copia nei file originali.': { de: 'Eine Datei pro Test (FTA, KKT, HiBa Halle) mit AHV-Nummer, Name, Jahrgang und Resultaten, mit Kopfzeilen identisch zu den Original-Masterblättern. Für das Makro, das sie in die Originaldateien kopiert.', fr: 'Un fichier par test (FTA, KKT, HiBa Halle) avec numéro AVS, nom, année de naissance et résultats, avec des en-têtes identiques aux Masterblatt originaux. Sert à la macro qui les copie dans les fichiers originaux.' },
+  'Il file contiene numero AVS, nome, cognome, Jahrgang e risultati.\nUsalo solo in locale con la macro e cancellalo dopo l’uso.\n\nContinuare?': { de: 'Die Datei enthält AHV-Nummer, Name, Vorname, Jahrgang und Resultate.\nNur lokal mit dem Makro verwenden und nach Gebrauch löschen.\n\nFortfahren?', fr: 'Le fichier contient numéro AVS, nom, prénom, année de naissance et résultats.\nL’utiliser uniquement en local avec la macro et l’effacer après usage.\n\nContinuer ?' },
+  '{0} persone esportate': { de: '{0} Personen exportiert', fr: '{0} personnes exportées' },
+  'Senza numero AVS ({0}): {1}\n\nLa macro v2 le cerca per nome, cognome e Jahrgang; la macro originale le salta.': { de: 'Ohne AHV-Nummer ({0}): {1}\n\nDas Makro v2 sucht sie nach Name, Vorname und Jahrgang; das Original-Makro überspringt sie.', fr: 'Sans numéro AVS ({0}) : {1}\n\nLa macro v2 les cherche par nom, prénom et année de naissance ; la macro originale les ignore.' },
   'Risultato finale': { de: 'Endresultat', fr: 'Résultat final' },
   'Giri\ncompleti': { de: 'Runden\nvollständig', fr: 'Tours\ncomplets' }, 'Ostacoli\nnel giro': { de: 'Hindernisse\nin der Runde', fr: 'Obstacles\ndans le tour' }, 'Punkte\n(Giri×12 + Ostacoli)': { de: 'Punkte\n(Runden×12 + Hindernisse)', fr: 'Points\n(tours×12 + obstacles)' }, 'Tentativi': { de: 'Versuche', fr: 'Essais' }, 'Giri e ostacoli': { de: 'Runden und Hindernisse', fr: 'Tours et obstacles' },
   'Calcolato dai tentativi (cancella i tentativi per inserire a mano)': { de: 'Aus den Versuchen berechnet (Versuche löschen, um von Hand zu erfassen)', fr: 'Calculé à partir des essais (effacer les essais pour saisir à la main)' },
@@ -758,6 +764,7 @@ function renderDati(main) {
     row('4. Unisci i file dei tablet', 'Scegli uno o più file per unione (o backup). Le persone sono abbinate per ID e controllate con nome e Jahrgang. Vedi un riepilogo e i conflitti prima di applicare.', el('label', { class: 'btn pri' }, 'Unisci file…', el('input', { type: 'file', accept: '.json', multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) mergeFromFiles(f); } }))),
     el('h4', {}, 'Export e backup'),
     row('Esporta Excel (.xlsx)', 'Un file con Personen, FTA, KKT, HiBa Halle, MSL Ausb e le 4 Ranglisten (valori calcolati).', el('button', { class: 'btn', onclick: exportXlsx }, 'Scarica .xlsx')),
+    row('Esporta per la macro Excel', 'Un file per test (FTA, KKT, HiBa Halle) con numero AVS, nome, Jahrgang e risultati, con le intestazioni identiche ai Masterblatt originali. Serve per la macro che li copia nei file originali.', el('div', { class: 'btns' }, ['fta', 'kkt', 'hiba'].map(k => el('button', { class: 'btn', onclick: () => exportMacro(k) }, { fta: 'FTA', kkt: 'KKT', hiba: 'HiBa Halle' }[k])))),
     row('Backup completo (.json)', 'Contiene tutte le persone, i numeri AVS e i risultati. Il salvataggio automatico è solo in questo browser: fai un backup a fine giornata.', el('button', { class: 'btn', onclick: exportJson }, 'Scarica backup')),
     row('Ripristina da backup', 'Sostituisce tutti i dati attuali con quelli del file .json.', el('label', { class: 'btn' }, 'Scegli file…', el('input', { type: 'file', accept: '.json', hidden: true, onchange: importJson }))),
     row('Anno di riferimento', 'Serve per calcolare l’età (anno − Jahrgang) e quindi la fascia delle tabelle. Come in Excel è l’anno corrente.',
@@ -872,6 +879,28 @@ function buildXlsx(sheets) {
     files.push(['xl/worksheets/sheet' + (si + 1) + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="40" width="16" customWidth="1"/></cols><sheetData>' + rows + '</sheetData></worksheet>']);
   });
   return zip(files);
+}
+// ----- export per la macro di importazione (intestazioni identiche ai Masterblatt originali) -----
+const MACRO_HDR = {"fta": {"B": "Name\nNom\nNome", "C": "Vorname\nPrénom\nPrenome", "D": "Versicherten Nummer\nNuméro sécurité social\nNumero di assicurati\n[756.0000.0000.00]", "E": "Jahrgang\nAnnée\nAnni\n[JJJJ]", "Q": "Sport- und Bewegungsverhalten\nComportement en matière de sport et d'activité\nComportamento riguardo a sport e movimento\n[Pt]", "R": "Grösse\nGrandeur\nGrandezza\n[cm]", "S": "Gewicht\nPoids\nPeso\n[kg]", "U": "Taille\nTaille\nTaglia\n[cm]", "X": "Medizinballstoss\nJet du ballon lourd\nGetto del pallone medicinale\n[m]", "Z": "Globaler Rumpfkrafttest\nTest global de la force du tronc\nTest globale della forza del tronco\n[s]", "AB": "Standweitsprung\nSaut en longueur sans élan\nSalto in lungo da fermo\n[m]", "AD": "Einbeinstand\nEquilibre sur une jambe\nEquilibrio su una gamba\n[sec]", "AF": "Ausdauertest Rundbahn\nTest d'endurance piste de course\nTest di resistenza pista di atletica\n[min:sec]", "AH": "Ausdauertest 20m-Pendellauf\nTest d'endurance course navette 20m\nTest di resistenza 20m test navetta\n[min:sec]", "AJ": "Ausdauertest Walkingstest\nTest d'endurance de la marche\nTest di resistenza camminare\n[Index]"}, "kkt": {"B": "Name\nNom\nNome", "C": "Vorname\nPrénom\nPrenome", "D": "Versicherten Nummer\nNuméro sécurité social\nNumero di assicurati\n[756.0000.0000.00]", "E": "Jahrgang\nAnnée\nAnni\n[JJJJ]", "P": "Punkte\nPoints\nPunti"}, "hiba": {"B": "Name\nNom\nNome", "C": "Vorname\nPrénom\nPrenome", "D": "Versicherten Nummer\nNuméro sécurité social\nNumero di assicurati\n[756.0000.0000.00]", "E": "Jahrgang\nAnnée\nAnni\n[JJJJ]", "P": "Versuch 1\nEssai 1\nTentativo 1\n[ss.00]", "Q": "Versuch 2\nEssai 2\nTentativo 2\n[ss.00]", "R": "Versuch 3\nEssai 3\nTentativo 3\n[ss.00]", "S": "Versuch 4\nEssai 4\nTentativo 4\n[ss.00]", "T": "Versuch 5\nEssai 5\nTentativo 5\n[ss.00]"}};
+const MACRO_FIELDS = {
+  fta: [['sport', 'Q'], ['groesse', 'R'], ['gewicht', 'S'], ['taille', 'U'], ['ball', 'X'], ['rumpf', 'Z'], ['stand', 'AB'], ['einbein', 'AD'], ['ausd', 'AF'], ['pendel', 'AH'], ['walk', 'AJ']],
+  kkt: [['punkte', 'P']], hiba: [['v1', 'P'], ['v2', 'Q'], ['v3', 'R'], ['v4', 'S'], ['v5', 'T']] };
+const MACRO_NAME = { fta: 'FTA', kkt: 'KKT', hiba: 'HiBa_Halle' };
+function exportMacro(kind) {
+  if (!confirm(tr('Il file contiene numero AVS, nome, cognome, Jahrgang e risultati.\nUsalo solo in locale con la macro e cancellalo dopo l’uso.\n\nContinuare?'))) return;
+  const H = MACRO_HDR[kind], F = MACRO_FIELDS[kind];
+  const head = [H.B, H.C, H.D, H.E, ...F.map(([, c]) => H[c])];
+  const rows = [], noAvs = [];
+  state.persons.forEach(p => {
+    const vals = F.map(([k]) => String((p[kind] || {})[k] ?? '').trim());
+    if (vals.every(v => v === '')) return;
+    if (!String(p.ahv || '').trim()) noAvs.push(plabel(p));
+    rows.push([p.name, p.vorname, String(p.ahv || '').trim(), p.jahrgang, ...vals]);
+  });
+  if (!rows.length) { alert(tr('Nessun risultato inserito per questo test.')); return; }
+  download('Import_' + MACRO_NAME[kind] + '_per_macro_' + new Date().toISOString().slice(0, 10) + '.xlsx', buildXlsx([['Import', [head, ...rows]]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  setStatus(fmtT('{0} persone esportate', rows.length));
+  if (noAvs.length) alert(fmtT('Senza numero AVS ({0}): {1}\n\nLa macro v2 le cerca per nome, cognome e Jahrgang; la macro originale le salta.', noAvs.length, noAvs.join(', ')));
 }
 // ---------- campi risultato / unione / incolla risultati ----------
 const RES_FIELDS = [
