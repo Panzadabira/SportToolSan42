@@ -463,7 +463,7 @@ const DICT = {
   'Risultato finale': { de: 'Endresultat', fr: 'Résultat final' },
   'Giri\ncompleti': { de: 'Runden\nvollständig', fr: 'Tours\ncomplets' }, 'Ostacoli\nnel giro': { de: 'Hindernisse\nin der Runde', fr: 'Obstacles\ndans le tour' }, 'Punkte\n(Giri×12 + Ostacoli)': { de: 'Punkte\n(Runden×12 + Hindernisse)', fr: 'Points\n(tours×12 + obstacles)' }, 'Tentativi': { de: 'Versuche', fr: 'Essais' }, 'Giri e ostacoli': { de: 'Runden und Hindernisse', fr: 'Tours et obstacles' },
   'Calcolato dai tentativi (cancella i tentativi per inserire a mano)': { de: 'Aus den Versuchen berechnet (Versuche löschen, um von Hand zu erfassen)', fr: 'Calculé à partir des essais (effacer les essais pour saisir à la main)' },
-  'Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.': { de: 'Versuche erfassen: der beste (Medizinball, Standweitsprung) bzw. die Summe links + rechts (Einbeinstand) geht automatisch ins Endresultat. Grau = berechnet.', fr: 'Saisir les essais : le meilleur (médecine-ball, saut en longueur) ou la somme gauche + droite (équilibre sur une jambe) passe automatiquement dans le résultat final. Gris = calculé.' },
+  'Resistenza: compila Rundbahn (pista) oppure 20m-Pendel (navetta). Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.': { de: 'Ausdauer: Rundbahn oder 20m-Pendel ausfüllen. Versuche erfassen: der beste (Medizinball, Standweitsprung) bzw. die Summe links + rechts (Einbeinstand) geht automatisch ins Endresultat. Grau = berechnet.', fr: 'Endurance : remplir Rundbahn (piste) ou 20m-Pendel (navette). Saisir les essais : le meilleur (médecine-ball, saut en longueur) ou la somme gauche + droite (équilibre sur une jambe) passe automatiquement dans le résultat final. Gris = calculé.' },
   'Dopo i 12 minuti: inserisci i giri completi e gli ostacoli superati nell’ultimo giro (1 punto per ostacolo). Punti = giri × 12 + ostacoli. Con + e − si conta; a 12 ostacoli il giro si chiude da solo.': { de: 'Nach den 12 Minuten: vollständige Runden und in der letzten Runde bewältigte Hindernisse erfassen (1 Punkt pro Hindernis). Punkte = Runden × 12 + Hindernisse. Mit + und − zählen; bei 12 Hindernissen schliesst sich die Runde automatisch.', fr: 'Après les 12 minutes : saisir les tours complets et les obstacles franchis dans le dernier tour (1 point par obstacle). Points = tours × 12 + obstacles. Compter avec + et − ; à 12 obstacles le tour se ferme automatiquement.' },
   'Auswertung Sportprüfungen': { de: 'Auswertung Sportprüfungen', fr: 'Évaluation des tests sportifs' }
 };
@@ -622,7 +622,8 @@ const SPEC = {
     { h: 'Einbein\nLinks [s]', t: 'in', w: 74, num: true, ...SUB('fta', 'einL') }, { h: 'Einbein\nRechts [s]', t: 'in', w: 74, num: true, ...SUB('fta', 'einR') },
     { h: 'Einbein\nTotal [s]', t: 'out', b: 1, get: p => fmt((p.fta || {}).einbein) }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.einbein) },
     { h: 'Rumpfkraft\n[s]', t: 'in', w: 76, num: true, ...SUB('fta', 'rumpf') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.rumpf) },
-    { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) }
+    { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) },
+    { h: '20m-Pendel\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'pendel') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.pendel) }
   ],
   kkt_t: [
     statoCol('kkt'),
@@ -769,7 +770,7 @@ function render() {
   const hint = { fta: 'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.',
     kkt: 'Inserisci i punti del KKT. "disp" = dispensato.', hiba: 'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.',
     msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
-    fta_t: 'Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.',
+    fta_t: 'Resistenza: compila Rundbahn (pista) oppure 20m-Pendel (navetta). Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.',
     kkt_t: 'Dopo i 12 minuti: inserisci i giri completi e gli ostacoli superati nell’ultimo giro (1 punto per ostacolo). Punti = giri × 12 + ostacoli. Con + e − si conta; a 12 ostacoli il giro si chiude da solo.',
     persone: 'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).' }[MODE[cur] === 'tent' ? cur + '_t' : cur];
   main.append(bar, el('p', { class: 'hint' }, hint));
