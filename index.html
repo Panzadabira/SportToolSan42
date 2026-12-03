@@ -52,11 +52,15 @@ dialog{border:0;border-radius:12px;padding:18px;width:min(720px,94vw);box-shadow
 dialog textarea{width:100%;font:12px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
 .rang th,.rang td{padding:6px 10px}.rang td{background:#fff}
 .print-title{display:none}
+.seg{display:inline-flex;border:1px solid #b9c3d1;border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 12px;font:600 13px system-ui;cursor:pointer;color:#1c2430}.seg button.on{background:#1f5fc4;color:#fff}
+.cnt{display:flex;align-items:center;gap:4px}.cnt .cb{width:38px;height:38px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;font:700 20px system-ui;cursor:pointer;touch-action:manipulation}.cnt .cb:active{background:#dde6f3}.cnt input.cin{width:50px;text-align:center;font-weight:700}
+input.in.derived{background:#eef1f5!important;color:#444;border-style:dashed}
 @media print{header,nav,.bar,.hint:not(.print-title){display:none!important}.print-title{display:block;font-size:14px;color:#000}
  body{background:#fff}main{padding:0}.wrap{max-height:none;overflow:visible;border:0}.grid th{position:static}}
 @media (max-width:700px),(max-height:520px){
  header{padding:6px 10px;gap:8px}header h1{display:none}#status{font-size:11px}
  main{padding:8px}.search{margin-left:0;width:100%}
+ .sx{display:none}.cnt .cb{width:36px}.cnt input.cin{width:46px;min-width:46px!important}
  .stick1{display:none!important}.stick2{left:0!important;min-width:96px!important;max-width:112px;white-space:normal!important;font-size:13px;line-height:1.2;padding:4px 6px!important;box-shadow:2px 0 4px -2px rgba(0,0,0,.25)}
  .grid th.stick2{min-width:96px!important}
  .grid th{font-size:12px;padding:5px 4px}
@@ -440,6 +444,11 @@ const DICT = {
   'Salvato {0}': { de: 'Gespeichert {0}', fr: 'Enregistré {0}' },
   '⚠ Salvataggio locale non riuscito: esporta un backup JSON': { de: '⚠ Lokales Speichern fehlgeschlagen: JSON-Backup exportieren', fr: '⚠ Échec de l’enregistrement local : exporter une sauvegarde JSON' },
   'Dati caricati ({0} persone)': { de: 'Daten geladen ({0} Personen)', fr: 'Données chargées ({0} personnes)' }, 'Pronto': { de: 'Bereit', fr: 'Prêt' },
+  'Risultato finale': { de: 'Endresultat', fr: 'Résultat final' },
+  'Giri\ncompleti': { de: 'Runden\nvollständig', fr: 'Tours\ncomplets' }, 'Ostacoli\nnel giro': { de: 'Hindernisse\nin der Runde', fr: 'Obstacles\ndans le tour' }, 'Punkte\n(Giri×12 + Ostacoli)': { de: 'Punkte\n(Runden×12 + Hindernisse)', fr: 'Points\n(tours×12 + obstacles)' }, 'Tentativi': { de: 'Versuche', fr: 'Essais' }, 'Giri e ostacoli': { de: 'Runden und Hindernisse', fr: 'Tours et obstacles' },
+  'Calcolato dai tentativi (cancella i tentativi per inserire a mano)': { de: 'Aus den Versuchen berechnet (Versuche löschen, um von Hand zu erfassen)', fr: 'Calculé à partir des essais (effacer les essais pour saisir à la main)' },
+  'Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.': { de: 'Versuche erfassen: der beste (Medizinball, Standweitsprung) bzw. die Summe links + rechts (Einbeinstand) geht automatisch ins Endresultat. Grau = berechnet.', fr: 'Saisir les essais : le meilleur (médecine-ball, saut en longueur) ou la somme gauche + droite (équilibre sur une jambe) passe automatiquement dans le résultat final. Gris = calculé.' },
+  'Dopo i 12 minuti: inserisci i giri completi e gli ostacoli superati nell’ultimo giro (1 punto per ostacolo). Punti = giri × 12 + ostacoli. Con + e − si conta; a 12 ostacoli il giro si chiude da solo.': { de: 'Nach den 12 Minuten: vollständige Runden und in der letzten Runde bewältigte Hindernisse erfassen (1 Punkt pro Hindernis). Punkte = Runden × 12 + Hindernisse. Mit + und − zählen; bei 12 Hindernissen schliesst sich die Runde automatisch.', fr: 'Après les 12 minutes : saisir les tours complets et les obstacles franchis dans le dernier tour (1 point par obstacle). Points = tours × 12 + obstacles. Compter avec + et − ; à 12 obstacles le tour se ferme automatiquement.' },
   'Auswertung Sportprüfungen': { de: 'Auswertung Sportprüfungen', fr: 'Évaluation des tests sportifs' }
 };
 const HDR = {
@@ -469,7 +478,16 @@ const HDR = {
   'TP2.5\nKlettern\nWertung': { it: 'TP2.5\narrampicata\npunteggio', fr: 'TP2.5\nescalade\ncote' }, 'TP2.5\nbest.': { it: 'TP2.5\nsup.', fr: 'TP2.5\nréuss.' },
   'Mittelwert\nTP 2.1-2.5': { it: 'Media\nTP 2.1-2.5', fr: 'Moyenne\nTP 2.1-2.5' }, 'Mittelwert TP2': { it: 'Media TP2', fr: 'Moyenne TP2' },
   'TP3\nErfahrungs-\nnote': { it: 'TP3\nnota di\nesperienza', fr: 'TP3\nnote d’\nexpérience' }, 'TP3\nbest.': { it: 'TP3\nsup.', fr: 'TP3\nréuss.' }, 'MSL\nBrevet': { it: 'MSL\nBrevetto', fr: 'MSL\nBrevet' }, 'MSL Brevet': { it: 'MSL Brevetto', fr: 'MSL Brevet' },
-  'Rang': { it: 'Pos.', fr: 'Rang' }, 'Auswertung Sportprüfungen': { it: 'Valutazione prove sportive', fr: 'Évaluation des tests sportifs' }, 'Nr.': { it: 'N.', fr: 'N°' }, 'Name / Vorname': { it: 'Cognome / Nome', fr: 'Nom / Prénom' },
+  'Rang': { it: 'Pos.', fr: 'Rang' },
+    'Medizinball\nVersuch 1 [m]': { it: 'Palla medica\ntentativo 1 [m]', fr: 'Médecine-ball\nessai 1 [m]' }, 'Standweit\nVersuch 1 [m]': { it: 'Salto da fermo\ntentativo 1 [m]', fr: 'Saut sans élan\nessai 1 [m]' },
+  'Medizinball\nVersuch 2 [m]': { it: 'Palla medica\ntentativo 2 [m]', fr: 'Médecine-ball\nessai 2 [m]' }, 'Standweit\nVersuch 2 [m]': { it: 'Salto da fermo\ntentativo 2 [m]', fr: 'Saut sans élan\nessai 2 [m]' },
+  'Medizinball\nVersuch 3 [m]': { it: 'Palla medica\ntentativo 3 [m]', fr: 'Médecine-ball\nessai 3 [m]' }, 'Standweit\nVersuch 3 [m]': { it: 'Salto da fermo\ntentativo 3 [m]', fr: 'Saut sans élan\nessai 3 [m]' },
+  'Giri\ncompleti': { it: 'Giri\ncompleti', fr: 'Tours\ncomplets' }, 'Ostacoli\nnel giro': { it: 'Ostacoli\nnel giro', fr: 'Obstacles\ndans le tour' },
+  'Punkte\n(Giri×12 + Ostacoli)': { it: 'Punti\n(giri×12 + ostacoli)', fr: 'Points\n(tours×12 + obstacles)' },
+  'Bester\n[m]': { it: 'Migliore\n[m]', fr: 'Meilleur\n[m]' }, 'Einbein\nLinks [s]': { it: 'Equilibrio\nsinistra [s]', fr: 'Équilibre\ngauche [s]' }, 'Einbein\nRechts [s]': { it: 'Equilibrio\ndestra [s]', fr: 'Équilibre\ndroite [s]' }, 'Einbein\nTotal [s]': { it: 'Equilibrio\ntotale [s]', fr: 'Équilibre\ntotal [s]' },
+  'FTA Medizinball Versuch 1': { it: 'FTA Palla medica tentativo 1', fr: 'FTA Médecine-ball essai 1' }, 'FTA Medizinball Versuch 2': { it: 'FTA Palla medica tentativo 2', fr: 'FTA Médecine-ball essai 2' }, 'FTA Medizinball Versuch 3': { it: 'FTA Palla medica tentativo 3', fr: 'FTA Médecine-ball essai 3' },
+  'FTA Standweit Versuch 1': { it: 'FTA Salto da fermo tentativo 1', fr: 'FTA Saut sans élan essai 1' }, 'FTA Standweit Versuch 2': { it: 'FTA Salto da fermo tentativo 2', fr: 'FTA Saut sans élan essai 2' }, 'FTA Standweit Versuch 3': { it: 'FTA Salto da fermo tentativo 3', fr: 'FTA Saut sans élan essai 3' },
+  'FTA Einbein Links': { it: 'FTA Equilibrio sinistra', fr: 'FTA Équilibre gauche' }, 'FTA Einbein Rechts': { it: 'FTA Equilibrio destra', fr: 'FTA Équilibre droite' }, 'KKT Giri': { it: 'KKT Giri', fr: 'KKT Tours' }, 'KKT Ostacoli': { it: 'KKT Ostacoli', fr: 'KKT Obstacles' }, 'Auswertung Sportprüfungen': { it: 'Valutazione prove sportive', fr: 'Évaluation des tests sportifs' }, 'Nr.': { it: 'N.', fr: 'N°' }, 'Name / Vorname': { it: 'Cognome / Nome', fr: 'Nom / Prénom' },
   'FTA – Fitnesstest der Armee': { it: 'FTA – Test di fitness dell’esercito', fr: 'FTA – Test de fitness de l’armée' },
   'KKT – Kampfkonditionstest': { it: 'KKT – Test di condizione fisica di combattimento', fr: 'KKT – Test de condition physique de combat' },
   'FTA Grösse': { it: 'FTA Statura', fr: 'FTA Taille' }, 'FTA Gewicht': { it: 'FTA Peso', fr: 'FTA Poids' }, 'FTA Taille': { it: 'FTA Girovita', fr: 'FTA Tour de taille' },
@@ -529,6 +547,7 @@ function load() {
   if (!state.year) state.year = new Date().getFullYear();
   state.persons.forEach(p => { if (typeof p.id !== 'string') p.id = uid(); });
   setYear(+state.year);
+  if (typeof deriveAll === 'function') deriveAll();
 }
 function setStatus(t, warn) { const s = $('#status'); if (s) { s.textContent = tr(t); s.classList.toggle('warn', !!warn); } }
 function newPerson(o = {}) {
@@ -538,7 +557,7 @@ function newPerson(o = {}) {
 // ---------- specifica colonne ----------
 // t: 'in' input, 'out' calcolato, 'sel' select; get(p,c) valore; set(p,v)
 const P_FIELD = k => ({ get: p => p[k], set: (p, v) => { p[k] = v; } });
-const SUB = (g, k) => ({ get: p => (p[g] || {})[k] ?? '', set: (p, v) => { (p[g] = p[g] || {})[k] = v; } });
+const SUB = (g, k) => ({ key: g + '.' + k, get: p => (p[g] || {})[k] ?? '', set: (p, v) => { (p[g] = p[g] || {})[k] = v; } });
 const SPEC = {
   persone: [
     { h: 'Name', k: 'name', t: 'in', w: 150, ...P_FIELD('name') }, { h: 'Vorname', t: 'in', w: 130, ...P_FIELD('vorname') },
@@ -573,6 +592,22 @@ const SPEC = {
     { h: 'Test erfüllt', t: 'out', get: (p, c) => c.kkt.erfuellt, cls: c => c.kkt.erfuellt === 'erfüllt' ? 'ok' : (c.kkt.erfuellt ? 'ko' : '') },
     { h: 'Beurteilung', t: 'out', get: (p, c) => c.kkt.beurteilung }
   ],
+  fta_t: [
+    ...[1, 2, 3].map(i => ({ h: 'Medizinball\nVersuch ' + i + ' [m]', t: 'in', w: 74, num: true, ...SUB('fta', 'ballV' + i) })),
+    { h: 'Bester\n[m]', t: 'out', b: 1, get: p => fmt((p.fta || {}).ball) }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ball) },
+    ...[1, 2, 3].map(i => ({ h: 'Standweit\nVersuch ' + i + ' [m]', t: 'in', w: 74, num: true, ...SUB('fta', 'standV' + i) })),
+    { h: 'Bester\n[m]', t: 'out', b: 1, get: p => fmt((p.fta || {}).stand) }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.stand) },
+    { h: 'Einbein\nLinks [s]', t: 'in', w: 74, num: true, ...SUB('fta', 'einL') }, { h: 'Einbein\nRechts [s]', t: 'in', w: 74, num: true, ...SUB('fta', 'einR') },
+    { h: 'Einbein\nTotal [s]', t: 'out', b: 1, get: p => fmt((p.fta || {}).einbein) }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.einbein) },
+    { h: 'Rumpfkraft\n[s]', t: 'in', w: 76, num: true, ...SUB('fta', 'rumpf') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.rumpf) },
+    { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) }
+  ],
+  kkt_t: [
+    { h: 'Giri\ncompleti', t: 'cnt', w: 54, ...SUB('kkt', 'giri') }, { h: 'Ostacoli\nnel giro', t: 'cnt', w: 54, wrap: 12, ...SUB('kkt', 'ostacoli') },
+    { h: 'Punkte\n(Giri×12 + Ostacoli)', t: 'out', b: 1, get: p => fmt((p.kkt || {}).punkte) },
+    { h: 'Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(c.kkt.wertung) }, { h: 'Note\n1-5', t: 'out', get: (p, c) => fmt(c.kkt.note) },
+    { h: 'Beurteilung', t: 'out', get: (p, c) => c.kkt.beurteilung }
+  ],
   hiba: [
     ...[1, 2, 3, 4, 5].map(i => ({ h: 'Versuch ' + i + '\n[ss.00]', t: 'in', w: 80, num: true, ...SUB('hiba', 'v' + i) })),
     { h: 'Bester\n[s]', t: 'out', b: 1, get: (p, c) => fmt(c.hiba.best) }, { h: 'Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(c.hiba.wertung) },
@@ -601,13 +636,20 @@ const TITLES = {
   hiba: 'HiBa Halle – Hindernisbahn (miglior tempo)', msl: 'MSL Ausbildung – nota complessiva'
 };
 let cur = 'persone', filterText = '';
+const MODE = { fta: 'final', kkt: 'final' };
+const specKey = kind => MODE[kind] === 'tent' ? kind + '_t' : kind;
 
 // ---------- tabella principale ----------
 function cellFor(col, p, c, kind) {
   const lock = kind === 'persone' && state.locked;
   if (col.t === 'in') {
-    const i = el('input', { type: 'text', value: col.get(p, c) ?? '', class: 'in' + (col.num ? ' num' : ''), style: 'width:' + (col.w || 80) + 'px', placeholder: col.ph || '', list: col.list || null, inputmode: col.num ? 'decimal' : null, autocomplete: 'off', disabled: lock });
+    const i = el('input', { type: 'text', value: col.get(p, c) ?? '', class: 'in' + (col.num ? ' num' : ''), style: 'width:' + (col.w || 80) + 'px', placeholder: col.ph || '', list: col.list || null, inputmode: col.num ? 'decimal' : null, autocomplete: 'off', disabled: lock || !!(col.der && col.der(p)), title: col.der && col.der(p) ? 'Calcolato dai tentativi (cancella i tentativi per inserire a mano)' : null });
+    if (col.der && col.der(p)) i.classList.add('derived');
     return el('td', {}, i);
+  }
+  if (col.t === 'cnt') {
+    const i = el('input', { type: 'text', value: col.get(p, c) ?? '', class: 'in num cin', inputmode: 'numeric', autocomplete: 'off' });
+    return el('td', {}, el('div', { class: 'cnt' }, el('button', { type: 'button', class: 'cb', 'data-step': '-1' }, '−'), i, el('button', { type: 'button', class: 'cb', 'data-step': '1' }, '+')));
   }
   if (col.t === 'sel') {
     if (col.sub) { // TP2.1 bestanden: auto (da FTA) oppure forzato J/N
@@ -626,9 +668,9 @@ function matches(p) {
   return [p.name, p.vorname, p.klasse, p.grad, p.ahv].some(x => String(x || '').toLowerCase().includes(t));
 }
 function renderTable(kind) {
-  const spec = SPEC[kind], persons = state.persons.map((p, i) => [p, i]).filter(([p]) => matches(p));
+  const spec = SPEC[specKey(kind)], persons = state.persons.map((p, i) => [p, i]).filter(([p]) => matches(p));
   const head = el('tr', {}, el('th', { class: 'stick1' }, 'Nr.'));
-  if (kind !== 'persone') head.append(el('th', { class: 'stick2' }, 'Name / Vorname'), el('th', {}, 'J./Geschl.'));
+  if (kind !== 'persone') head.append(el('th', { class: 'stick2' }, 'Name / Vorname'), el('th', { class: 'sx' }, 'J./Geschl.'));
   spec.forEach(c => head.append(el('th', { class: c.t === 'out' ? 'outh' : '' }, c.h)));
   if (kind === 'persone') head.append(el('th', {}, ''));
   const tb = el('tbody');
@@ -636,7 +678,7 @@ function renderTable(kind) {
     const calc = kind === 'persone' ? null : calcAll(T, p);
     const tr = el('tr', { 'data-i': i });
     tr.append(el('td', { class: 'stick1 nr' }, i + 1));
-    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
+    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
     spec.forEach((col, ci) => { const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
     if (kind === 'persone') tr.append(el('td', {}, state.locked ? '' : el('button', { class: 'x', title: 'Elimina persona', 'data-del': i }, '×')));
     tb.append(tr);
@@ -645,6 +687,17 @@ function renderTable(kind) {
   tbl.addEventListener('input', e => onInput(e, kind));
   tbl.addEventListener('change', e => onInput(e, kind));
   tbl.addEventListener('click', e => {
+    const sb = e.target.closest('[data-step]');
+    if (sb) {
+      const td = sb.closest('td'), row = td.closest('tr'), col = spec[+td.dataset.ci], inp = td.querySelector('input'), step = +sb.dataset.step;
+      let v = (toNum(inp.value) || 0) + step; const fire = x => x.dispatchEvent(new Event('input', { bubbles: true }));
+      if (col.wrap) {
+        const gi = row.querySelector('td[data-ci="0"] input');
+        if (v >= col.wrap) { v = 0; gi.value = (toNum(gi.value) || 0) + 1; fire(gi); }
+        else if (v < 0) { const g = toNum(gi.value) || 0; if (g > 0) { gi.value = g - 1; fire(gi); v = col.wrap - 1; } else v = 0; }
+      } else if (v < 0) v = 0;
+      inp.value = v; fire(inp); return;
+    }
     const d = e.target.closest('[data-del]'); if (!d) return;
     const i = +d.dataset.del, p = state.persons[i];
     if (confirm(fmtT('Eliminare {0} e tutti i suoi risultati?', (p.name + ' ' + p.vorname).trim() || tr('questa persona')))) { state.persons.splice(i, 1); save(); render(); }
@@ -653,14 +706,15 @@ function renderTable(kind) {
 }
 function onInput(e, kind) {
   const t = e.target; if (!t.classList.contains('in')) return;
-  const tr = t.closest('tr'), td = t.closest('td'), p = state.persons[+tr.dataset.i], col = SPEC[kind][+td.dataset.ci];
+  const rowEl = t.closest('tr'), td = t.closest('td'), p = state.persons[+rowEl.dataset.i], col = SPEC[specKey(kind)][+td.dataset.ci];
   if (col.sub) { (p.msl = p.msl || {}).u = t.value; }
   else { let v = t.value; col.set(p, v); }
   if (kind === 'persone') { save(); return; }
+  derive(p);
   // aggiorna celle calcolate della riga
   const calc = calcAll(T, p);
-  SPEC[kind].forEach((c, ci) => {
-    if (c.t !== 'out') return; const cell = tr.querySelector('td[data-ci="' + ci + '"]'); if (!cell) return;
+  SPEC[specKey(kind)].forEach((c, ci) => {
+    if (c.t !== 'out') return; const cell = rowEl.querySelector('td[data-ci="' + ci + '"]'); if (!cell) return;
     cell.textContent = c.get(p, calc);
     cell.className = 'out' + (c.b ? ' b' : '') + (c.pt ? ' pt' : '') + (c.cls ? ' ' + (c.cls(calc) || '') : '');
   });
@@ -676,6 +730,10 @@ function render() {
   if (cur === 'dati') return renderDati(main);
   const bar = el('div', { class: 'bar' }, el('h2', {}, TITLES[cur]),
     el('input', { type: 'search', placeholder: 'Cerca nome, classe, grado…', value: filterText, class: 'search', onchange: e => { filterText = e.target.value; render(); }, oninput: e => { if (!e.target.value) { filterText = ''; render(); } } }));
+  if (MODE[cur] !== undefined) {
+    const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
+    bar.insertBefore(seg, bar.children[1]);
+  }
   if (cur === 'persone' && !state.locked) bar.append(el('button', { class: 'btn pri', onclick: () => { state.persons.push(newPerson()); save(); render(); setTimeout(() => { const r = $('#main tbody tr:last-child input'); r && r.focus(); r && r.scrollIntoView({ block: 'center' }); }, 30); } }, '+ Persona'),
     el('button', { class: 'btn', onclick: pasteDialog }, 'Incolla lista da Excel'));
   if (cur === 'persone' && state.locked) bar.append(el('span', { class: 'lockbadge' }, '🔒 Lista bloccata: si inseriscono solo risultati. Sblocca in Dati.'));
@@ -683,7 +741,9 @@ function render() {
   const hint = { fta: 'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.',
     kkt: 'Inserisci i punti del KKT. "disp" = dispensato.', hiba: 'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.',
     msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
-    persone: 'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).' }[cur];
+    fta_t: 'Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.',
+    kkt_t: 'Dopo i 12 minuti: inserisci i giri completi e gli ostacoli superati nell’ultimo giro (1 punto per ostacolo). Punti = giri × 12 + ostacoli. Con + e − si conta; a 12 ostacoli il giro si chiude da solo.',
+    persone: 'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).' }[MODE[cur] === 'tent' ? cur + '_t' : cur];
   main.append(bar, el('p', { class: 'hint' }, hint));
   if (!state.persons.length) main.append(el('p', { class: 'empty' }, 'Nessuna persona. Vai su “Persone” e usa “+ Persona” oppure “Incolla lista da Excel”.'));
   else main.append(el('div', { class: 'wrap' }, renderTable(cur)));
@@ -816,11 +876,32 @@ function buildXlsx(sheets) {
 // ---------- campi risultato / unione / incolla risultati ----------
 const RES_FIELDS = [
   ...['groesse', 'gewicht', 'taille', 'sport', 'ball', 'rumpf', 'stand', 'einbein', 'ausd', 'pendel', 'walk'].map(k => ['fta', k]),
+  ...['ballV1', 'ballV2', 'ballV3', 'standV1', 'standV2', 'standV3', 'einL', 'einR'].map(k => ['fta', k]), ['kkt', 'giri'], ['kkt', 'ostacoli'],
   ['kkt', 'punkte'], ...['v1', 'v2', 'v3', 'v4', 'v5'].map(k => ['hiba', k]), ...['p', 'q', 'x', 'ab', 'ae', 'u'].map(k => ['msl', k])];
-const FIELD_LABEL = { 'fta.groesse': 'FTA Grösse', 'fta.gewicht': 'FTA Gewicht', 'fta.taille': 'FTA Taille', 'fta.sport': 'FTA Sportverhalten', 'fta.ball': 'FTA Medizinball', 'fta.rumpf': 'FTA Rumpfkraft',
+const FIELD_LABEL = { 'fta.ballV1': 'FTA Medizinball Versuch 1', 'fta.ballV2': 'FTA Medizinball Versuch 2', 'fta.ballV3': 'FTA Medizinball Versuch 3', 'fta.standV1': 'FTA Standweit Versuch 1', 'fta.standV2': 'FTA Standweit Versuch 2', 'fta.standV3': 'FTA Standweit Versuch 3', 'fta.einL': 'FTA Einbein Links', 'fta.einR': 'FTA Einbein Rechts', 'kkt.giri': 'KKT Giri', 'kkt.ostacoli': 'KKT Ostacoli', 'fta.groesse': 'FTA Grösse', 'fta.gewicht': 'FTA Gewicht', 'fta.taille': 'FTA Taille', 'fta.sport': 'FTA Sportverhalten', 'fta.ball': 'FTA Medizinball', 'fta.rumpf': 'FTA Rumpfkraft',
   'fta.stand': 'FTA Standweitsprung', 'fta.einbein': 'FTA Einbeinstand', 'fta.ausd': 'FTA Ausdauer', 'fta.pendel': 'FTA 20m-Pendel', 'fta.walk': 'FTA Walking', 'kkt.punkte': 'KKT Punkte',
   'hiba.v1': 'HiBa Versuch 1', 'hiba.v2': 'HiBa Versuch 2', 'hiba.v3': 'HiBa Versuch 3', 'hiba.v4': 'HiBa Versuch 4', 'hiba.v5': 'HiBa Versuch 5',
   'msl.p': 'MSL TP1 Punkte', 'msl.q': 'MSL TP1 %', 'msl.x': 'MSL TP2.3 Gelände', 'msl.ab': 'MSL TP2.5 Klettern', 'msl.ae': 'MSL TP3 Erfahrungsnote', 'msl.u': 'MSL TP2.1 bestanden' };
+// valori finali calcolati dai tentativi (se ci sono tentativi, il finale è sempre derivato)
+const DERIVED = { 'fta.ball': ['ballV1', 'ballV2', 'ballV3'], 'fta.stand': ['standV1', 'standV2', 'standV3'], 'fta.einbein': ['einL', 'einR'], 'kkt.punkte': ['giri', 'ostacoli'] };
+const OBST_PER_LAP = 12;
+function deriveVal(p, key) {
+  const [g] = key.split('.'), vals = DERIVED[key].map(x => getRes(p, g, x));
+  if (vals.every(v => v === '')) return null;
+  const nums = vals.map(toNum);
+  if (key === 'kkt.punkte') return vals.some(isDisp) ? 'disp' : String(OBST_PER_LAP * (nums[0] || 0) + (nums[1] || 0));
+  if (key === 'fta.einbein') { if (vals.some(isDisp)) return 'disp'; if (vals.some(v => v === '') || nums.some(isNaN)) return ''; return String(Math.round((nums[0] + nums[1]) * 100) / 100); }
+  const ok = nums.filter(x => !isNaN(x)); return ok.length ? String(Math.max(...ok)) : (vals.some(isDisp) ? 'disp' : '');
+}
+function derive(p) {
+  Object.keys(DERIVED).forEach(key => {
+    const [g, k] = key.split('.'), o = (p[g] = p[g] || {}), v = deriveVal(p, key);
+    if (v === null) { if (o['_d_' + k]) { o[k] = ''; delete o['_d_' + k]; } } else { o[k] = v; o['_d_' + k] = 1; }
+  });
+}
+const deriveAll = () => state.persons.forEach(derive);
+const hasAttempts = (p, key) => { const [g] = key.split('.'); return DERIVED[key].some(a => getRes(p, g, a) !== ''); };
+['fta', 'kkt'].forEach(g => SPEC[g].forEach(c => { if (c.key && DERIVED[c.key]) c.der = p => hasAttempts(p, c.key); }));
 const getRes = (p, g, k) => String(((p[g] || {})[k]) ?? '').trim();
 const setRes = (p, g, k, v) => { (p[g] = p[g] || {})[k] = v; };
 const nkey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -858,6 +939,7 @@ async function mergeFromFiles(fileList) {
       matched++;
       RES_FIELDS.forEach(([g, k]) => {
         const iv = getRes(ip, g, k); if (!iv) return;
+        if (DERIVED[g + '.' + k] && (hasAttempts(ip, g + '.' + k) || hasAttempts(lp, g + '.' + k))) return; // finale derivato dai tentativi
         const lv = getRes(lp, g, k);
         if (!lv) { setRes(lp, g, k, iv); added++; if (!log.has(lp.id)) log.set(lp.id, []); log.get(lp.id).push(tr(FIELD_LABEL[g + '.' + k]) + ' = ' + iv); }
         else if (lv !== iv) conflicts.push({ id: lp.id, who: plabel(lp), g, k, local: lv, incoming: iv, file: name, choice: 'local' });
@@ -878,7 +960,7 @@ async function mergeFromFiles(fileList) {
     log.size ? el('details', {}, el('summary', {}, fmtT('Cosa viene aggiunto ({0} persone)', log.size)), el('ul', {}, [...log.entries()].map(([id, arr]) => el('li', {}, el('b', {}, plabel(byId.get(id)) + ': '), arr.join(', '))))) : '',
     el('div', { class: 'bar' }, el('button', { class: 'btn pri', onclick: () => {
       conflicts.forEach(c => { if (c.choice === 'incoming') setRes(byId.get(c.id), c.g, c.k, c.incoming); });
-      state.persons = work; save(); dlg.close(); render(); setStatus(fmtT('Unione completata: {0} valori aggiunti, {1} conflitti risolti dal file', added, conflicts.filter(c => c.choice === 'incoming').length));
+      state.persons = work; deriveAll(); save(); dlg.close(); render(); setStatus(fmtT('Unione completata: {0} valori aggiunti, {1} conflitti risolti dal file', added, conflicts.filter(c => c.choice === 'incoming').length));
     } }, 'Applica unione'), el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla (non cambia nulla)'))]);
 }
 // ----- incolla risultati -----
@@ -890,14 +972,14 @@ function cleanVal(col, v) {
   return { v };
 }
 function pasteResultsDialog(kind) {
-  const cols = SPEC[kind].filter(c => c.t === 'in');
+  const cols = SPEC[specKey(kind)].filter(c => c.t === 'in' || c.t === 'cnt');
   const ta = el('textarea', { rows: 8, placeholder: 'Incolla qui da Excel: una riga per persona, colonne nell’ordine indicato sopra.' });
   const mode = el('select', {}, el('option', { value: 'riga' }, 'Per riga: la riga 1 va alla persona numero…'), el('option', { value: 'nome' }, 'Per nome: le prime 2 colonne sono Name e Vorname'));
   const start = el('input', { type: 'number', value: 1, min: 1, class: 'yr' });
   const head = el('input', { type: 'checkbox' }), over = el('input', { type: 'checkbox' });
   const out = el('div'); let plan = null;
   const apply = el('button', { class: 'btn pri', disabled: true, onclick: () => {
-    let n = 0; plan.forEach(r => r.entries.forEach(e => { if (e.write) { e.col.set(r.p, e.v); n++; } })); save(); dlg.close(); render(); setStatus(fmtT('{0} valori inseriti', n));
+    let n = 0; plan.forEach(r => { r.entries.forEach(e => { if (e.write) { e.col.set(r.p, e.v); n++; } }); derive(r.p); }); save(); dlg.close(); render(); setStatus(fmtT('{0} valori inseriti', n));
   } }, 'Applica');
   const compute = () => {
     plan = []; const probs = [];
