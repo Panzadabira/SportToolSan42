@@ -523,6 +523,18 @@ for (let i = 1; i <= 5; i++) {
   HDR['HiBa Versuch ' + i] = { it: 'HiBa Tentativo ' + i, fr: 'HiBa Essai ' + i };
 }
 
+Object.assign(DICT, {
+  'SSU SPORT': { de: 'UOS SPORT', fr: 'ESO SPORT' },
+  'SSU SPORT – media delle 3 discipline (FTA, KKT, HiBa Halle)': { de: 'UOS SPORT – Mittelwert der 3 Disziplinen (FTA, KKT, HiBa Halle)', fr: 'ESO SPORT – moyenne des 3 disciplines (FTA, KKT, HiBa Halle)' },
+  'Qui non si inserisce nulla: le note arrivano da FTA, KKT e HiBa Halle. La media 1-10 e la media 1-5 sono calcolate separatamente, solo quando tutte e tre le discipline hanno un risultato.': { de: 'Hier wird nichts erfasst: die Noten kommen aus FTA, KKT und HiBa Halle. Der Mittelwert 1-10 und der Mittelwert 1-5 werden getrennt berechnet, nur wenn alle drei Disziplinen ein Resultat haben.', fr: 'Rien à saisir ici: les notes viennent de FTA, KKT et HiBa Halle. La moyenne 1-10 et la moyenne 1-5 sont calculées séparément, seulement quand les trois disciplines ont un résultat.' }
+});
+['FTA', 'KKT', 'HiBa'].forEach(n => {
+  HDR[n + '\nWertung\n1-10'] = { it: n + '\nPunteggio\n1-10', fr: n + '\nCote\n1-10' };
+  HDR[n + '\nNote\n1-5'] = { it: n + '\nNota\n1-5', fr: n + '\nNote\n1-5' };
+});
+HDR['Ø Wertung\n1-10'] = { it: 'Ø Punteggio\n1-10', fr: 'Ø Cote\n1-10' };
+HDR['Ø Note\n1-5'] = { it: 'Ø Nota\n1-5', fr: 'Ø Note\n1-5' };
+
 const LANG_KEY = 'sportpruefung_lang';
 let LANG = (() => { try { const l = localStorage.getItem(LANG_KEY); if (l) return l; } catch (e) { } const n = (navigator.language || 'it').slice(0, 2); return ['it', 'de', 'fr'].includes(n) ? n : 'it'; })();
 const LOCALE = () => ({ it: 'it-CH', de: 'de-CH', fr: 'fr-CH' }[LANG]);
@@ -579,6 +591,11 @@ const P_FIELD = k => ({ get: p => p[k], set: (p, v) => { p[k] = v; } });
 const SUB = (g, k) => ({ key: g + '.' + k, get: p => (p[g] || {})[k] ?? '', set: (p, v) => { (p[g] = p[g] || {})[k] = v; } });
 const STATI = ['', 'assente', 'dispensato', 'licenziato'];
 const statoCol = g => ({ h: 'Anwesenheit', t: 'sel', w: 124, opts: STATI, lbl: o => o === '' ? 'presente' : o, ...SUB(g, 'stato') });
+// SSU/ESO/UOS Sport: media delle 3 discipline (solo se tutte e tre hanno un valore)
+function sportAvg(c, f) {
+  const v = ['fta', 'kkt', 'hiba'].map(k => c[k][f]);
+  return v.every(x => typeof x === 'number') ? v.reduce((a, b) => a + b, 0) / 3 : '';
+}
 const SPEC = {
   persone: [
     { h: 'Name', k: 'name', t: 'in', w: 150, ...P_FIELD('name') }, { h: 'Vorname', t: 'in', w: 130, ...P_FIELD('vorname') },
@@ -627,6 +644,11 @@ const SPEC = {
     { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) },
     { h: '20m-Pendel\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'pendel') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.pendel) }
   ],
+  sport: [
+    ...[['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa']].flatMap(([k, n]) => [
+      { h: n + '\nWertung\n1-10', t: 'out', get: (p, c) => fmt(c[k].wertung) }, { h: n + '\nNote\n1-5', t: 'out', get: (p, c) => fmt(c[k].note) }]),
+    { h: 'Ø Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(sportAvg(c, 'wertung')) }, { h: 'Ø Note\n1-5', t: 'out', b: 1, get: (p, c) => fmt(sportAvg(c, 'note')) }
+  ],
   kkt_t: [
     statoCol('kkt'),
     { h: 'Giri\ncompleti', t: 'cnt', w: 54, ...SUB('kkt', 'giri') }, { h: 'Ostacoli\nnel giro', t: 'cnt', w: 54, wrap: 12, ...SUB('kkt', 'ostacoli') },
@@ -657,10 +679,10 @@ const SPEC = {
     { h: 'MSL\nBrevet', t: 'out', b: 1, get: (p, c) => c.msl.ai, cls: c => c.msl.ai === 'J' ? 'ok' : (c.msl.ai ? 'ko' : '') }
   ]
 };
-const TABS = [['persone', 'Persone'], ['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['msl', 'MSL Ausb'], ['rang', 'Classifiche'], ['dati', 'Dati'], ['guida', 'Guida']];
+const TABS = [['persone', 'Persone'], ['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['sport', 'SSU SPORT'], ['msl', 'MSL Ausb'], ['rang', 'Classifiche'], ['dati', 'Dati'], ['guida', 'Guida']];
 const TITLES = {
   persone: 'Anagrafica (una sola volta per tutti i test)', fta: 'FTA – Fitnesstest der Armee', kkt: 'KKT – Kampfkonditionstest',
-  hiba: 'HiBa Halle – Hindernisbahn (miglior tempo)', msl: 'MSL Ausbildung – nota complessiva'
+  hiba: 'HiBa Halle – Hindernisbahn (miglior tempo)', msl: 'MSL Ausbildung – nota complessiva', sport: 'SSU SPORT – media delle 3 discipline (FTA, KKT, HiBa Halle)'
 };
 let cur = 'persone', filterText = '';
 const MODE = { fta: 'final', kkt: 'final' };
@@ -774,6 +796,7 @@ function render() {
     msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
     fta_t: 'Resistenza: compila Rundbahn (pista) oppure 20m-Pendel (navetta). Inserisci i tentativi: il migliore (Medizinball, Standweitsprung) o la somma sinistra + destra (Einbeinstand) passa in automatico nel risultato finale. Grigio = calcolato.',
     kkt_t: 'Dopo i 12 minuti: inserisci i giri completi e gli ostacoli superati nell’ultimo giro (1 punto per ostacolo). Punti = giri × 12 + ostacoli. Con + e − si conta; a 12 ostacoli il giro si chiude da solo.',
+    sport: 'Qui non si inserisce nulla: le note arrivano da FTA, KKT e HiBa Halle. La media 1-10 e la media 1-5 sono calcolate separatamente, solo quando tutte e tre le discipline hanno un risultato.',
     persone: 'Qui l’anagrafica si inserisce una volta sola: compare in tutti i test. Puoi incollare le colonne B:O del Masterblatt (“Incolla lista da Excel”).' }[MODE[cur] === 'tent' ? cur + '_t' : cur];
   main.append(bar, el('p', { class: 'hint' }, hint));
   if (!state.persons.length) main.append(el('p', { class: 'empty' }, 'Nessuna persona. Vai su “Persone” e usa “+ Persona” oppure “Incolla lista da Excel”.'));
@@ -894,7 +917,7 @@ function exportXlsx() {
   const sheets = [];
   const pc = SPEC.persone;
   sheets.push(['Personen', [[hclean('Nr.'), ...pc.map(c => hclean(c.h))], ...state.persons.map((p, i) => [i + 1, ...pc.map(c => c.get(p))])]]);
-  [['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['msl', 'MSL Ausb']].forEach(([k, n]) => {
+  [['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['sport', 'SSU SPORT'], ['msl', 'MSL Ausb']].forEach(([k, n]) => {
     const sp = SPEC[k];
     sheets.push([n, [['Nr.', 'Name', 'Vorname', 'Jahrgang', 'Geschl.'].map(hclean).concat(sp.map(c => hclean(c.h))),
       ...state.persons.map((p, i) => { const c = calcAll(T, p); return [i + 1, p.name, p.vorname, p.jahrgang, p.sex, ...sp.map(col => col.sub ? ((p.msl || {}).u || c.msl.uAuto) : (col.t === 'out' ? col.get(p, c) : col.get(p, c)))]; })]]);
