@@ -153,6 +153,8 @@ function parseMinSec(s) {
   return Math.trunc(a) * 60 + Math.trunc(b);
 }
 function walkPoints(T, sex, jahrgang, idx) {
+  // VBA: iIndex As Integer = CDbl(Index) -> arrotondato all'intero (banker's rounding)
+  { const f = Math.floor(idx), d = idx - f; idx = Math.abs(d - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(idx); }
   if (!(idx > 0) || isBlank(jahrgang) || (sex !== 'm' && sex !== 'f')) return -1;
   const w = T.fta.walk, n = w.vals.length;
   if (nround2(w.vals[n - 1]) < idx) return w.pts[n - 1];
@@ -590,7 +592,7 @@ const SPEC = {
   fta: [
     statoCol('fta'),
     { h: 'Grösse\n[cm]', t: 'in', w: 62, num: true, ...SUB('fta', 'groesse') }, { h: 'Gewicht\n[kg]', t: 'in', w: 62, num: true, ...SUB('fta', 'gewicht') },
-    { h: 'Taille\n[cm]', t: 'in', w: 62, num: true, ...SUB('fta', 'taille') }, { h: 'Sport-\nverhalten\n[Pt]', t: 'in', w: 70, num: true, ...SUB('fta', 'sport') },
+    { h: 'Taille\n[cm]', t: 'in', w: 62, num: true, ...SUB('fta', 'taille') }, { h: 'Sport-\nverhalten\n[Pt]', t: 'in', w: 70, num: true, hide: 1, ...SUB('fta', 'sport') },
     { h: 'BMI', t: 'out', get: (p, c) => fmt(c.fta.bmi, 1) }, { h: 'Taille:\nGrösse', t: 'out', get: (p, c) => fmt(c.fta.ratio, 2) }, { h: 'Bew.\nT:G', t: 'out', get: (p, c) => fmt(c.fta.waist) },
     { h: 'Medizinball-\nstoss [m]', t: 'in', w: 80, num: true, ...SUB('fta', 'ball') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ball) },
     { h: 'Rumpfkraft\n[s]', t: 'in', w: 76, num: true, ...SUB('fta', 'rumpf') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.rumpf) },
@@ -598,7 +600,7 @@ const SPEC = {
     { h: 'Einbein-\nstand [s]', t: 'in', w: 76, num: true, ...SUB('fta', 'einbein') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.einbein) },
     { h: 'Ausdauer\nRundbahn\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'ausd') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.ausd) },
     { h: '20m-Pendel\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'pendel') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.pendel) },
-    { h: 'Walking\n[Index]', t: 'in', w: 70, num: true, ...SUB('fta', 'walk') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.walk) },
+    { h: 'Walking\n[Index]', t: 'in', w: 70, num: true, hide: 1, ...SUB('fta', 'walk') }, { h: 'Pt', t: 'out', pt: 1, hide: 1, get: (p, c) => fmt(c.fta.pts.walk) },
     { h: 'Anz.\nDiszipl.', t: 'out', get: (p, c) => fmt(c.fta.n) }, { h: 'Bestan-\nden', t: 'out', get: (p, c) => fmt(c.fta.passed === 0 && c.fta.n === '' ? '' : c.fta.passed) },
     { h: 'Durch-\nschnitt', t: 'out', get: (p, c) => fmt(c.fta.avg, 2) }, { h: 'Gesamt-\npunkte', t: 'out', b: 1, get: (p, c) => fmt(c.fta.total) },
     { h: 'Fitnesstest', t: 'out', get: (p, c) => c.fta.erfuellt, cls: c => c.fta.erfuellt === 'erfüllt' ? 'ok' : (c.fta.erfuellt ? 'ko' : '') },
@@ -697,7 +699,7 @@ function renderTable(kind) {
   const spec = SPEC[specKey(kind)], persons = state.persons.map((p, i) => [p, i]).filter(([p]) => matches(p));
   const head = el('tr', {}, el('th', { class: 'stick1' }, 'Nr.'));
   if (kind !== 'persone') head.append(el('th', { class: 'stick2' }, 'Name / Vorname'), el('th', { class: 'sx' }, 'J./Geschl.'));
-  spec.forEach(c => head.append(el('th', { class: c.t === 'out' ? 'outh' : '' }, c.h)));
+  spec.forEach(c => { if (!c.hide) head.append(el('th', { class: c.t === 'out' ? 'outh' : '' }, c.h)); });
   if (kind === 'persone') head.append(el('th', {}, ''));
   const tb = el('tbody');
   persons.forEach(([p, i]) => {
@@ -705,7 +707,7 @@ function renderTable(kind) {
     const tr = el('tr', { 'data-i': i, class: rowCls(kind, p) });
     tr.append(el('td', { class: 'stick1 nr' }, i + 1));
     if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
-    spec.forEach((col, ci) => { const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
+    spec.forEach((col, ci) => { if (col.hide) return; const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
     if (kind === 'persone') tr.append(el('td', {}, state.locked ? '' : el('button', { class: 'x', title: 'Elimina persona', 'data-del': i }, '×')));
     tb.append(tr);
   });
@@ -1053,7 +1055,7 @@ async function mergeFromFiles(fileList) {
 // ----- compila a blocco (come "trascina in giu'" di Excel) -----
 function fillDialog() {
   const spec = SPEC[specKey(cur)];
-  const cols = spec.map((c, i) => [c, i]).filter(([c]) => (c.t === 'in' || c.t === 'sel' || c.t === 'cnt') && !c.sub && !['name', 'vorname', 'ahv'].includes(c.k || '') && !(cur === 'persone' && [0, 1, 2].includes(spec.indexOf(c))));
+  const cols = spec.map((c, i) => [c, i]).filter(([c]) => (c.t === 'in' || c.t === 'sel' || c.t === 'cnt') && !c.hide && !c.sub && !['name', 'vorname', 'ahv'].includes(c.k || '') && !(cur === 'persone' && [0, 1, 2].includes(spec.indexOf(c))));
   if (!cols.length) return;
   const n = state.persons.length;
   const colSel = el('select', {}, cols.map(([c, i]) => el('option', { value: i }, hclean(c.h))));
