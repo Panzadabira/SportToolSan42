@@ -12,16 +12,15 @@ Indirizzo dell'app (dopo l'attivazione di GitHub Pages): <https://panzadabira.gi
 - Lavoro con più tablet: blocco lista, distribuzione, file per unione e unione per ID con gestione dei conflitti.
 
 ## Come si usa
-1. Apri l'indirizzo dell'app sul tablet (consigliato: "Aggiungi a schermata Home").
-2. **Persone**: inserisci o incolla la lista (colonne B:O del Masterblatt).
-3. Inserisci i risultati nelle schede FTA, KKT, HiBa Halle, MSL Ausb (o usa "Incolla risultati").
-4. **Classifiche** per classifica e stampa; **Dati** per export e backup.
+La scheda **Guida** nell'app (IT/DE/FR) riassume questi passi.
 
-### Più tablet
-1. Sul tablet principale carica la lista e premi **Blocca lista**.
-2. Scarica il backup e caricalo sugli altri tablet con **Ripristina da backup** (prima di inserire risultati).
-3. A fine inserimento ogni tablet scarica il **file per unione** (senza numero AVS).
-4. Sul tablet principale: **Unisci file…**. Le persone sono abbinate per ID e controllate con nome e Jahrgang; i conflitti si risolvono a mano prima di applicare.
+1. Apri l'indirizzo dell'app sul tablet (consigliato: "Aggiungi a schermata Home").
+2. **Persone**: sul tablet principale incolla la lista da Excel (colonne B:O del Masterblatt). Con **Compila a blocco** riempi una colonna (es. classe) per più persone.
+3. **Dati → Blocca lista**, poi **Scarica backup** e invialo ai tablet solo con un canale sicuro (es. Threema). Sui tablet: **Ripristina da backup**, prima di inserire risultati.
+4. Nei test imposta la **Presenza** (presente, assente, dispensato, licenziato) e inserisci i risultati. In FTA e KKT puoi scegliere "Risultato finale" oppure "Tentativi" / "Giri e ostacoli" (KKT: punti = giri × 12 + ostacoli); il risultato finale si calcola da solo.
+5. A fine inserimento ogni tablet scarica il **file per unione** (senza numero AVS) e lo invia al tablet principale con il canale sicuro.
+6. Sul tablet principale: **Unisci file…**. Le persone sono abbinate per ID e controllate con nome e Jahrgang; i conflitti si risolvono a mano prima di applicare.
+7. **Classifiche** e **Esporta Excel (.xlsx)** da Dati. Fai il backup a fine giornata.
 
 ## Dati e protezione dei dati
 - Nessun dato lascia il dispositivo: il repository contiene solo l'app, nessun dato di persone.
