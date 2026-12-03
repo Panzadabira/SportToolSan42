@@ -645,6 +645,7 @@ const SPEC = {
     { h: '20m-Pendel\n[m:ss]', t: 'in', w: 80, ph: 'm:ss', ...SUB('fta', 'pendel') }, { h: 'Pt', t: 'out', pt: 1, get: (p, c) => fmt(c.fta.pts.pendel) }
   ],
   sport: [
+    { h: 'Klasse / Zug', t: 'out', get: p => p.klasse || '' },
     ...[['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa']].flatMap(([k, n]) => [
       { h: n + '\nWertung\n1-10', t: 'out', get: (p, c) => fmt(c[k].wertung) }, { h: n + '\nNote\n1-5', t: 'out', get: (p, c) => fmt(c[k].note) }]),
     { h: 'Ø Wertung\n1-10', t: 'out', b: 1, get: (p, c) => fmt(sportAvg(c, 'wertung')) }, { h: 'Ø Note\n1-5', t: 'out', b: 1, get: (p, c) => fmt(sportAvg(c, 'note')) }
@@ -712,7 +713,9 @@ function cellFor(col, p, c, kind) {
   const v = col.get(p, c);
   return el('td', { class: 'out' + (col.b ? ' b' : '') + (col.pt ? ' pt' : '') + (col.cls ? ' ' + (col.cls(c) || '') : '') }, v);
 }
+let filterKlasse = '';
 function matches(p) {
+  if (filterKlasse && p.klasse !== filterKlasse) return false;
   if (!filterText) return true; const t = filterText.toLowerCase();
   return [p.name, p.vorname, p.klasse, p.grad, p.ahv].some(x => String(x || '').toLowerCase().includes(t));
 }
@@ -782,6 +785,11 @@ function render() {
   if (cur === 'guida') return renderGuida(main);
   const bar = el('div', { class: 'bar' }, el('h2', {}, TITLES[cur]),
     el('input', { type: 'search', placeholder: 'Cerca nome, classe, grado…', value: filterText, class: 'search', onchange: e => { filterText = e.target.value; render(); }, oninput: e => { if (!e.target.value) { filterText = ''; render(); } } }));
+  { // filtro per classe (come in Classifiche)
+    const klassen = [...new Set(state.persons.map(p => p.klasse).filter(Boolean))].sort();
+    if (filterKlasse && !klassen.includes(filterKlasse)) filterKlasse = '';
+    if (klassen.length) bar.append(el('select', { class: 'klasse-filter', onchange: e => { filterKlasse = e.target.value; render(); } }, el('option', { value: '' }, 'Tutte le classi'), klassen.map(k => el('option', { value: k, selected: k === filterKlasse }, k))));
+  }
   if (MODE[cur] !== undefined) {
     const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
     bar.insertBefore(seg, bar.children[1]);
