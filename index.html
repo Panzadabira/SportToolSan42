@@ -533,6 +533,7 @@ Object.assign(DICT, {
   'Nessuna classe inserita: compila la colonna Classe in Persone.': { de: 'Keine Klasse erfasst: Spalte Klasse in Personen ausfüllen.', fr: 'Aucune classe saisie : remplis la colonne Classe dans Personnes.' },
   'tutti i tentativi': { de: 'alle Versuche', fr: 'tous les essais' },
   'Esporta note (.xlsx)': { de: 'Noten exportieren (.xlsx)', fr: 'Exporter les notes (.xlsx)' },
+  'non svolto': { de: 'nicht absolviert', fr: 'non effectué' }, 'Rosso = insufficiente (nota inferiore a 2)': { de: 'Rot = ungenügend (Note unter 2)', fr: 'Rouge = insuffisant (note inférieure à 2)' }, 'Nero = non svolto (motivo indicato)': { de: 'Schwarz = nicht absolviert (Grund angegeben)', fr: 'Noir = non effectué (motif indiqué)' },
   'Tutta la classe': { de: 'Ganze Klasse', fr: 'Toute la classe' }, 'Deseleziona classe': { de: 'Klasse abwählen', fr: 'Désélectionner la classe' },
   'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
@@ -1057,12 +1058,24 @@ function importJson(e) {
 // note SSU SPORT per i capoclasse: un foglio con tutti + un foglio per classe (senza AVS, Jahrgang e dati personali non necessari)
 function exportSport() {
   const sp = SPEC.sport, head = [hclean('Klasse / Zug'), 'Nr.', hclean('Name'), hclean('Vorname'), ...sp.slice(1).map(c => hclean(c.h))];
-  const rows = state.persons.map((p, i) => { const c = calcAll(T, p); return [p.klasse || '', i + 1, p.name, p.vorname, ...sp.slice(1).map(col => col.get(p, c))]; })
-    .sort((a, b) => (a[0] || '\uffff').localeCompare(b[0] || '\uffff') || a[1] - b[1]);
-  const used = new Set(['SSU SPORT']), sheets = [['SSU SPORT', [head, ...rows]]];
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const rows = state.persons.map((p, i) => {
+    const c = calcAll(T, p), out = [p.klasse || '', i + 1, p.name, p.vorname];
+    ['fta', 'kkt', 'hiba'].forEach(k => {
+      const st = (p[k] || {}).stato, r = c[k];
+      if (st) out.push({ v: cap(tr(st)), s: 3 }, { v: cap(tr(st)), s: 3 });                       // assente / dispensato / licenziato
+      else if (r.wertung === '' || r.wertung == null) out.push({ v: tr('non svolto'), s: 3 }, { v: tr('non svolto'), s: 3 });
+      else { const ko = r.quali === 1; out.push(ko ? { v: fmt(r.wertung), s: 2 } : fmt(r.wertung), ko ? { v: fmt(r.note), s: 2 } : fmt(r.note)); }
+    });
+    const aw = sportAvg(c, 'wertung'), an = sportAvg(c, 'note');
+    out.push(aw !== '' && an < 2 ? { v: fmt(aw), s: 2 } : fmt(aw), an !== '' && an < 2 ? { v: fmt(an), s: 2 } : fmt(an));
+    return out;
+  }).sort((a, b) => (a[0] || '\uffff').localeCompare(b[0] || '\uffff') || a[1] - b[1]);
+  const legend = [[], [{ v: tr('Rosso = insufficiente (nota inferiore a 2)'), s: 2 }], [{ v: tr('Nero = non svolto (motivo indicato)'), s: 3 }]];
+  const used = new Set(['SSU SPORT']), sheets = [['SSU SPORT', [head, ...rows, ...legend]]];
   [...new Set(rows.map(r => r[0]))].forEach(k => {
     let nm = (String(k || '—').replace(/[\\\/?*\[\]:]/g, '-').slice(0, 28) || '—'), n = nm, j = 2; while (used.has(n)) n = nm + ' ' + j++; used.add(n);
-    sheets.push([n, [head, ...rows.filter(r => r[0] === k)]]);
+    sheets.push([n, [head, ...rows.filter(r => r[0] === k), ...legend]]);
   });
   download('SSU_SPORT_note_' + new Date().toISOString().slice(0, 10) + '.xlsx', buildXlsx(sheets), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
@@ -1103,11 +1116,12 @@ function buildXlsx(sheets) {
   files.push(['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
   files.push(['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc(s[0].slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>']);
   files.push(['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
-  files.push(['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>']);
+  files.push(['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFC00000"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF000000"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>']);
   sheets.forEach((s, si) => {
     const rows = s[1].map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => {
-      if (v === '' || v === null || v === undefined) return '';
-      const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+      let sty = null; if (v && typeof v === 'object') { sty = v.s; v = v.v; }   // cella con stile: {v, s} (2 = rosso, 3 = nero)
+      if (v === '' || v === null || v === undefined) return sty === 3 ? '<c r="' + colName(ci) + (ri + 1) + '" s="3"/>' : '';
+      const ref = colName(ci) + (ri + 1), st = sty ? ' s="' + sty + '"' : (ri === 0 ? ' s="1"' : '');
       if (typeof v === 'number' || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && ri > 0 && !/^0\d/.test(v) && v.length < 12)) return '<c r="' + ref + '"' + st + '><v>' + Number(v) + '</v></c>';
       return '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
     }).join('') + '</row>').join('');
