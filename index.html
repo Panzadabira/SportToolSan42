@@ -38,7 +38,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:10
 .grid td.pt{color:var(--pri)}
 .grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
 .pn{display:none}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-bottom:10px}.pick{min-height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.pick.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
 .timerbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}.clock{font:700 28px/1 ui-monospace,Menlo,monospace;min-width:104px}.grplbl{display:flex;align-items:center;gap:6px;font-size:13px}.in.grp{width:120px;min-width:0!important}.clock.over{color:#c00}.timerbar .btn[disabled]{opacity:.4}
 .grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
 .stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
@@ -530,6 +530,7 @@ for (let i = 1; i <= 5; i++) {
 
 Object.assign(DICT, {
   'Cronometro': { de: 'Stoppuhr', fr: 'Chronomètre' }, 'Cronometro 12 minuti': { de: 'Stoppuhr 12 Minuten', fr: 'Chronomètre 12 minutes' },
+  'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
   'Numeri (pettorine) che stanno eseguendo il test': { de: 'Nummern (Startnummern), die den Test ausführen', fr: 'Numéros (dossards) qui font le test' }, 'es. 1-8, 12': { de: 'z. B. 1-8, 12', fr: 'p. ex. 1-8, 12' },
   'Timer FTA': { de: 'Timer FTA', fr: 'Minuteur FTA' }, '⏱ TIMER': { de: '⏱ TIMER', fr: '⏱ MINUTEUR' }, 'Chiudi': { de: 'Schliessen', fr: 'Fermer' }, 'Annulla ultimo': { de: 'Letzten rückgängig', fr: 'Annuler le dernier' },
@@ -857,7 +858,17 @@ function renderTimer(main) {
   const seg = el('div', { class: 'seg' }, Object.entries(TIMER_TESTS).map(([k, v]) => el('button', { class: timerTest === k ? 'on' : '', onclick: () => { timerTest = k; try { localStorage.setItem('sportpruefung_timertest', k); } catch (e) {} timerUndo = []; render(); } }, v.label)));
   main.append(el('div', { class: 'bar' }, el('h2', {}, 'Timer FTA'), seg, el('button', { class: 'btn', onclick: () => { timerOpen = false; clearInterval(timerIv); render(); } }, 'Chiudi'),
     el('button', { class: 'btn', disabled: !timerUndo.length, onclick: () => { const u = timerUndo.pop(); const p = state.persons[u.i]; if (u.old) p.fta[T0.key] = u.old; else delete p.fta[T0.key]; save(); render(); } }, 'Annulla ultimo')));
-  main.append(timerBar(), el('p', { class: 'hint' }, el('b', {}, T0.full), ' – ', timerTest === 'plank' ? 'tocca la postazione quando la persona smette.' : 'tocca la postazione quando la persona arriva.'));
+  main.append(timerBar());
+  if (!timerSt.start) { // prima del Via: scegli i numeri toccandoli
+    const sel = new Set([...(parseGroup(groupText) || [])].filter(n => n > 0));
+    const setGroup = set => { const a = [...set].sort((x, y) => x - y), out = []; for (let k = 0; k < a.length; k++) { let j = k; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > k + 1 ? a[k] + '-' + a[j] : a.slice(k, j + 1).join(', ')); k = j; } groupText = out.join(', ') || '0'; try { localStorage.setItem(GROUP_KEY, groupText); } catch (x) {} render(); };
+    const cand = state.persons.map((p, i) => [p, i + 1]).filter(([p]) => matches(p) && !((p.fta || {}).stato));
+    main.append(el('div', { class: 'bar' }, el('b', {}, 'Tocca i numeri che eseguono il test'),
+      el('button', { class: 'btn', onclick: () => setGroup(new Set(cand.map(c => c[1]))) }, 'Seleziona tutti'),
+      el('button', { class: 'btn', onclick: () => setGroup(new Set()) }, 'Nessuno')),
+      el('div', { class: 'picks' }, cand.map(([p, n]) => el('button', { class: 'pick' + (sel.has(n) ? ' on' : ''), title: (p.name + ' ' + p.vorname).trim(), onclick: () => { const s = new Set(sel); if (s.has(n)) s.delete(n); else s.add(n); setGroup(s); } }, String(n)))));
+  }
+  main.append(el('p', { class: 'hint' }, el('b', {}, T0.full), ' – ', timerTest === 'plank' ? 'tocca la postazione quando la persona smette.' : 'tocca la postazione quando la persona arriva.'));
   // postazioni = persone scelte (numeri in gara), in ordine di numero; chi è assente/dispensato/licenziato resta fuori
   const list = state.persons.map((p, i) => [p, i]).filter(([p, i]) => matches(p) && (!gs || gs.has(i + 1)) && !((p.fta || {}).stato));
   if (!list.length) { main.append(el('p', { class: 'empty' }, 'Nessuna persona da mostrare. Controlla i numeri in gara e la classe.')); return; }
