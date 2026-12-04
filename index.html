@@ -458,7 +458,7 @@ const DICT = {
   'Dati caricati ({0} persone)': { de: 'Daten geladen ({0} Personen)', fr: 'Données chargées ({0} personnes)' }, 'Pronto': { de: 'Bereit', fr: 'Prêt' },
   'presente': { de: 'anwesend', fr: 'présent' }, 'assente': { de: 'abwesend', fr: 'absent' }, 'dispensato': { de: 'dispensiert', fr: 'dispensé' }, 'licenziato': { de: 'entlassen', fr: 'licencié' },
   'Compila a blocco': { de: 'Blockweise ausfüllen', fr: 'Remplir en bloc' }, 'Compila': { de: 'Ausfüllen', fr: 'Remplir' }, '(vuoto)': { de: '(leer)', fr: '(vide)' },
-  'Scrivi un valore una volta e applicalo a tante persone (es. la classe a tutto il plotone).': { de: 'Einen Wert einmal eingeben und auf viele Personen anwenden (z. B. die Klasse für den ganzen Zug).', fr: 'Saisir une valeur une seule fois et l’appliquer à beaucoup de personnes (p. ex. la classe pour toute la section).' },
+  'Scrivi un valore una volta e applicalo a tante persone (es. la classe a tutta la sezione).': { de: 'Einen Wert einmal eingeben und auf viele Personen anwenden (z. B. die Klasse für den ganzen Zug).', fr: 'Saisir une valeur une seule fois et l’appliquer à beaucoup de personnes (p. ex. la classe pour toute la section).' },
   'Colonna: ': { de: 'Spalte: ', fr: 'Colonne : ' }, 'Valore: ': { de: 'Wert: ', fr: 'Valeur : ' }, 'Dalla persona n. ': { de: 'Von Person Nr. ', fr: 'De la personne n° ' }, ' alla n. ': { de: ' bis Nr. ', fr: ' à n° ' },
   ' sovrascrivi i valori già presenti': { de: ' bereits vorhandene Werte überschreiben', fr: ' écraser les valeurs déjà présentes' }, ' solo le persone trovate dalla ricerca': { de: ' nur die von der Suche gefundenen Personen', fr: ' seulement les personnes trouvées par la recherche' },
   '{0} persone verranno compilate': { de: '{0} Personen werden ausgefüllt', fr: '{0} personnes seront remplies' }, '{0} celle compilate': { de: '{0} Zellen ausgefüllt', fr: '{0} cellules remplies' },
@@ -478,7 +478,7 @@ const HDR = {
   'Name': { it: 'Cognome', fr: 'Nom' }, 'Vorname': { it: 'Nome', fr: 'Prénom' },
   'Versicherten-Nr.\n756.0000.0000.00': { it: 'N. assicurato AVS\n756.0000.0000.00', fr: 'N° d’assuré AVS\n756.0000.0000.00' },
   'Jahrgang': { it: 'Anno di nascita', fr: 'Année de naissance' }, 'Geschl.\nm/f': { it: 'Sesso\nm/f', fr: 'Sexe\nm/f' }, 'Geschl.': { it: 'Sesso', fr: 'Sexe' }, 'J./Geschl.': { it: 'A./Sesso', fr: 'An./Sexe' },
-  'Anstellung': { it: 'Impiego', fr: 'Engagement' }, 'Grad': { it: 'Grado', fr: 'Grade' }, 'Klasse / Zug': { it: 'Classe / Plotone', fr: 'Classe / Section' },
+  'Anstellung': { it: 'Impiego', fr: 'Engagement' }, 'Grad': { it: 'Grado', fr: 'Grade' }, 'Klasse / Zug': { it: 'Classe / Sezione', fr: 'Classe / Section' },
   'Grösse\n[cm]': { it: 'Statura\n[cm]', fr: 'Taille\n[cm]' }, 'Gewicht\n[kg]': { it: 'Peso\n[kg]', fr: 'Poids\n[kg]' }, 'Taille\n[cm]': { it: 'Girovita\n[cm]', fr: 'Tour de taille\n[cm]' },
   'Sport-\nverhalten\n[Pt]': { it: 'Comporta-\nmento sportivo\n[Pt]', fr: 'Comporte-\nment sportif\n[Pt]' },
   'Taille:\nGrösse': { it: 'Girovita:\nstatura', fr: 'Tour de taille :\ntaille' }, 'Bew.\nT:G': { it: 'Val.\nG:S', fr: 'Éval.\nTT:T' },
@@ -540,6 +540,7 @@ Object.assign(DICT, {
   'Azzerare i cronometri delle persone mostrate? I risultati già salvati restano.': { de: 'Zeitmesser der angezeigten Personen zurücksetzen? Gespeicherte Resultate bleiben.', fr: 'Remettre à zéro les chronos des personnes affichées ? Les résultats enregistrés restent.' },
   'KKT – 12 min': { de: 'KKT – 12 Min.', fr: 'KKT – 12 min' }, 'tocca la tessera per far partire quella persona; durante la prova ogni tocco = +1 giro (− per correggere). Da 11:00 la tessera lampeggia; a 12:00 si ferma: toccala per inserire giri e ostacolo.': { de: 'Kachel antippen, um diese Person zu starten; während des Laufs zählt jedes Antippen +1 Runde (− zum Korrigieren). Ab 11:00 blinkt die Kachel; bei 12:00 stoppt sie: antippen, um Runden und Hindernis einzugeben.', fr: 'Touche la tuile pour faire partir la personne ; pendant l’épreuve chaque touche = +1 tour (− pour corriger). Dès 11:00 la tuile clignote ; à 12:00 elle s’arrête : touche-la pour saisir tours et obstacle.' },
   'Annulla la partenza di questa persona': { de: 'Start dieser Person abbrechen', fr: 'Annuler le départ de cette personne' }, 'Annullare la partenza di questa persona? Cronometro e giri contati vanno a zero.': { de: 'Start dieser Person abbrechen? Zeit und gezählte Runden werden auf null gesetzt.', fr: 'Annuler le départ de cette personne ? Chrono et tours comptés repartent à zéro.' },
+  'Giri e ostacoli (a mano)': { de: 'Runden und Hindernisse (manuell)', fr: 'Tours et obstacles (manuel)' },
   'Tutta la classe': { de: 'Ganze Klasse', fr: 'Toute la classe' }, 'Deseleziona classe': { de: 'Klasse abwählen', fr: 'Désélectionner la classe' },
   'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
@@ -999,7 +1000,7 @@ function render() {
     bar.insertBefore(el('select', { class: 'klasse-filter', disabled: !klassen.length, title: klassen.length ? '' : tr('Nessuna classe inserita: compila la colonna Classe in Persone.'), onchange: e => { filterKlasse = e.target.value; render(); } }, el('option', { value: '' }, 'Tutte le classi'), klassen.map(k => el('option', { value: k, selected: k === filterKlasse }, k))), bar.querySelector('.search'));
   }
   if (MODE[cur] !== undefined) {
-    const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
+    const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli (a mano)']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
     bar.insertBefore(seg, bar.children[1]);
     if (cur === 'kkt' && state.persons.length) bar.insertBefore(el('button', { class: 'btn pri', onclick: () => { kktOpen = true; render(); } }, '⏱ TIMER'), bar.children[2]);
     if (cur === 'fta' && state.persons.length) bar.insertBefore(el('button', { class: 'btn pri', onclick: () => { timerOpen = true; render(); } }, '⏱ TIMER'), bar.children[2]);
@@ -1359,7 +1360,7 @@ function fillDialog() {
   const upd = () => { info.textContent = fmtT('{0} persone verranno compilate', targets().length); };
   colSel.addEventListener('change', buildVal); [from, to, over, onlyF].forEach(x => x.addEventListener('input', upd));
   const dlg = openDialog([el('h3', {}, 'Compila a blocco'),
-    el('p', { class: 'hint' }, 'Scrivi un valore una volta e applicalo a tante persone (es. la classe a tutto il plotone).'),
+    el('p', { class: 'hint' }, 'Scrivi un valore una volta e applicalo a tante persone (es. la classe a tutta la sezione).'),
     el('p', {}, el('b', {}, 'Colonna: '), colSel), el('p', {}, el('b', {}, 'Valore: '), valBox),
     el('p', {}, 'Dalla persona n. ', from, ' alla n. ', to),
     el('label', { class: 'rad' }, over, ' sovrascrivi i valori già presenti'),
