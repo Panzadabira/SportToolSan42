@@ -515,7 +515,7 @@ const HDR = {
   'FTA – Fitnesstest der Armee': { it: 'FTA – Test di fitness dell’esercito', fr: 'FTA – Test de fitness de l’armée' },
   'KKT – Kampfkonditionstest': { it: 'KKT – Test di condizione fisica di combattimento', fr: 'KKT – Test de condition physique de combat' },
   'FTA Grösse': { it: 'FTA Statura', fr: 'FTA Taille' }, 'FTA Gewicht': { it: 'FTA Peso', fr: 'FTA Poids' }, 'FTA Taille': { it: 'FTA Girovita', fr: 'FTA Tour de taille' },
-  'FTA Sportverhalten': { it: 'FTA Comportamento sportivo', fr: 'FTA Comportement sportif' }, 'FTA Medizinball': { it: 'FTA Palla medica', fr: 'FTA Médecine-ball' },
+  'FTA Sportverhalten': { it: 'FTA Comportamento sportivo', fr: 'FTA Comportement sportif' }, 'FTA Medizinball': { it: 'FTA Palla medica', fr: 'FTA Médecine-ball' }, 'HiBa Versuche': { it: 'HiBa Tentativi', fr: 'HiBa Essais' },
   'FTA Rumpfkraft': { it: 'FTA Forza del tronco', fr: 'FTA Force du tronc' }, 'FTA Standweitsprung': { it: 'FTA Salto in lungo da fermo', fr: 'FTA Saut en longueur sans élan' },
   'FTA Einbeinstand': { it: 'FTA Equilibrio su una gamba', fr: 'FTA Équilibre sur une jambe' }, 'FTA Ausdauer': { it: 'FTA Resistenza', fr: 'FTA Endurance' },
   'FTA 20m-Pendel': { it: 'FTA Navetta 20 m', fr: 'FTA Navette 20 m' }, 'FTA Walking': { it: 'FTA Walking', fr: 'FTA Walking' }, 'KKT Punkte': { it: 'KKT Punti', fr: 'KKT Points' },
@@ -531,6 +531,7 @@ for (let i = 1; i <= 5; i++) {
 Object.assign(DICT, {
   'Cronometro': { de: 'Stoppuhr', fr: 'Chronomètre' }, 'Cronometro 12 minuti': { de: 'Stoppuhr 12 Minuten', fr: 'Chronomètre 12 minutes' },
   'Nessuna classe inserita: compila la colonna Classe in Persone.': { de: 'Keine Klasse erfasst: Spalte Klasse in Personen ausfüllen.', fr: 'Aucune classe saisie : remplis la colonne Classe dans Personnes.' },
+  'tutti i tentativi': { de: 'alle Versuche', fr: 'tous les essais' },
   'Tutta la classe': { de: 'Ganze Klasse', fr: 'Toute la classe' }, 'Deseleziona classe': { de: 'Klasse abwählen', fr: 'Désélectionner la classe' },
   'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
@@ -1135,6 +1136,13 @@ const FIELD_LABEL = { 'fta.stato': 'FTA Anwesenheit', 'kkt.stato': 'KKT Anwesenh
 // valori finali calcolati dai tentativi (se ci sono tentativi, il finale è sempre derivato)
 const DERIVED = { 'fta.ball': ['ballV1', 'ballV2', 'ballV3'], 'fta.stand': ['standV1', 'standV2', 'standV3'], 'fta.einbein': ['einL', 'einR'], 'kkt.punkte': ['giri', 'ostacoli'] };
 const OBST_PER_LAP = 12;
+// gruppi di risultati che si importano insieme in caso di conflitto (tutti i tentativi + finale derivato)
+const MERGE_GROUPS = [
+  { g: 'fta', fields: ['ballV1', 'ballV2', 'ballV3'], final: 'ball', label: 'FTA Medizinball' },
+  { g: 'fta', fields: ['standV1', 'standV2', 'standV3'], final: 'stand', label: 'FTA Standweitsprung' },
+  { g: 'fta', fields: ['einL', 'einR'], final: 'einbein', label: 'FTA Einbeinstand' },
+  { g: 'kkt', fields: ['giri', 'ostacoli'], final: 'punkte', label: 'KKT Punkte' },
+  { g: 'hiba', fields: ['v1', 'v2', 'v3', 'v4', 'v5'], final: null, label: 'HiBa Versuche' }];
 function deriveVal(p, key) {
   const [g] = key.split('.'), vals = DERIVED[key].map(x => getRes(p, g, x));
   if (vals.every(v => v === '')) return null;
@@ -1187,18 +1195,24 @@ async function mergeFromFiles(fileList) {
       if (!lp) { skipped.push([name, plabel(ip) + ' (' + (ip.jahrgang || '–') + ')', 'non è nella lista di questo tablet']); return; }
       if (!same(lp, ip)) { skipped.push([name, plabel(ip) + ' (' + (ip.jahrgang || '–') + ')', fmtT('stesso ID ma dati diversi da {0} ({1}): non unito', plabel(lp), lp.jahrgang || '–')]); return; }
       matched++;
-      RES_FIELDS.forEach(([g, k]) => {
-        const iv = getRes(ip, g, k); if (!iv) return;
-        if (DERIVED[g + '.' + k] && (hasAttempts(ip, g + '.' + k) || hasAttempts(lp, g + '.' + k))) return; // finale derivato dai tentativi
-        const lv = getRes(lp, g, k);
-        if (!lv) { setRes(lp, g, k, iv); added++; if (!log.has(lp.id)) log.set(lp.id, []); log.get(lp.id).push(tr(FIELD_LABEL[g + '.' + k]) + ' = ' + iv); }
-        else if (lv !== iv) conflicts.push({ id: lp.id, who: plabel(lp), g, k, local: lv, incoming: iv, file: name, choice: 'local' });
+      const grouped = new Set(MERGE_GROUPS.flatMap(G => [...G.fields, G.final].filter(Boolean).map(k => G.g + '.' + k)));
+      const units = [...MERGE_GROUPS.map(G => ({ g: G.g, label: G.label, multi: true, fieldsOf: (a, b) => (G.final && !(hasAttempts(a, G.g + '.' + G.final) || hasAttempts(b, G.g + '.' + G.final))) ? [G.final] : G.fields })),
+        ...RES_FIELDS.filter(([g, k]) => !grouped.has(g + '.' + k)).map(([g, k]) => ({ g, label: FIELD_LABEL[g + '.' + k], multi: false, fieldsOf: () => [k] }))];
+      units.forEach(U => {
+        const fl = U.fieldsOf(lp, ip), iv = fl.map(k => getRes(ip, U.g, k)), lv = fl.map(k => getRes(lp, U.g, k));
+        if (iv.every(v => !v)) return;
+        if (iv.some((v, n) => v && lv[n] && v !== lv[n])) {
+          const show = a => a.map(v => v || '–').join(' / ');
+          conflicts.push({ id: lp.id, who: plabel(lp), g: U.g, fl, label: U.label, multi: U.multi && fl.length > 1, local: show(lv), incoming: show(iv), iv, file: name, choice: 'local' });
+        } else fl.forEach((k, n) => {
+          if (iv[n] && !lv[n]) { setRes(lp, U.g, k, iv[n]); added++; if (!log.has(lp.id)) log.set(lp.id, []); log.get(lp.id).push(tr(FIELD_LABEL[U.g + '.' + k]) + ' = ' + iv[n]); }
+        });
       });
     });
   });
   const radios = [];
   const confTable = conflicts.length ? el('table', { class: 'grid rang' }, el('thead', {}, el('tr', {}, ['Persona', 'Campo', 'Valore qui', 'Valore dal file', 'Tieni'].map(h => el('th', {}, h)))),
-    el('tbody', {}, conflicts.map((c, i) => el('tr', {}, el('td', {}, c.who), el('td', {}, FIELD_LABEL[c.g + '.' + c.k]), el('td', {}, c.local), el('td', {}, c.incoming + '  (' + c.file + ')'),
+    el('tbody', {}, conflicts.map((c, i) => el('tr', {}, el('td', {}, c.who), el('td', {}, tr(c.label) + (c.multi ? ' (' + tr('tutti i tentativi') + ')' : '')), el('td', {}, c.local), el('td', {}, c.incoming + '  (' + c.file + ')'),
       el('td', {}, ['local', 'incoming'].map(v => el('label', { class: 'rad' }, el('input', { type: 'radio', name: 'c' + i, value: v, checked: v === 'local', onchange: () => { c.choice = v; } }), v === 'local' ? 'qui' : 'file'))))))) : null;
   const dlg = openDialog([el('h3', {}, 'Unione dati'),
     errors.length ? el('p', { class: 'warnp' }, errors.join(' · ')) : '',
@@ -1209,7 +1223,7 @@ async function mergeFromFiles(fileList) {
       el('button', { class: 'btn', onclick: () => { conflicts.forEach(c => c.choice = 'incoming'); dlg.querySelectorAll('input[type=radio][value=incoming]').forEach(r => r.checked = true); } }, 'Prendi tutti dal file')), el('div', { class: 'wrap sm' }, confTable)) : '',
     log.size ? el('details', {}, el('summary', {}, fmtT('Cosa viene aggiunto ({0} persone)', log.size)), el('ul', {}, [...log.entries()].map(([id, arr]) => el('li', {}, el('b', {}, plabel(byId.get(id)) + ': '), arr.join(', '))))) : '',
     el('div', { class: 'bar' }, el('button', { class: 'btn pri', onclick: () => {
-      conflicts.forEach(c => { if (c.choice === 'incoming') setRes(byId.get(c.id), c.g, c.k, c.incoming); });
+      conflicts.forEach(c => { if (c.choice === 'incoming') c.fl.forEach((k, n) => setRes(byId.get(c.id), c.g, k, c.iv[n])); });
       state.persons = work; deriveAll(); save(); dlg.close(); render(); setStatus(fmtT('Unione completata: {0} valori aggiunti, {1} conflitti risolti dal file', added, conflicts.filter(c => c.choice === 'incoming').length));
     } }, 'Applica unione'), el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla (non cambia nulla)'))]);
 }
