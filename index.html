@@ -38,7 +38,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:10
 .grid td.pt{color:var(--pri)}
 .grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
 .pn{display:none}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
 .timerbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}.clock{font:700 28px/1 ui-monospace,Menlo,monospace;min-width:104px}.grplbl{display:flex;align-items:center;gap:6px;font-size:13px}.in.grp{width:120px;min-width:0!important}.clock.over{color:#c00}.timerbar .btn[disabled]{opacity:.4}
 .grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
 .stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
@@ -533,9 +533,13 @@ Object.assign(DICT, {
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
   'Numeri (pettorine) che stanno eseguendo il test': { de: 'Nummern (Startnummern), die den Test ausführen', fr: 'Numéros (dossards) qui font le test' }, 'es. 1-8, 12': { de: 'z. B. 1-8, 12', fr: 'p. ex. 1-8, 12' },
   'Timer FTA': { de: 'Timer FTA', fr: 'Minuteur FTA' }, '⏱ TIMER': { de: '⏱ TIMER', fr: '⏱ MINUTEUR' }, 'Chiudi': { de: 'Schliessen', fr: 'Fermer' }, 'Annulla ultimo': { de: 'Letzten rückgängig', fr: 'Annuler le dernier' },
-  'Plank': { de: 'Plank', fr: 'Planche' }, 'Corsa': { de: 'Lauf', fr: 'Course' }, 'Premi prima “Via”.': { de: 'Zuerst «Start» drücken.', fr: 'Appuie d’abord sur «Départ».' },
-  'Plank: tocca il numero quando la persona smette. Il tempo va in Rumpfkraft [s].': { de: 'Plank: Nummer antippen, wenn die Person aufhört. Die Zeit geht in Rumpfkraft [s].', fr: 'Planche: touche le numéro quand la personne s’arrête. Le temps va dans Rumpfkraft [s].' },
-  'Corsa: tocca il numero quando la persona arriva. Il tempo va in Ausdauer Rundbahn [m:ss].': { de: 'Lauf: Nummer antippen, wenn die Person ins Ziel kommt. Die Zeit geht in Ausdauer Rundbahn [m:ss].', fr: 'Course: touche le numéro quand la personne arrive. Le temps va dans Ausdauer Rundbahn [m:ss].' },
+  'Forza del tronco': { de: 'Rumpfkraft', fr: 'Force du tronc' }, 'Pista di atletica': { de: 'Rundbahn', fr: 'Piste de course' }, 'Navetta 20 m': { de: '20m-Pendellauf', fr: 'Navette 20m' },
+  'Test globale della forza del tronco [s] (Plank)': { de: 'Globaler Rumpfkrafttest [s] (Plank)', fr: 'Test global de la force du tronc [s] (planche)' },
+  'Test di resistenza pista di atletica [min:sec]': { de: 'Ausdauertest Rundbahn [min:sec]', fr: 'Test d’endurance piste de course [min:sec]' },
+  'Test di resistenza 20m test navetta [min:sec]': { de: 'Ausdauertest 20m-Pendellauf [min:sec]', fr: 'Test d’endurance course navette 20m [min:sec]' },
+  'tocca la postazione quando la persona smette.': { de: 'Posten antippen, wenn die Person aufhört.', fr: 'touche le poste quand la personne s’arrête.' },
+  'tocca la postazione quando la persona arriva.': { de: 'Posten antippen, wenn die Person ins Ziel kommt.', fr: 'touche le poste quand la personne arrive.' },
+  'postazioni': { de: 'Posten', fr: 'postes' }, 'Post.': { de: 'Posten', fr: 'Poste' },
   'Nessuna persona da mostrare. Controlla i numeri in gara e la classe.': { de: 'Keine Personen anzuzeigen. Prüfe die Nummern und die Klasse.', fr: 'Aucune personne à afficher. Vérifie les numéros et la classe.' },
   'Via': { de: 'Start', fr: 'Départ' }, 'Stop': { de: 'Stopp', fr: 'Stop' }, 'Azzera': { de: 'Zurücksetzen', fr: 'Remise à zéro' },
   'Premi ⏱ accanto alla cella quando la persona finisce.': { de: 'Drücke ⏱ neben dem Feld, wenn die Person fertig ist.', fr: 'Appuie sur ⏱ à côté de la cellule quand la personne a terminé.' },
@@ -841,26 +845,32 @@ function timerBar() {
     gsz ? el('button', { class: 'btn', onclick: () => { groupText = ''; try { localStorage.setItem(GROUP_KEY, ''); } catch (x) {} render(); } }, 'Tutti') : '');
 }
 // schermata TIMER (solo FTA): Plank = Rumpfkraft [s], Corsa = Ausdauer Rundbahn [m:ss]
-let timerOpen = false, timerTest = (() => { try { return localStorage.getItem('sportpruefung_timertest') || 'plank'; } catch (e) { return 'plank'; } })(), timerUndo = [];
-const TIMER_TESTS = { plank: { key: 'rumpf', mode: 's', label: 'Plank' }, corsa: { key: 'ausd', mode: 'ms', label: 'Corsa' } };
+let timerOpen = false, timerTest = (() => { try { const t = localStorage.getItem('sportpruefung_timertest'); return ['plank', 'pista', 'navetta'].includes(t) ? t : 'plank'; } catch (e) { return 'plank'; } })(), timerUndo = [];
+// nomi ufficiali dal Masterblatt (Globaler Rumpfkrafttest, Ausdauertest Rundbahn, Ausdauertest 20m-Pendellauf)
+const TIMER_TESTS = {
+  plank: { key: 'rumpf', mode: 's', label: 'Forza del tronco', full: 'Test globale della forza del tronco [s] (Plank)' },
+  pista: { key: 'ausd', mode: 'ms', label: 'Pista di atletica', full: 'Test di resistenza pista di atletica [min:sec]' },
+  navetta: { key: 'pendel', mode: 'ms', label: 'Navetta 20 m', full: 'Test di resistenza 20m test navetta [min:sec]' }
+};
 function renderTimer(main) {
   const T0 = TIMER_TESTS[timerTest], gs = parseGroup(groupText);
   const seg = el('div', { class: 'seg' }, Object.entries(TIMER_TESTS).map(([k, v]) => el('button', { class: timerTest === k ? 'on' : '', onclick: () => { timerTest = k; try { localStorage.setItem('sportpruefung_timertest', k); } catch (e) {} timerUndo = []; render(); } }, v.label)));
   main.append(el('div', { class: 'bar' }, el('h2', {}, 'Timer FTA'), seg, el('button', { class: 'btn', onclick: () => { timerOpen = false; clearInterval(timerIv); render(); } }, 'Chiudi'),
     el('button', { class: 'btn', disabled: !timerUndo.length, onclick: () => { const u = timerUndo.pop(); const p = state.persons[u.i]; if (u.old) p.fta[T0.key] = u.old; else delete p.fta[T0.key]; save(); render(); } }, 'Annulla ultimo')));
-  main.append(timerBar(), el('p', { class: 'hint' }, timerTest === 'plank' ? 'Plank: tocca il numero quando la persona smette. Il tempo va in Rumpfkraft [s].' : 'Corsa: tocca il numero quando la persona arriva. Il tempo va in Ausdauer Rundbahn [m:ss].'));
+  main.append(timerBar(), el('p', { class: 'hint' }, el('b', {}, T0.full), ' – ', timerTest === 'plank' ? 'tocca la postazione quando la persona smette.' : 'tocca la postazione quando la persona arriva.'));
+  // postazioni = persone scelte (numeri in gara), in ordine di numero; chi è assente/dispensato/licenziato resta fuori
   const list = state.persons.map((p, i) => [p, i]).filter(([p, i]) => matches(p) && (!gs || gs.has(i + 1)) && !((p.fta || {}).stato));
   if (!list.length) { main.append(el('p', { class: 'empty' }, 'Nessuna persona da mostrare. Controlla i numeri in gara e la classe.')); return; }
   const val = p => String((p.fta || {})[T0.key] ?? '').trim();
-  list.sort((a, b) => (!!val(a[0]) - !!val(b[0])) || a[1] - b[1]);
-  main.append(el('div', { class: 'tiles' }, list.map(([p, i]) => {
+  main.append(el('p', { class: 'hint' }, list.length + ' ' + tr('postazioni')),
+    el('div', { class: 'tiles' }, list.map(([p, i], k) => {
     const v = val(p);
     return el('button', { class: 'tile' + (v ? ' done' : ''), onclick: () => {
       const ms = timerElapsed();
       if (ms === null) { setStatus('Premi prima “Via”.'); return; }
       if (v && !confirm(tr('Sovrascrivere il valore esistente?'))) return;
       p.fta = p.fta || {}; timerUndo.push({ i, old: v }); p.fta[T0.key] = fmtElapsed(ms, T0.mode); save(); render();
-    } }, el('b', {}, String(i + 1)), el('small', {}, (p.name + ' ' + p.vorname).trim() || '—'), v ? el('span', { class: 'tt' }, v) : '');
+    } }, el('span', { class: 'post' }, tr('Post.') + ' ' + (k + 1)), el('b', {}, String(i + 1)), el('small', {}, (p.name + ' ' + p.vorname).trim() || '—'), v ? el('span', { class: 'tt' }, v) : '');
   })));
 }
 function render() {
@@ -881,13 +891,13 @@ function render() {
   if (MODE[cur] !== undefined) {
     const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
     bar.insertBefore(seg, bar.children[1]);
+    if (cur === 'fta' && state.persons.length) bar.insertBefore(el('button', { class: 'btn pri', onclick: () => { timerOpen = true; render(); } }, '⏱ TIMER'), bar.children[2]);
   }
   if (cur === 'persone' && !state.locked) bar.append(el('button', { class: 'btn pri', onclick: () => { state.persons.push(newPerson()); save(); render(); setTimeout(() => { const r = $('#main tbody tr:last-child input'); r && r.focus(); r && r.scrollIntoView({ block: 'center' }); }, 30); } }, '+ Persona'),
     el('button', { class: 'btn', onclick: pasteDialog }, 'Incolla lista da Excel'));
   if (!(cur === 'persone' && state.locked) && ['persone', 'fta', 'kkt', 'hiba', 'msl'].includes(cur) && state.persons.length) bar.append(el('button', { class: 'btn', onclick: fillDialog }, 'Compila a blocco'));
   if (cur === 'persone' && state.locked) bar.append(el('span', { class: 'lockbadge' }, '🔒 Lista bloccata: si inseriscono solo risultati. Sblocca in Dati.'));
   if (['fta', 'kkt', 'hiba', 'msl'].includes(cur)) bar.append(el('button', { class: 'btn', onclick: () => pasteResultsDialog(cur) }, 'Incolla risultati'));
-  if (cur === 'fta' && state.persons.length) bar.append(el('button', { class: 'btn pri', onclick: () => { timerOpen = true; render(); } }, '⏱ TIMER'));
   const hint = { fta: 'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.',
     kkt: 'Inserisci i punti del KKT. "disp" = dispensato.', hiba: 'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.',
     msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
