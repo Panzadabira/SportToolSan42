@@ -68,10 +68,10 @@ tr.st-licenziato td{background:#e4e6ea!important;color:#667}tr.st-licenziato inp
 @media (max-width:700px),(max-height:520px){
  header{padding:6px 10px;gap:8px}header h1{display:none}#status{font-size:11px}
  main{padding:8px}.search,.klasse-filter+.search{margin-left:0;flex:1 1 40%;min-width:0;width:auto}.klasse-filter{margin-left:0;flex:1 1 45%;min-width:0;width:auto;padding:8px 6px;font-size:1em}.search{padding:8px 10px}
- .sx{display:none}.cnt .cb{width:36px}.cnt input.cin{width:46px;min-width:46px!important}
+ .sx,.fn{display:none}.grid.fit{width:100%;table-layout:fixed}.grid.fit .in,.grid.fit select.in{min-width:0!important;width:100%}.grid.fit th.stick2,.grid.fit td.stick2{width:84px}.cnt .cb{width:36px}.cnt input.cin{width:46px;min-width:46px!important}
  .clock{font-size:26px}.tiles{grid-template-columns:repeat(3,1fr)}
- .stick1{display:none!important}.pn{display:inline-block;min-width:26px;margin-right:4px;padding:1px 5px;border-radius:6px;background:#1f5fbf;color:#fff;font-size:13px;text-align:center}.stick2{left:0!important;min-width:96px!important;max-width:112px;white-space:normal!important;font-size:13px;line-height:1.2;padding:4px 6px!important;box-shadow:2px 0 4px -2px rgba(0,0,0,.25)}
- .grid th.stick2{min-width:96px!important}
+ .stick1{display:none!important}.pn{display:inline-block;min-width:26px;margin-right:4px;padding:1px 5px;border-radius:6px;background:#1f5fbf;color:#fff;font-size:13px;text-align:center}.stick2{left:0!important;min-width:84px!important;max-width:100px;white-space:normal!important;font-size:13px;line-height:1.2;padding:4px 6px!important;box-shadow:2px 0 4px -2px rgba(0,0,0,.25)}
+ .grid th.stick2{min-width:84px!important}
  .grid th{font-size:12px;padding:5px 4px}
  .grid td{padding:3px 4px}
  .grid td.muted{font-size:11px}
@@ -750,7 +750,7 @@ const rowCls = (kind, p) => { const st = ((p && p[kind]) || {}).stato; return st
 function renderTable(kind) {
   const spec = SPEC[specKey(kind)], persons = state.persons.map((p, i) => [p, i]).filter(([p]) => matches(p));
   const head = el('tr', {}, el('th', { class: 'stick1' }, 'Nr.'));
-  if (kind !== 'persone') head.append(el('th', { class: 'stick2' }, 'Name / Vorname'), el('th', { class: 'sx' }, 'J./Geschl.'));
+  if (kind !== 'persone') { const hn = tr('Name / Vorname').split(' / '); head.append(el('th', { class: 'stick2' }, el('span', {}, hn[0]), hn[1] ? el('span', { class: 'fn' }, ' / ' + hn[1]) : ''), el('th', { class: 'sx' }, 'J./Geschl.')); }
   spec.forEach(c => { if (!c.hide) head.append(el('th', { class: c.t === 'out' ? 'outh' : '' }, c.h)); });
   if (kind === 'persone') head.append(el('th', {}, ''));
   const tb = el('tbody');
@@ -758,12 +758,13 @@ function renderTable(kind) {
     const calc = kind === 'persone' ? null : calcAll(T, p);
     const tr = el('tr', { 'data-i': i, class: rowCls(kind, p) });
     tr.append(el('td', { class: 'stick1 nr' }, i + 1));
-    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, el('b', { class: 'pn' }, String(i + 1)), (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
+    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, el('b', { class: 'pn' }, String(i + 1)), el('span', {}, p.name || p.vorname || '—'), p.name && p.vorname ? el('span', { class: 'fn' }, ' ' + p.vorname) : ''), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
     spec.forEach((col, ci) => { if (col.hide) return; const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
     if (kind === 'persone') tr.append(el('td', {}, state.locked ? '' : el('button', { class: 'x', title: 'Elimina persona', 'data-del': i }, '×')));
     tb.append(tr);
   });
-  const tbl = el('table', { class: 'grid' }, el('thead', {}, head), tb);
+  const nData = spec.filter(c => !c.hide).length;
+  const tbl = el('table', { class: 'grid' + (kind !== 'persone' && nData <= 3 ? ' fit' : '') }, el('thead', {}, head), tb);
   tbl.addEventListener('input', e => onInput(e, kind));
   tbl.addEventListener('change', e => onInput(e, kind));
   tbl.addEventListener('click', e => {
