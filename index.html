@@ -784,12 +784,20 @@ function renderTable(kind) {
   });
   return tbl;
 }
+// aggiorna il menu classi senza ridisegnare la pagina (mentre si scrive la classe in Persone)
+function refreshKlasseFilter() {
+  const sel = document.querySelector('select.klasse-filter'); if (!sel) return;
+  const klassen = [...new Set(state.persons.map(p => p.klasse).filter(Boolean))].sort();
+  if (sel.options.length - 1 === klassen.length && klassen.every((k, i) => sel.options[i + 1].value === k)) return;
+  sel.innerHTML = ''; sel.append(el('option', { value: '' }, 'Tutte le classi'), ...klassen.map(k => el('option', { value: k, selected: k === filterKlasse }, k)));
+  sel.disabled = !klassen.length; sel.title = klassen.length ? '' : tr('Nessuna classe inserita: compila la colonna Classe in Persone.');
+}
 function onInput(e, kind) {
   const t = e.target; if (!t.classList.contains('in')) return;
   const rowEl = t.closest('tr'), td = t.closest('td'), p = state.persons[+rowEl.dataset.i], col = SPEC[specKey(kind)][+td.dataset.ci];
   if (col.sub) { (p.msl = p.msl || {}).u = t.value; }
   else { let v = t.value; col.set(p, v); }
-  if (kind === 'persone') { save(); return; }
+  if (kind === 'persone') { save(); refreshKlasseFilter(); return; }
   derive(p);
   rowEl.className = rowCls(kind, p);
   // aggiorna celle calcolate della riga
