@@ -38,7 +38,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:10
 .grid td.pt{color:var(--pri)}
 .grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
 .pn{display:none}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px}.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 3px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}.pick b{font-size:18px;line-height:1.1}.pick small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.pick.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.pick.on small{color:#dbe6fa}.pickhd{margin:6px 0 4px}.pickhd .hint{margin:0}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px}.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 3px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}.pick b{font-size:18px;line-height:1.1}.pick small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.pick.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.pick.on small{color:#dbe6fa}.pickhd{margin:6px 0 4px}.pickhd .hint{margin:0}.ktile{position:relative;cursor:pointer;user-select:none}.ktile .kt{display:block;font-size:20px;font-weight:700}.ktile .kinfo{display:block;font-size:12px}.ktile.run{background:#e8f1ff;border-color:#1f5fbf}.ktile.warn{border-color:#c0392b;animation:kblink .8s steps(2,start) infinite}.ktile.fin{background:#fff3cd;border-color:#e0a800}.kcancel{position:absolute;top:2px;left:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;color:#c0392b;font-size:18px;cursor:pointer}.kminus{position:absolute;top:2px;right:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;font-size:18px;cursor:pointer}@keyframes kblink{0%{background:#ffd5d0}50%{background:#fff}}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
 .timerbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}.clock{font:700 28px/1 ui-monospace,Menlo,monospace;min-width:104px}.grplbl{display:flex;align-items:center;gap:6px;font-size:13px}.in.grp{width:120px;min-width:0!important}.clock.over{color:#c00}.timerbar .btn[disabled]{opacity:.4}
 .grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
 .stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
@@ -534,6 +534,12 @@ Object.assign(DICT, {
   'tutti i tentativi': { de: 'alle Versuche', fr: 'tous les essais' },
   'Esporta note (.xlsx)': { de: 'Noten exportieren (.xlsx)', fr: 'Exporter les notes (.xlsx)' },
   'non svolto': { de: 'nicht absolviert', fr: 'non effectué' }, 'Rosso = insufficiente (nota inferiore a 2)': { de: 'Rot = ungenügend (Note unter 2)', fr: 'Rouge = insuffisant (note inférieure à 2)' }, 'Nero = non svolto (motivo indicato)': { de: 'Schwarz = nicht absolviert (Grund angegeben)', fr: 'Noir = non effectué (motif indiqué)' },
+  'Timer KKT': { de: 'KKT-Timer', fr: 'Minuteur KKT' }, 'Via a tutti': { de: 'Alle starten', fr: 'Départ pour tous' }, 'Giri': { de: 'Runden', fr: 'Tours' }, 'conta ostacolo': { de: 'Hindernis zählen', fr: 'compter l’obstacle' }, 'Punti': { de: 'Punkte', fr: 'Points' },
+  'Giri completi': { de: 'Volle Runden', fr: 'Tours complets' }, 'Ostacolo raggiunto nel giro (0–11)': { de: 'Erreichtes Hindernis in der Runde (0–11)', fr: 'Obstacle atteint dans le tour (0–11)' }, 'Salva': { de: 'Speichern', fr: 'Enregistrer' }, 'Giro in meno': { de: 'Eine Runde weniger', fr: 'Un tour en moins' },
+  'Alcune persone hanno già un risultato: sovrascriverlo?': { de: 'Einige Personen haben bereits ein Resultat: überschreiben?', fr: 'Certaines personnes ont déjà un résultat : l’écraser ?' },
+  'Azzerare i cronometri delle persone mostrate? I risultati già salvati restano.': { de: 'Zeitmesser der angezeigten Personen zurücksetzen? Gespeicherte Resultate bleiben.', fr: 'Remettre à zéro les chronos des personnes affichées ? Les résultats enregistrés restent.' },
+  'KKT – 12 min': { de: 'KKT – 12 Min.', fr: 'KKT – 12 min' }, 'tocca la tessera per far partire quella persona; durante la prova ogni tocco = +1 giro (− per correggere). Da 11:00 la tessera lampeggia; a 12:00 si ferma: toccala per inserire giri e ostacolo.': { de: 'Kachel antippen, um diese Person zu starten; während des Laufs zählt jedes Antippen +1 Runde (− zum Korrigieren). Ab 11:00 blinkt die Kachel; bei 12:00 stoppt sie: antippen, um Runden und Hindernis einzugeben.', fr: 'Touche la tuile pour faire partir la personne ; pendant l’épreuve chaque touche = +1 tour (− pour corriger). Dès 11:00 la tuile clignote ; à 12:00 elle s’arrête : touche-la pour saisir tours et obstacle.' },
+  'Annulla la partenza di questa persona': { de: 'Start dieser Person abbrechen', fr: 'Annuler le départ de cette personne' }, 'Annullare la partenza di questa persona? Cronometro e giri contati vanno a zero.': { de: 'Start dieser Person abbrechen? Zeit und gezählte Runden werden auf null gesetzt.', fr: 'Annuler le départ de cette personne ? Chrono et tours comptés repartent à zéro.' },
   'Tutta la classe': { de: 'Ganze Klasse', fr: 'Toute la classe' }, 'Deseleziona classe': { de: 'Klasse abwählen', fr: 'Désélectionner la classe' },
   'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
@@ -867,16 +873,11 @@ const TIMER_TESTS = {
   pista: { key: 'ausd', mode: 'ms', label: 'Pista di atletica', full: 'Test di resistenza pista di atletica [min:sec]' },
   navetta: { key: 'pendel', mode: 'ms', label: 'Navetta 20 m', full: 'Test di resistenza 20m test navetta [min:sec]' }
 };
-function renderTimer(main) {
-  const T0 = TIMER_TESTS[timerTest], gs = parseGroup(groupText);
-  const seg = el('div', { class: 'seg' }, Object.entries(TIMER_TESTS).map(([k, v]) => el('button', { class: timerTest === k ? 'on' : '', onclick: () => { timerTest = k; try { localStorage.setItem('sportpruefung_timertest', k); } catch (e) {} timerUndo = []; render(); } }, v.label)));
-  main.append(el('div', { class: 'bar' }, el('h2', {}, 'Timer FTA'), seg, el('button', { class: 'btn', onclick: () => { timerOpen = false; clearInterval(timerIv); render(); } }, 'Chiudi'),
-    el('button', { class: 'btn', disabled: !timerUndo.length, onclick: () => { const u = timerUndo.pop(); const p = state.persons[u.i]; if (u.old) p.fta[T0.key] = u.old; else delete p.fta[T0.key]; save(); render(); } }, 'Annulla ultimo')));
-  main.append(timerBar());
-  if (!timerSt.start) { // prima del Via: scegli i numeri toccandoli
+// scelta dei numeri toccandoli (menu classe + griglia per classe + campo di testo): usata dai timer FTA e KKT
+function numberPicker(main, statoKey) {
     const sel = new Set([...(parseGroup(groupText) || [])].filter(n => n > 0));
     const setGroup = set => { const a = [...set].sort((x, y) => x - y), out = []; for (let k = 0; k < a.length; k++) { let j = k; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > k + 1 ? a[k] + '-' + a[j] : a.slice(k, j + 1).join(', ')); k = j; } groupText = out.join(', ') || '0'; try { localStorage.setItem(GROUP_KEY, groupText); } catch (x) {} render(); };
-    const cand = state.persons.map((p, i) => [p, i + 1]).filter(([p]) => (!filterKlasse || p.klasse === filterKlasse) && !((p.fta || {}).stato));
+    const cand = state.persons.map((p, i) => [p, i + 1]).filter(([p]) => (!filterKlasse || p.klasse === filterKlasse) && !((p[statoKey] || {}).stato));
     const klassen = [...new Set(state.persons.map(p => p.klasse).filter(Boolean))].sort();
     if (filterKlasse && !klassen.includes(filterKlasse)) filterKlasse = '';
     main.append(el('div', { class: 'bar' }, el('b', {}, 'Tocca i numeri che eseguono il test'),
@@ -889,7 +890,14 @@ function renderTimer(main) {
           el('button', { class: 'btn', onclick: () => { const s = new Set(sel); grp.forEach(c => all ? s.delete(c[1]) : s.add(c[1])); setGroup(s); } }, all ? 'Deseleziona classe' : 'Tutta la classe')),
           el('div', { class: 'picks' }, grp.map(([p, n]) => el('button', { class: 'pick' + (sel.has(n) ? ' on' : ''), onclick: () => { const s = new Set(sel); if (s.has(n)) s.delete(n); else s.add(n); setGroup(s); } }, el('b', {}, String(n)), el('small', {}, (p.name + ' ' + p.vorname).trim() || '—')))));
       })));
-  }
+}
+function renderTimer(main) {
+  const T0 = TIMER_TESTS[timerTest], gs = parseGroup(groupText);
+  const seg = el('div', { class: 'seg' }, Object.entries(TIMER_TESTS).map(([k, v]) => el('button', { class: timerTest === k ? 'on' : '', onclick: () => { timerTest = k; try { localStorage.setItem('sportpruefung_timertest', k); } catch (e) {} timerUndo = []; render(); } }, v.label)));
+  main.append(el('div', { class: 'bar' }, el('h2', {}, 'Timer FTA'), seg, el('button', { class: 'btn', onclick: () => { timerOpen = false; clearInterval(timerIv); render(); } }, 'Chiudi'),
+    el('button', { class: 'btn', disabled: !timerUndo.length, onclick: () => { const u = timerUndo.pop(); const p = state.persons[u.i]; if (u.old) p.fta[T0.key] = u.old; else delete p.fta[T0.key]; save(); render(); } }, 'Annulla ultimo')));
+  main.append(timerBar());
+  if (!timerSt.start) numberPicker(main, 'fta'); // prima del Via: scegli i numeri toccandoli
   main.append(el('p', { class: 'hint' }, el('b', {}, T0.full), ' – ', timerTest === 'plank' ? 'tocca la postazione quando la persona smette.' : 'tocca la postazione quando la persona arriva.'));
   // postazioni = persone scelte (numeri in gara), in ordine di numero; chi è assente/dispensato/licenziato resta fuori
   const list = state.persons.map((p, i) => [p, i]).filter(([p, i]) => (gs ? gs.has(i + 1) : (!filterKlasse || p.klasse === filterKlasse)) && !((p.fta || {}).stato));
@@ -906,10 +914,79 @@ function renderTimer(main) {
     } }, el('span', { class: 'post' }, tr('Post.') + ' ' + (k + 1)), el('b', {}, String(i + 1)), el('small', {}, (p.name + ' ' + p.vorname).trim() || '—'), v ? el('span', { class: 'tt' }, v) : '');
   })));
 }
+
+// ---------- Timer KKT: 12 minuti per persona, partenza singola, giri contati con un tocco ----------
+const KKT_KEY = 'sportpruefung_kkttimer', KKT_DUR = 12 * 60000, KKT_WARN = 11 * 60000;
+let kktRuns = (() => { try { return JSON.parse(localStorage.getItem(KKT_KEY)) || {}; } catch (e) { return {}; } })(), kktOpen = false, kktIv = null;
+const kktSave = () => { try { localStorage.setItem(KKT_KEY, JSON.stringify(kktRuns)); } catch (e) {} };
+const kktEl = r => r && r.start ? Math.min(Date.now() - r.start, KKT_DUR) : 0;
+const kktClock = ms => { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const kktHas = p => { const k = p.kkt || {}; return String(k.giri ?? '').trim() !== '' || String(k.ostacoli ?? '').trim() !== ''; };
+function kktCountDialog(p, r, after) {
+  let giri = r.saved ? (+((p.kkt || {}).giri) || 0) : (r.laps || 0), ost = +((p.kkt || {}).ostacoli) || 0;
+  const gi = el('input', { type: 'number', class: 'in yr', min: 0, value: giri }), oi = el('input', { type: 'number', class: 'in yr', min: 0, max: 11, value: ost });
+  const pts = el('p', { class: 'hint' });
+  const upd = () => { pts.textContent = tr('Punti') + ' = ' + giri + ' × 12 + ' + ost + ' = ' + (giri * 12 + ost); gi.value = giri; oi.value = ost; };
+  const stepG = d => { giri = Math.max(0, giri + d); upd(); };
+  const stepO = d => { ost += d; if (ost > 11) { ost = 0; giri++; } else if (ost < 0) { if (giri > 0) { giri--; ost = 11; } else ost = 0; } upd(); };
+  gi.oninput = () => { giri = Math.max(0, parseInt(gi.value) || 0); upd(); }; oi.oninput = () => { ost = Math.min(11, Math.max(0, parseInt(oi.value) || 0)); upd(); };
+  const dlg = openDialog([el('h3', {}, plabel(p)),
+    el('p', {}, el('b', {}, 'Giri completi'), ' ', el('button', { class: 'btn', onclick: () => stepG(-1) }, '−'), ' ', gi, ' ', el('button', { class: 'btn', onclick: () => stepG(1) }, '+')),
+    el('p', {}, el('b', {}, 'Ostacolo raggiunto nel giro (0–11)'), ' ', el('button', { class: 'btn', onclick: () => stepO(-1) }, '−'), ' ', oi, ' ', el('button', { class: 'btn', onclick: () => stepO(1) }, '+')),
+    pts,
+    el('div', { class: 'bar' }, el('button', { class: 'btn pri', onclick: () => {
+      p.kkt = p.kkt || {}; p.kkt.giri = String(giri); p.kkt.ostacoli = String(ost); r.saved = true; derive(p); kktSave(); save(); dlg.close(); after(); } }, 'Salva'),
+      el('button', { class: 'btn', onclick: () => dlg.close() }, 'Annulla'))]);
+  upd();
+}
+function renderKktTimer(main) {
+  const gs = parseGroup(groupText);
+  const list = state.persons.map((p, i) => [p, i]).filter(([p, i]) => (gs ? gs.has(i + 1) : (!filterKlasse || p.klasse === filterKlasse)) && !((p.kkt || {}).stato));
+  const started = list.some(([p]) => (kktRuns[p.id] || {}).start);
+  const wake = async () => { try { if (navigator.wakeLock) timerWake = await navigator.wakeLock.request('screen'); } catch (e) {} };
+  main.append(el('div', { class: 'bar' }, el('h2', {}, 'Timer KKT'), el('button', { class: 'btn', onclick: () => { kktOpen = false; clearInterval(kktIv); render(); } }, 'Chiudi'),
+    el('button', { class: 'btn pri', disabled: !list.length, onclick: () => {
+      const todo = list.filter(([p]) => !(kktRuns[p.id] || {}).start);
+      if (todo.some(([p]) => kktHas(p)) && !confirm(tr('Alcune persone hanno già un risultato: sovrascriverlo?'))) return;
+      todo.forEach(([p]) => { kktRuns[p.id] = { start: Date.now(), laps: 0 }; }); kktSave(); wake(); render(); } }, 'Via a tutti'),
+    el('button', { class: 'btn', disabled: !started, onclick: () => { if (!confirm(tr('Azzerare i cronometri delle persone mostrate? I risultati già salvati restano.'))) return; list.forEach(([p]) => delete kktRuns[p.id]); kktSave(); render(); } }, 'Azzera'),
+    el('label', { class: 'grplbl' }, 'Numeri in gara', el('input', { type: 'text', class: 'in grp', value: groupText, placeholder: 'es. 1-8, 12', inputmode: 'numeric',
+      onchange: e => { groupText = e.target.value.trim(); try { localStorage.setItem(GROUP_KEY, groupText); } catch (x) {} render(); } })),
+    gs ? el('button', { class: 'btn', onclick: () => { groupText = ''; try { localStorage.setItem(GROUP_KEY, ''); } catch (x) {} render(); } }, 'Tutti') : ''));
+  if (!started) numberPicker(main, 'kkt');
+  main.append(el('p', { class: 'hint' }, el('b', {}, 'KKT – 12 min'), ' – ', 'tocca la tessera per far partire quella persona; durante la prova ogni tocco = +1 giro (− per correggere). Da 11:00 la tessera lampeggia; a 12:00 si ferma: toccala per inserire giri e ostacolo.'));
+  if (!list.length) { main.append(el('p', { class: 'empty' }, 'Nessuna persona da mostrare. Controlla i numeri in gara e la classe.')); return; }
+  const tiles = list.map(([p, i], k) => {
+    const nm = el('small', {}, (p.name + ' ' + p.vorname).trim() || '—'), clk = el('span', { class: 'tt kt' }), info = el('span', { class: 'kinfo' }), minus = el('button', { class: 'kminus', title: 'Giro in meno', onclick: e => { e.stopPropagation(); const r = kktRuns[p.id]; if (r && r.laps > 0) { r.laps--; kktSave(); paint(); } } }, '−');
+    const cancel = el('button', { class: 'kcancel', title: 'Annulla la partenza di questa persona', onclick: e => { e.stopPropagation(); if (!confirm(tr('Annullare la partenza di questa persona? Cronometro e giri contati vanno a zero.'))) return; delete kktRuns[p.id]; kktSave(); render(); } }, '×');
+    const t = el('div', { class: 'tile ktile', role: 'button', tabindex: 0 }, el('span', { class: 'post' }, tr('Post.') + ' ' + (k + 1)), el('b', {}, String(i + 1)), nm, clk, info, minus, cancel);
+    function paint() {
+      const r = kktRuns[p.id], ms = kktEl(r), run = r && r.start && ms < KKT_DUR, fin = r && r.start && !run;
+      t.classList.toggle('run', !!run); t.classList.toggle('warn', !!run && ms >= KKT_WARN); t.classList.toggle('fin', !!fin && !r.saved); t.classList.toggle('done', !!(fin && r.saved) || (!r && kktHas(p)));
+      minus.style.display = run ? '' : 'none'; cancel.style.display = (run || (fin && !r.saved)) ? '' : 'none';
+      if (run) { clk.textContent = kktClock(ms); info.textContent = tr('Giri') + ': ' + r.laps; }
+      else if (fin) { clk.textContent = r.saved ? (p.kkt.giri + ' + ' + p.kkt.ostacoli) : kktClock(KKT_DUR); info.textContent = r.saved ? (tr('Punti') + ' ' + ((p.kkt || {}).punkte ?? '')) : tr('Giri') + ': ' + r.laps + ' – ' + tr('conta ostacolo'); }
+      else if (kktHas(p)) { clk.textContent = (p.kkt.giri || 0) + ' + ' + (p.kkt.ostacoli || 0); info.textContent = tr('Punti') + ' ' + ((p.kkt || {}).punkte ?? ''); }
+      else { clk.textContent = ''; info.textContent = ''; }
+    }
+    t.onclick = () => {
+      const r = kktRuns[p.id], ms = kktEl(r);
+      if (!r || !r.start) { if (kktHas(p) && !confirm(tr('Sovrascrivere il valore esistente?'))) return; kktRuns[p.id] = { start: Date.now(), laps: 0 }; kktSave(); wake(); render(); return; }
+      if (ms < KKT_DUR) { r.laps++; kktSave(); paint(); return; }
+      kktCountDialog(p, r, () => render());
+    };
+    t.paint = paint; return t;
+  });
+  main.append(el('p', { class: 'hint' }, list.length + ' ' + tr('postazioni')), el('div', { class: 'tiles' }, tiles));
+  tiles.forEach(t => t.paint());
+  clearInterval(kktIv); kktIv = setInterval(() => tiles.forEach(t => t.paint()), 250);
+}
 function render() {
-  const main = $('#main'); main.innerHTML = ''; clearInterval(timerIv);
+  const main = $('#main'); main.innerHTML = ''; clearInterval(timerIv); clearInterval(kktIv);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === cur));
   if (cur !== 'fta') timerOpen = false;
+  if (cur !== 'kkt') kktOpen = false;
+  if (cur === 'kkt' && kktOpen) return renderKktTimer(main);
   if (cur === 'fta' && timerOpen) return renderTimer(main);
   if (cur === 'rang') return renderRang(main);
   if (cur === 'dati') return renderDati(main);
@@ -924,6 +1001,7 @@ function render() {
   if (MODE[cur] !== undefined) {
     const seg = el('div', { class: 'seg' }, [['final', 'Risultato finale'], ['tent', cur === 'fta' ? 'Tentativi' : 'Giri e ostacoli']].map(([m, n]) => el('button', { class: MODE[cur] === m ? 'on' : '', onclick: () => { MODE[cur] = m; render(); } }, n)));
     bar.insertBefore(seg, bar.children[1]);
+    if (cur === 'kkt' && state.persons.length) bar.insertBefore(el('button', { class: 'btn pri', onclick: () => { kktOpen = true; render(); } }, '⏱ TIMER'), bar.children[2]);
     if (cur === 'fta' && state.persons.length) bar.insertBefore(el('button', { class: 'btn pri', onclick: () => { timerOpen = true; render(); } }, '⏱ TIMER'), bar.children[2]);
   }
   if (cur === 'persone' && !state.locked) bar.append(el('button', { class: 'btn pri', onclick: () => { state.persons.push(newPerson()); save(); render(); setTimeout(() => { const r = $('#main tbody tr:last-child input'); r && r.focus(); r && r.scrollIntoView({ block: 'center' }); }, 30); } }, '+ Persona'),
