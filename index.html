@@ -10,7 +10,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:#1c2430;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header h1{font-size:16px;margin:0;font-weight:600}
-#langs{display:flex;border:1px solid #5b6778;border-radius:8px;overflow:hidden}#langs button{border:0;background:transparent;color:#fff;padding:5px 10px;font:600 12px system-ui;cursor:pointer}#langs button.on{background:#fff;color:#1c2430}#langs button:not(.on):hover{background:#3a4658}
+#guidebtn{border:1px solid #5b6778;border-radius:8px;background:transparent;color:#fff;padding:5px 12px;font:600 12px system-ui;cursor:pointer}#guidebtn.on{background:#fff;color:#1c2430}#guidebtn:not(.on):hover{background:#3a4658}#langs{display:flex;border:1px solid #5b6778;border-radius:8px;overflow:hidden}#langs button{border:0;background:transparent;color:#fff;padding:5px 10px;font:600 12px system-ui;cursor:pointer}#langs button.on{background:#fff;color:#1c2430}#langs button:not(.on):hover{background:#3a4658}
 #status{margin-left:auto;font-size:12px;opacity:.8}#status.warn{color:#ffb74d;opacity:1}
 nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:0;z-index:20;overflow-x:auto}
 nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -38,7 +38,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:10
 .grid td.pt{color:var(--pri)}
 .grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
 .pn{display:none}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px}.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 3px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}.pick b{font-size:18px;line-height:1.1}.pick small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.pick.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.pick.on small{color:#dbe6fa}.pickhd{margin:6px 0 4px}.pickhd .hint{margin:0}.ktile{position:relative;cursor:pointer;user-select:none}.ktile .kt{display:block;font-size:20px;font-weight:700}.ktile .kinfo{display:block;font-size:12px}.ktile.run{background:#e8f1ff;border-color:#1f5fbf}.ktile.warn{border-color:#c0392b;animation:kblink .8s steps(2,start) infinite}.ktile.fin{background:#fff3cd;border-color:#e0a800}.kcancel{position:absolute;top:2px;left:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;color:#c0392b;font-size:18px;cursor:pointer}.kminus{position:absolute;top:2px;right:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;font-size:18px;cursor:pointer}@keyframes kblink{0%{background:#ffd5d0}50%{background:#fff}}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px}.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 3px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}.pick b{font-size:18px;line-height:1.1}.pick small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.pick.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.pick.on small{color:#dbe6fa}.pickhd{margin:6px 0 4px}.pickhd .hint{margin:0}.ktile{position:relative;cursor:pointer;user-select:none}.ktile .kt{display:block;font-size:20px;font-weight:700}.ktile .kinfo{display:block;font-size:12px}.ktile.run{background:#e8f1ff;border-color:#1f5fbf}.ktile.warn{border-color:#c0392b;animation:kblink .8s steps(2,start) infinite}.ktile.fin{background:#fff3cd;border-color:#e0a800}.kcancel{position:absolute;top:2px;left:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;color:#c0392b;font-size:18px;cursor:pointer}.kminus{position:absolute;top:2px;right:2px;min-width:30px;min-height:30px;border:1px solid #c3ccd9;border-radius:8px;background:#fff;font-size:18px;cursor:pointer}@keyframes kblink{0%{background:#ffd5d0}50%{background:#fff}}details.gsec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}details.gsec summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 0}details.gsec ul.guide{margin:0 0 10px;padding-left:18px}details.gsec ul.guide li{margin:6px 0;line-height:1.4}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer}.tile .post{font-size:12px;font-weight:700;color:#fff;background:#6b7a90;border-radius:6px;padding:1px 7px}.tile.done .post{background:#3f9a55}.tile b{font-size:28px;line-height:1}.tile small{font-size:12px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile.done{background:#d9f2dd;border-color:#6fbf80}.tile .tt{font-weight:700;font-size:15px}.tile:active{transform:scale(.97)}
 .timerbar{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}.clock{font:700 28px/1 ui-monospace,Menlo,monospace;min-width:104px}.grplbl{display:flex;align-items:center;gap:6px;font-size:13px}.in.grp{width:120px;min-width:0!important}.clock.over{color:#c00}.timerbar .btn[disabled]{opacity:.4}
 .grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
 .stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
@@ -90,7 +90,7 @@ ol.guide{max-width:760px;padding-left:22px}ol.guide li{margin:0 0 12px}ol.guide 
 </style>
 </head>
 <body>
-<header><h1 id="title">Auswertung Sportprüfungen · FTA · KKT · HiBa Halle · MSL Ausb</h1><span id="status"></span><div id="langs" role="group" aria-label="Lingua / Sprache / Langue"><button data-l="it">IT</button><button data-l="de">DE</button><button data-l="fr">FR</button></div></header>
+<header><h1 id="title">Auswertung Sportprüfungen · FTA · KKT · HiBa Halle · MSL Ausb</h1><span id="status"></span><button id="guidebtn" type="button"></button><div id="langs" role="group" aria-label="Lingua / Sprache / Langue"><button data-l="it">IT</button><button data-l="de">DE</button><button data-l="fr">FR</button></div></header>
 <nav></nav>
 <main id="main"></main>
 <div id="lists" hidden></div>
@@ -598,6 +598,7 @@ function applyStaticText() {
   document.title = tr('Auswertung Sportprüfungen') + ' – FTA · KKT · HiBa · MSL';
   const h = $('#title'); if (h) h.textContent = tr('Auswertung Sportprüfungen') + ' · FTA · KKT · HiBa Halle · MSL Ausb';
   document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  const gb = $('#guidebtn'); if (gb) { gb.textContent = tr('Guida'); gb.onclick = () => { cur = 'guida'; filterText = ''; render(); window.scrollTo(0, 0); }; }
 }
 const fmt = (v, d = 2) => (v === '' || v === undefined || v === null) ? '' : (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d))) : v);
 
@@ -717,7 +718,7 @@ const SPEC = {
     { h: 'MSL\nBrevet', t: 'out', b: 1, get: (p, c) => c.msl.ai, cls: c => c.msl.ai === 'J' ? 'ok' : (c.msl.ai ? 'ko' : '') }
   ]
 };
-const TABS = [['persone', 'Persone'], ['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['sport', 'SSU SPORT'], ['msl', 'MSL Ausb'], ['rang', 'Classifiche'], ['dati', 'Dati'], ['guida', 'Guida']];
+const TABS = [['persone', 'Persone'], ['fta', 'FTA'], ['kkt', 'KKT'], ['hiba', 'HiBa Halle'], ['sport', 'SSU SPORT'], ['msl', 'MSL Ausb'], ['rang', 'Classifiche'], ['dati', 'Dati']];
 const TITLES = {
   persone: 'Anagrafica (una sola volta per tutti i test)', fta: 'FTA – Fitnesstest der Armee', kkt: 'KKT – Kampfkonditionstest',
   hiba: 'HiBa Halle – Hindernisbahn (miglior tempo)', msl: 'MSL Ausbildung – nota complessiva', sport: 'SSU SPORT – media delle 3 discipline (FTA, KKT, HiBa Halle)'
@@ -985,6 +986,7 @@ function renderKktTimer(main) {
 function render() {
   const main = $('#main'); main.innerHTML = ''; clearInterval(timerIv); clearInterval(kktIv);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === cur));
+  { const gb = $('#guidebtn'); if (gb) gb.classList.toggle('on', cur === 'guida'); }
   if (cur !== 'fta') timerOpen = false;
   if (cur !== 'kkt') kktOpen = false;
   if (cur === 'kkt' && kktOpen) return renderKktTimer(main);
@@ -1025,37 +1027,94 @@ function render() {
 }
 
 const GUIDE = {
-  it: { h: 'Guida rapida', steps: [
-    ['Carica la lista (tablet principale)', 'In “Persone” usa “Incolla lista da Excel” (colonne B:O del Masterblatt): nome, numero AVS, Jahrgang, sesso, grado, classe… L’anagrafica si inserisce una volta sola e compare in tutti i test. Con “Compila a blocco” riempi una colonna (es. classe) per tante persone insieme.'],
-    ['Blocca la lista', 'In “Dati” → “Blocca lista”. Da quel momento si inseriscono solo risultati e gli ID delle persone restano uguali su tutti i tablet.'],
-    ['Backup e distribuzione', 'In “Dati” → “Scarica backup”. Invia il file ai tablet solo con un canale sicuro (es. Threema) e caricalo con “Ripristina da backup”. Fallo prima di inserire risultati: il ripristino sostituisce i dati del tablet.'],
-    ['Presenze', 'In ogni test la prima colonna è “Presenza”: presente (predefinito), assente, dispensato, licenziato. La riga cambia colore; i calcoli non cambiano.'],
-    ['Raccogli i risultati', 'FTA e KKT hanno due modalità in alto: “Risultato finale” oppure “Tentativi” (FTA) / “Giri e ostacoli” (KKT). Con i tentativi il risultato finale si calcola da solo (grigio = calcolato). KKT: punti = giri × 12 + ostacoli, con + e − si conta. Ausdauer/Pendel nel formato m:ss; “disp” = dispensato.'],
-    ['Unisci sul tablet principale', 'Ogni tablet: “Dati” → “Scarica file per unione” (senza numero AVS) e invialo con il canale sicuro. Sul principale: “Unisci file…”, controlla riepilogo e conflitti, poi applica.'],
-    ['Classifiche ed export', '“MSL Ausb” prende TP2.1, TP2.2 e TP2.4 dagli altri test; TP2.3 e TP2.5 si inseriscono a mano. “Classifiche” mostra i ranghi per test e classe. “Esporta Excel (.xlsx)” salva tutto in un file.'],
-    ['Backup e protezione dei dati', 'I dati sono solo nel browser di questo dispositivo: a fine giornata scarica il backup, non cancellare i dati del browser e non usare la navigazione privata. Backup e file con AVS vanno inviati solo con canali autorizzati e poi cancellati. Il file per unione non contiene l’AVS.']] },
-  de: { h: 'Kurzanleitung', steps: [
-    ['Liste laden (Haupttablet)', 'Unter «Personen» «Liste aus Excel einfügen» (Spalten B:O des Masterblatts): Name, AHV-Nummer, Jahrgang, Geschlecht, Grad, Klasse… Die Personalien werden nur einmal erfasst und erscheinen in allen Tests. Mit «Blockweise ausfüllen» füllst du eine Spalte (z. B. Klasse) für viele Personen auf einmal.'],
-    ['Liste sperren', 'Unter «Daten» → «Liste sperren». Danach werden nur noch Resultate erfasst und die IDs der Personen bleiben auf allen Tablets gleich.'],
-    ['Backup und Verteilung', 'Unter «Daten» → «Backup laden». Die Datei nur über einen sicheren Kanal (z. B. Threema) an die Tablets senden und mit «Aus Backup wiederherstellen» laden. Vor der Resultaterfassung machen: die Wiederherstellung ersetzt die Daten des Tablets.'],
-    ['Anwesenheit', 'In jedem Test ist die erste Spalte «Anwesenheit»: anwesend (Standard), abwesend, dispensiert, entlassen. Die Zeile ändert die Farbe; die Berechnungen bleiben gleich.'],
-    ['Resultate erfassen', 'FTA und KKT haben oben zwei Modi: «Endresultat» oder «Versuche» (FTA) / «Runden und Hindernisse» (KKT). Mit Versuchen wird das Endresultat automatisch berechnet (grau = berechnet). KKT: Punkte = Runden × 12 + Hindernisse, mit + und − wird gezählt. Ausdauer/Pendel im Format m:ss; «disp» = dispensiert.'],
-    ['Auf dem Haupttablet zusammenführen', 'Jedes Tablet: «Daten» → «Datei zum Zusammenführen laden» (ohne AHV-Nummer) und über den sicheren Kanal senden. Auf dem Haupttablet: «Dateien zusammenführen…», Zusammenfassung und Konflikte prüfen, dann übernehmen.'],
-    ['Ranglisten und Export', '«MSL Ausb» übernimmt TP2.1, TP2.2 und TP2.4 aus den anderen Tests; TP2.3 und TP2.5 werden von Hand erfasst. «Ranglisten» zeigt die Ränge pro Test und Klasse. «Excel exportieren (.xlsx)» speichert alles in einer Datei.'],
-    ['Backup und Datenschutz', 'Die Daten liegen nur im Browser dieses Geräts: am Tagesende Backup herunterladen, Browserdaten nicht löschen, keinen privaten Modus verwenden. Backup und Dateien mit AHV-Nummer nur über autorisierte Kanäle senden und danach löschen. Die Datei für die Zusammenführung enthält keine AHV-Nummer.']] },
-  fr: { h: 'Guide rapide', steps: [
-    ['Charger la liste (tablette principale)', 'Dans «Personnes», «Coller la liste depuis Excel» (colonnes B:O du Masterblatt): nom, numéro AVS, Jahrgang, sexe, grade, classe… L’état civil se saisit une seule fois et apparaît dans tous les tests. Avec «Remplir en bloc» tu remplis une colonne (ex. classe) pour beaucoup de personnes d’un coup.'],
-    ['Verrouiller la liste', 'Dans «Données» → «Verrouiller la liste». Ensuite on ne saisit plus que des résultats et les ID des personnes restent identiques sur toutes les tablettes.'],
-    ['Sauvegarde et distribution', 'Dans «Données» → «Télécharger la sauvegarde». Envoie le fichier aux tablettes uniquement par un canal sûr (ex. Threema) et charge-le avec «Restaurer depuis une sauvegarde». À faire avant de saisir des résultats: la restauration remplace les données de la tablette.'],
-    ['Présences', 'Dans chaque test la première colonne est «Présence»: présent (par défaut), absent, dispensé, licencié. La ligne change de couleur; les calculs ne changent pas.'],
-    ['Récolter les résultats', 'FTA et KKT ont deux modes en haut: «Résultat final» ou «Essais» (FTA) / «Tours et obstacles» (KKT). Avec les essais, le résultat final se calcule seul (gris = calculé). KKT: points = tours × 12 + obstacles, avec + et − on compte. Ausdauer/Pendel au format m:ss; «disp» = dispensé.'],
-    ['Fusionner sur la tablette principale', 'Chaque tablette: «Données» → «Télécharger le fichier de fusion» (sans numéro AVS) et envoi par le canal sûr. Sur la principale: «Fusionner des fichiers…», vérifie le résumé et les conflits, puis applique.'],
-    ['Classements et export', '«MSL Ausb» reprend TP2.1, TP2.2 et TP2.4 des autres tests; TP2.3 et TP2.5 se saisissent à la main. «Classements» montre les rangs par test et par classe. «Exporter vers Excel (.xlsx)» enregistre tout dans un fichier.'],
-    ['Sauvegarde et protection des données', 'Les données sont uniquement dans le navigateur de cet appareil: en fin de journée, télécharge la sauvegarde, ne supprime pas les données du navigateur, n’utilise pas la navigation privée. Sauvegarde et fichiers avec AVS: canaux autorisés uniquement, puis suppression. Le fichier de fusion ne contient pas l’AVS.']] }
+  it: { h: 'Guida', secs: [
+    ['Installazione e dati', [
+      'Apri il link dell’app nel browser del telefono o del tablet. Per averla come app: menu del browser → “Aggiungi a schermata Home”. La lingua (IT / DE / FR) si cambia in alto a destra.',
+      'Per vedere la versione aggiornata ricarica la pagina senza cache (iPhone: chiudi Safari e riaprilo; Android/Chrome: cancella solo “immagini e file nella cache”; computer: Ctrl+Maiusc+R).',
+      'I dati stanno solo nel browser di questo dispositivo e non vengono inviati a nessun server. Usa sempre lo stesso browser e lo stesso indirizzo, non usare la navigazione privata e non cancellare i “dati dei siti” o i cookie: si perderebbe tutto.',
+      'Fai un backup (“Dati” → “Scarica backup”) a fine di ogni disciplina e a fine giornata, e conservalo fuori dal dispositivo. Il backup contiene i numeri AVS: invialo solo con canali autorizzati (es. Threema), non con WhatsApp, e cancellalo dopo l’uso.',
+      'Lista: sul tablet principale “Persone” → “Incolla lista da Excel” (colonne B:O del Masterblatt). L’anagrafica si inserisce una volta sola e compare in tutti i test. “Compila a blocco” riempie una colonna (es. Classe / Sezione) per tante persone insieme.']],
+    ['Più tablet: blocca, distribuisci, unisci', [
+      '1. Sul tablet principale carica la lista e blocca (“Dati” → “Blocca lista”): da quel momento si inseriscono solo risultati e gli ID delle persone restano uguali ovunque.',
+      '2. Scarica il backup e caricalo sugli altri tablet con “Ripristina da backup”, prima di inserire i risultati: il ripristino sostituisce i dati del tablet.',
+      '3. A fine inserimento ogni tablet scarica il “file per unione” (senza numero AVS) e lo invia al principale con il canale sicuro.',
+      '4. Sul principale: “Unisci file…”. Vedi un riepilogo con valori aggiunti, conflitti e persone non unite. L’unione aggiunge solo ciò che manca: “0 valori aggiunti” significa che quei dati erano già presenti.',
+      'Conflitti: se due tablet hanno valori diversi per la stessa disciplina scegli “qui” o “file”. La scelta vale per tutti i tentativi della disciplina insieme; l’altro valore non viene salvato.',
+      'I singoli tentativi (lanci, salti…) arrivano con l’unione solo se sono stati inseriti in modalità “Tentativi”. Se sul tablet c’è solo il risultato finale, arriva solo quello.']],
+    ['FTA', [
+      'Presenza: in ogni test la prima colonna è “Presenza” (presente, assente, dispensato, licenziato). La riga cambia colore e chi non è presente non compare nei timer.',
+      '“Risultato finale”: scrivi il valore finale. “Tentativi”: scrivi le singole prove; il migliore (palla medica, salto in lungo da fermo) o la somma sinistra + destra (equilibrio) passa da solo nel risultato finale (grigio = calcolato). Resistenza: compila pista oppure navetta nel formato m:ss; “disp” = dispensato.',
+      '⏱ TIMER (accanto a “Tentativi”): scegli il test (Forza del tronco / Rumpfkraft, Pista di atletica / Rundbahn, Navetta 20 m). Scegli la classe e tocca i numeri che eseguono il test (o scrivili in “Numeri in gara”), premi “Via” e tocca la postazione di ogni persona quando smette o arriva: il tempo va nella lista. Se c’è già un valore chiede conferma; “Annulla ultimo” torna indietro. Il cronometro continua anche se ricarichi la pagina.']],
+    ['KKT e HiBa Halle', [
+      'KKT, ⏱ TIMER (12 minuti per persona): scegli classe e numeri e tocca la tessera di una persona quando parte: parte il suo cronometro. Durante la prova ogni tocco sulla tessera = +1 giro; “−” toglie un giro; “×” annulla la partenza. “Via a tutti” fa partire tutti insieme.',
+      'Da 11:00 la tessera lampeggia in rosso per avvisare. A 12:00 il cronometro si ferma da solo e la tessera diventa gialla: toccala, controlla i giri, scegli l’ostacolo raggiunto (0–11) e premi “Salva”. Punti = giri × 12 + ostacoli. Puoi riaprire la tessera e correggere.',
+      '“Giri e ostacoli (a mano)”: la stessa cosa senza timer, se non puoi usarlo o per correggere dopo; scrivi giri e ostacoli direttamente in tabella.',
+      'HiBa Halle: scrivi i tentativi in secondi (es. 12.35); conta il migliore. “disp” nei tentativi 1–3 = dispensato.']],
+    ['SSU SPORT, classifiche ed export', [
+      '“SSU SPORT” riunisce le note di FTA, KKT e HiBa Halle: nota 1-10 e nota 1-5 per disciplina e due medie, calcolate solo quando tutte e tre le discipline hanno un risultato. Qui non si inserisce nulla.',
+      '“Esporta note (.xlsx)” in SSU SPORT: un foglio con tutti e un foglio per classe (senza AVS), da inviare ai capoclasse. Rosso = insufficiente (nota sotto 2); nero = non svolto, con il motivo (assente, dispensato, licenziato…).',
+      '“MSL Ausb” prende TP2.1, TP2.2 e TP2.4 dagli altri test; TP2.3 e TP2.5 si inseriscono a mano. “Classifiche” mostra i ranghi per test e classe. “Dati” → “Esporta Excel (.xlsx)” salva tutto in un file.',
+      'Il menu “Tutte le classi” e la ricerca filtrano le tabelle. Il numero davanti al nome (pettorina) è la posizione nella lista Persone.']]] },
+  de: { h: 'Anleitung', secs: [
+    ['Installation und Daten', [
+      'Den Link der App im Browser des Telefons oder Tablets öffnen. Als App: Browsermenü → «Zum Startbildschirm hinzufügen». Die Sprache (IT / DE / FR) wird oben rechts gewechselt.',
+      'Für die aktuelle Version die Seite ohne Cache neu laden (iPhone: Safari schliessen und neu öffnen; Android/Chrome: nur «Bilder und Dateien im Cache» löschen; Computer: Strg+Umschalt+R).',
+      'Die Daten liegen nur im Browser dieses Geräts und werden an keinen Server gesendet. Immer denselben Browser und dieselbe Adresse verwenden, keinen privaten Modus nutzen und keine «Websitedaten» oder Cookies löschen: sonst geht alles verloren.',
+      'Backup («Daten» → «Backup laden») am Ende jeder Disziplin und am Tagesende machen und ausserhalb des Geräts aufbewahren. Das Backup enthält die AHV-Nummern: nur über autorisierte Kanäle senden (z. B. Threema), nicht per WhatsApp, und nach Gebrauch löschen.',
+      'Liste: auf dem Haupttablet «Personen» → «Liste aus Excel einfügen» (Spalten B:O des Masterblatts). Die Personalien werden nur einmal erfasst und erscheinen in allen Tests. «Blockweise ausfüllen» füllt eine Spalte (z. B. Klasse / Zug) für viele Personen auf einmal.']],
+    ['Mehrere Tablets: sperren, verteilen, zusammenführen', [
+      '1. Auf dem Haupttablet die Liste laden und sperren («Daten» → «Liste sperren»): danach werden nur noch Resultate erfasst und die IDs bleiben überall gleich.',
+      '2. Backup laden und auf den anderen Tablets mit «Aus Backup wiederherstellen» einlesen, vor der Resultaterfassung: die Wiederherstellung ersetzt die Daten des Tablets.',
+      '3. Am Ende lädt jedes Tablet die «Datei zum Zusammenführen» (ohne AHV-Nummer) und sendet sie über den sicheren Kanal an das Haupttablet.',
+      '4. Auf dem Haupttablet: «Dateien zusammenführen…». Du siehst eine Zusammenfassung mit ergänzten Werten, Konflikten und nicht zugeordneten Personen. Es wird nur ergänzt, was fehlt: «0 Werte ergänzt» heisst, dass die Daten schon vorhanden waren.',
+      'Konflikte: haben zwei Tablets verschiedene Werte für dieselbe Disziplin, wählst du «hier» oder «Datei». Die Wahl gilt für alle Versuche der Disziplin gemeinsam; der andere Wert wird nicht gespeichert.',
+      'Einzelne Versuche (Stösse, Sprünge…) kommen nur mit, wenn sie im Modus «Versuche» erfasst wurden. Steht auf dem Tablet nur das Endresultat, kommt nur dieses.']],
+    ['FTA', [
+      'Anwesenheit: in jedem Test ist die erste Spalte «Anwesenheit» (anwesend, abwesend, dispensiert, entlassen). Die Zeile ändert die Farbe, nicht anwesende Personen erscheinen nicht in den Timern.',
+      '«Endresultat»: den Endwert eintragen. «Versuche»: die einzelnen Versuche eintragen; der beste (Medizinball, Standweitsprung) oder die Summe links + rechts (Einbeinstand) geht automatisch ins Endresultat (grau = berechnet). Ausdauer: Rundbahn oder 20m-Pendellauf im Format m:ss; «disp» = dispensiert.',
+      '⏱ TIMER (neben «Versuche»): Test wählen (Rumpfkraft, Rundbahn, 20m-Pendellauf). Klasse wählen und die Nummern antippen, die den Test machen (oder in «Nummern im Test» schreiben), «Start» drücken und den Posten jeder Person antippen, wenn sie aufhört oder ankommt: die Zeit geht in die Liste. Ist schon ein Wert vorhanden, wird nachgefragt; «Letzten rückgängig» macht rückgängig. Die Zeit läuft auch nach dem Neuladen der Seite weiter.']],
+    ['KKT und HiBa Halle', [
+      'KKT, ⏱ TIMER (12 Minuten pro Person): Klasse und Nummern wählen und die Kachel einer Person antippen, wenn sie startet: ihre Zeit läuft. Während des Laufs zählt jedes Antippen +1 Runde; «−» nimmt eine Runde weg; «×» bricht den Start ab. «Alle starten» startet alle gleichzeitig.',
+      'Ab 11:00 blinkt die Kachel rot als Warnung. Bei 12:00 stoppt die Zeit von selbst und die Kachel wird gelb: antippen, Runden prüfen, das erreichte Hindernis (0–11) wählen und «Speichern». Punkte = Runden × 12 + Hindernisse. Die Kachel lässt sich wieder öffnen und korrigieren.',
+      '«Runden und Hindernisse (manuell)»: dasselbe ohne Timer, wenn du ihn nicht brauchen kannst oder zum späteren Korrigieren; Runden und Hindernisse direkt in der Tabelle eintragen.',
+      'HiBa Halle: Versuche in Sekunden eintragen (z. B. 12.35); der beste zählt. «disp» bei Versuch 1–3 = dispensiert.']],
+    ['UOS SPORT, Ranglisten und Export', [
+      '«UOS SPORT» fasst die Noten von FTA, KKT und HiBa Halle zusammen: Wertung 1-10 und Note 1-5 pro Disziplin sowie zwei Durchschnitte, nur berechnet, wenn alle drei Disziplinen ein Resultat haben. Hier wird nichts erfasst.',
+      '«Noten exportieren (.xlsx)» in UOS SPORT: ein Blatt mit allen und ein Blatt pro Klasse (ohne AHV-Nummer) für die Klassenchefs. Rot = ungenügend (Note unter 2); schwarz = nicht absolviert, mit Grund (abwesend, dispensiert, entlassen…).',
+      '«MSL Ausb» übernimmt TP2.1, TP2.2 und TP2.4 aus den anderen Tests; TP2.3 und TP2.5 werden von Hand erfasst. «Ranglisten» zeigt die Ränge pro Test und Klasse. «Daten» → «Excel exportieren (.xlsx)» speichert alles in einer Datei.',
+      'Das Menü «Alle Klassen» und die Suche filtern die Tabellen. Die Nummer vor dem Namen (Startnummer) ist die Position in der Liste Personen.']]] },
+  fr: { h: 'Guide', secs: [
+    ['Installation et données', [
+      'Ouvre le lien de l’app dans le navigateur du téléphone ou de la tablette. Pour l’avoir comme une app: menu du navigateur → «Ajouter à l’écran d’accueil». La langue (IT / DE / FR) se change en haut à droite.',
+      'Pour voir la version à jour, recharge la page sans cache (iPhone: ferme Safari et rouvre-le; Android/Chrome: supprime seulement «images et fichiers en cache»; ordinateur: Ctrl+Maj+R).',
+      'Les données sont uniquement dans le navigateur de cet appareil et ne sont envoyées à aucun serveur. Utilise toujours le même navigateur et la même adresse, pas de navigation privée, et ne supprime pas les «données de sites» ni les cookies: tout serait perdu.',
+      'Fais une sauvegarde («Données» → «Télécharger la sauvegarde») à la fin de chaque discipline et en fin de journée, et garde-la hors de l’appareil. La sauvegarde contient les numéros AVS: envoie-la uniquement par des canaux autorisés (ex. Threema), pas par WhatsApp, et supprime-la après usage.',
+      'Liste: sur la tablette principale «Personnes» → «Coller la liste depuis Excel» (colonnes B:O du Masterblatt). L’état civil se saisit une seule fois et apparaît dans tous les tests. «Remplir en bloc» remplit une colonne (ex. Classe / Section) pour beaucoup de personnes d’un coup.']],
+    ['Plusieurs tablettes: verrouiller, distribuer, fusionner', [
+      '1. Sur la tablette principale charge la liste et verrouille («Données» → «Verrouiller la liste»): ensuite on ne saisit plus que des résultats et les ID restent identiques partout.',
+      '2. Télécharge la sauvegarde et charge-la sur les autres tablettes avec «Restaurer depuis une sauvegarde», avant de saisir des résultats: la restauration remplace les données de la tablette.',
+      '3. En fin de saisie chaque tablette télécharge le «fichier de fusion» (sans numéro AVS) et l’envoie à la principale par le canal sûr.',
+      '4. Sur la principale: «Fusionner des fichiers…». Tu vois un résumé avec valeurs ajoutées, conflits et personnes non fusionnées. La fusion n’ajoute que ce qui manque: «0 valeur ajoutée» signifie que ces données étaient déjà présentes.',
+      'Conflits: si deux tablettes ont des valeurs différentes pour la même discipline, choisis «ici» ou «fichier». Le choix vaut pour tous les essais de la discipline ensemble; l’autre valeur n’est pas conservée.',
+      'Les essais individuels (jets, sauts…) arrivent avec la fusion seulement s’ils ont été saisis en mode «Essais». S’il n’y a que le résultat final sur la tablette, seul celui-ci arrive.']],
+    ['FTA', [
+      'Présence: dans chaque test la première colonne est «Présence» (présent, absent, dispensé, licencié). La ligne change de couleur et les personnes non présentes n’apparaissent pas dans les minuteurs.',
+      '«Résultat final»: saisis la valeur finale. «Essais»: saisis les essais; le meilleur (médecine-ball, saut en longueur sans élan) ou la somme gauche + droite (équilibre) passe seul dans le résultat final (gris = calculé). Endurance: remplis piste ou navette au format m:ss; «disp» = dispensé.',
+      '⏱ TIMER (à côté de «Essais»): choisis le test (Force du tronc, Piste de course, Navette 20m). Choisis la classe et touche les numéros qui font le test (ou écris-les dans «Numéros en cours»), appuie sur «Départ» et touche le poste de chaque personne quand elle s’arrête ou arrive: le temps va dans la liste. S’il y a déjà une valeur, une confirmation est demandée; «Annuler le dernier» revient en arrière. Le chrono continue même si tu recharges la page.']],
+    ['KKT et HiBa Halle', [
+      'KKT, ⏱ TIMER (12 minutes par personne): choisis classe et numéros et touche la tuile d’une personne quand elle part: son chrono démarre. Pendant l’épreuve chaque touche sur la tuile = +1 tour; «−» enlève un tour; «×» annule le départ. «Départ pour tous» fait partir tout le monde ensemble.',
+      'Dès 11:00 la tuile clignote en rouge pour avertir. À 12:00 le chrono s’arrête seul et la tuile devient jaune: touche-la, vérifie les tours, choisis l’obstacle atteint (0–11) et «Enregistrer». Points = tours × 12 + obstacles. On peut rouvrir la tuile et corriger.',
+      '«Tours et obstacles (manuel)»: la même chose sans minuteur, si tu ne peux pas l’utiliser ou pour corriger après; saisis tours et obstacles directement dans le tableau.',
+      'HiBa Halle: saisis les essais en secondes (ex. 12.35); le meilleur compte. «disp» aux essais 1–3 = dispensé.']],
+    ['ESO SPORT, classements et export', [
+      '«ESO SPORT» réunit les notes de FTA, KKT et HiBa Halle: Wertung 1-10 et note 1-5 par discipline et deux moyennes, calculées seulement quand les trois disciplines ont un résultat. On n’y saisit rien.',
+      '«Exporter les notes (.xlsx)» dans ESO SPORT: une feuille avec tout le monde et une feuille par classe (sans AVS), à envoyer aux chefs de classe. Rouge = insuffisant (note inférieure à 2); noir = non effectué, avec le motif (absent, dispensé, licencié…).',
+      '«MSL Ausb» reprend TP2.1, TP2.2 et TP2.4 des autres tests; TP2.3 et TP2.5 se saisissent à la main. «Classements» montre les rangs par test et par classe. «Données» → «Exporter vers Excel (.xlsx)» enregistre tout dans un fichier.',
+      'Le menu «Toutes les classes» et la recherche filtrent les tableaux. Le numéro devant le nom (dossard) est la position dans la liste Personnes.']]] }
 };
 function renderGuida(main) {
   const g = GUIDE[LANG] || GUIDE.it;
-  main.append(el('h2', {}, g.h), el('ol', { class: 'guide' }, g.steps.map(([t, d]) => el('li', {}, el('b', {}, t), el('p', { class: 'hint' }, d)))));
+  main.append(el('h2', {}, g.h), el('div', {}, g.secs.map(([t, items], k) => el('details', { class: 'gsec', open: k === 0 }, el('summary', {}, t), el('ul', { class: 'guide' }, items.map(x => el('li', {}, x)))))));
 }
 function renderDati(main) {
   const row = (t, d, btn) => el('div', { class: 'card' }, el('div', {}, el('b', {}, tr(t)), el('p', { class: 'hint' }, tr(d))), btn);
