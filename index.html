@@ -532,6 +532,7 @@ Object.assign(DICT, {
   'Cronometro': { de: 'Stoppuhr', fr: 'Chronomètre' }, 'Cronometro 12 minuti': { de: 'Stoppuhr 12 Minuten', fr: 'Chronomètre 12 minutes' },
   'Nessuna classe inserita: compila la colonna Classe in Persone.': { de: 'Keine Klasse erfasst: Spalte Klasse in Personen ausfüllen.', fr: 'Aucune classe saisie : remplis la colonne Classe dans Personnes.' },
   'tutti i tentativi': { de: 'alle Versuche', fr: 'tous les essais' },
+  'Esporta note (.xlsx)': { de: 'Noten exportieren (.xlsx)', fr: 'Exporter les notes (.xlsx)' },
   'Tutta la classe': { de: 'Ganze Klasse', fr: 'Toute la classe' }, 'Deseleziona classe': { de: 'Klasse abwählen', fr: 'Désélectionner la classe' },
   'Tocca i numeri che eseguono il test': { de: 'Nummern antippen, die den Test machen', fr: 'Touche les numéros qui font le test' }, 'Seleziona tutti': { de: 'Alle wählen', fr: 'Tout sélectionner' }, 'Nessuno': { de: 'Keine', fr: 'Aucun' },
   'Numeri in gara': { de: 'Nummern im Test', fr: 'Numéros en cours' }, 'numeri': { de: 'Nummern', fr: 'numéros' }, 'Tutti': { de: 'Alle', fr: 'Tous' },
@@ -929,6 +930,7 @@ function render() {
   if (!(cur === 'persone' && state.locked) && ['persone', 'fta', 'kkt', 'hiba', 'msl'].includes(cur) && state.persons.length) bar.append(el('button', { class: 'btn', onclick: fillDialog }, 'Compila a blocco'));
   if (cur === 'persone' && state.locked) bar.append(el('span', { class: 'lockbadge' }, '🔒 Lista bloccata: si inseriscono solo risultati. Sblocca in Dati.'));
   if (['fta', 'kkt', 'hiba', 'msl'].includes(cur)) bar.append(el('button', { class: 'btn', onclick: () => pasteResultsDialog(cur) }, 'Incolla risultati'));
+  if (cur === 'sport' && state.persons.length) bar.append(el('button', { class: 'btn pri', onclick: exportSport }, 'Esporta note (.xlsx)'));
   const hint = { fta: 'Inserisci i risultati finali (miglior tentativo). Ausdauer/Pendel nel formato m:ss, "disp" per dispensato. Grigio = calcolato.',
     kkt: 'Inserisci i punti del KKT. "disp" = dispensato.', hiba: 'Inserisci i tentativi in secondi (es. 12.35). Conta il migliore. "disp" nel tentativo 1–3 = dispensato.',
     msl: 'TP2.1 (FTA), TP2.2 (HiBa Halle) e TP2.4 (KKT) arrivano in automatico dagli altri test. TP2.3 e TP2.5 vanno inseriti a mano.',
@@ -1051,6 +1053,18 @@ function importJson(e) {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(t => { const o = JSON.parse(t); if (!o || !Array.isArray(o.persons)) throw 0; if (!confirm(fmtT('Sostituire tutti i dati attuali con il backup ({0} persone)?', o.persons.length))) return; state = Object.assign({ persons: [], year: null, nextId: 1, locked: false }, o); state.persons.forEach(p => { if (typeof p.id !== 'string') p.id = uid(); }); if (!state.year) state.year = new Date().getFullYear(); setYear(+state.year); save(); cur = 'persone'; render(); })
     .catch(() => alert(tr('File non valido.')));
+}
+// note SSU SPORT per i capoclasse: un foglio con tutti + un foglio per classe (senza AVS, Jahrgang e dati personali non necessari)
+function exportSport() {
+  const sp = SPEC.sport, head = [hclean('Klasse / Zug'), 'Nr.', hclean('Name'), hclean('Vorname'), ...sp.slice(1).map(c => hclean(c.h))];
+  const rows = state.persons.map((p, i) => { const c = calcAll(T, p); return [p.klasse || '', i + 1, p.name, p.vorname, ...sp.slice(1).map(col => col.get(p, c))]; })
+    .sort((a, b) => (a[0] || '\uffff').localeCompare(b[0] || '\uffff') || a[1] - b[1]);
+  const used = new Set(['SSU SPORT']), sheets = [['SSU SPORT', [head, ...rows]]];
+  [...new Set(rows.map(r => r[0]))].forEach(k => {
+    let nm = (String(k || '—').replace(/[\\\/?*\[\]:]/g, '-').slice(0, 28) || '—'), n = nm, j = 2; while (used.has(n)) n = nm + ' ' + j++; used.add(n);
+    sheets.push([n, [head, ...rows.filter(r => r[0] === k)]]);
+  });
+  download('SSU_SPORT_note_' + new Date().toISOString().slice(0, 10) + '.xlsx', buildXlsx(sheets), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 function exportXlsx() {
   const sheets = [];
