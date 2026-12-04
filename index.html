@@ -37,6 +37,7 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;min-width:10
 .grid td.b{font-weight:700}
 .grid td.pt{color:var(--pri)}
 .grid td.ok{color:var(--ok);font-weight:600}.grid td.ko{color:var(--ko);font-weight:600}
+.pn{display:none}
 .grid td.nr,.grid td.muted{color:var(--mut);text-align:center}
 .stick1{position:sticky;left:0;z-index:2;background:#fff}.grid th.stick1{z-index:5;background:#e7ebf2}
 .stick2{position:sticky;left:34px;z-index:2;background:#fff;min-width:150px;font-weight:600;padding:5px 8px!important}.grid th.stick2{z-index:5;background:#e7ebf2;min-width:150px}
@@ -66,7 +67,7 @@ tr.st-licenziato td{background:#e4e6ea!important;color:#667}tr.st-licenziato inp
  header{padding:6px 10px;gap:8px}header h1{display:none}#status{font-size:11px}
  main{padding:8px}.search,.klasse-filter+.search{margin-left:0;width:100%}.klasse-filter{margin-left:0;width:100%}
  .sx{display:none}.cnt .cb{width:36px}.cnt input.cin{width:46px;min-width:46px!important}
- .stick1{display:none!important}.stick2{left:0!important;min-width:96px!important;max-width:112px;white-space:normal!important;font-size:13px;line-height:1.2;padding:4px 6px!important;box-shadow:2px 0 4px -2px rgba(0,0,0,.25)}
+ .stick1{display:none!important}.pn{display:inline-block;min-width:26px;margin-right:4px;padding:1px 5px;border-radius:6px;background:#1f5fbf;color:#fff;font-size:13px;text-align:center}.stick2{left:0!important;min-width:96px!important;max-width:112px;white-space:normal!important;font-size:13px;line-height:1.2;padding:4px 6px!important;box-shadow:2px 0 4px -2px rgba(0,0,0,.25)}
  .grid th.stick2{min-width:96px!important}
  .grid th{font-size:12px;padding:5px 4px}
  .grid td{padding:3px 4px}
@@ -732,7 +733,7 @@ function renderTable(kind) {
     const calc = kind === 'persone' ? null : calcAll(T, p);
     const tr = el('tr', { 'data-i': i, class: rowCls(kind, p) });
     tr.append(el('td', { class: 'stick1 nr' }, i + 1));
-    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
+    if (kind !== 'persone') tr.append(el('td', { class: 'stick2 nm' }, el('b', { class: 'pn' }, String(i + 1)), (p.name + ' ' + p.vorname).trim() || '—'), el('td', { class: 'muted sx' }, (p.jahrgang || '–') + ' / ' + (p.sex || '–')));
     spec.forEach((col, ci) => { if (col.hide) return; const td = cellFor(col, p, calc, kind); td.dataset.ci = ci; tr.append(td); });
     if (kind === 'persone') tr.append(el('td', {}, state.locked ? '' : el('button', { class: 'x', title: 'Elimina persona', 'data-del': i }, '×')));
     tb.append(tr);
